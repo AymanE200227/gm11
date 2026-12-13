@@ -46,3 +46,22 @@ test('Local hosting supports complete, HEAD and resumable APK downloads', async 
     fs.rmSync(root, { recursive: true });
   }
 });
+
+
+test('Pool practice permits only same-origin or native embedding, without broadening other pages',async()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'game11-pool-'));
+  for(const name of ['pool-practice.html','palace-practice.html','index.html'])fs.writeFileSync(path.join(root,name),'<!doctype html>');
+  const server=http.createServer((req,res)=>serveStatic(req,res,root,new URL(req.url,'http://localhost').pathname));
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  try{
+    const base='http://127.0.0.1:'+server.address().port;
+    for(const name of ['pool-practice.html','palace-practice.html']){
+      const response=await fetch(base+'/'+name);
+      assert.equal(response.status,200);
+      assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'self' https:\/\/app\.game11\.local/);
+      await response.text();
+    }
+    const normal=await fetch(base+'/index.html');
+    assert.match(normal.headers.get('content-security-policy'),/frame-ancestors 'none'/);await normal.text();
+  }finally{await new Promise(r=>server.close(r));fs.rmSync(root,{recursive:true});}
+});
