@@ -1,0 +1,88 @@
+test_fresh_handoff_and_small_budget (test_context.ContextTests.test_fresh_handoff_and_small_budget) ... ok
+test_roles_leases_and_failed_child (test_coordination.CoordinationTests.test_roles_leases_and_failed_child) ... ok
+test_cli_inspection_leaves_unknown_project_intact (test_discovery_policy.DiscoveryPolicyTests.test_cli_inspection_leaves_unknown_project_intact) ... ok
+test_escape_and_secret_canaries (test_discovery_policy.DiscoveryPolicyTests.test_escape_and_secret_canaries) ... ok
+test_policy_denies_wrong_account_and_expired_grant (test_discovery_policy.DiscoveryPolicyTests.test_policy_denies_wrong_account_and_expired_grant) ... ok
+test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption (test_end_to_end.WorkflowTests.test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption) ... FAIL
+test_local_output_nonz_exit_and_secret_filter (test_execution.ExecutionTests.test_local_output_nonz_exit_and_secret_filter) ... FAIL
+test_timeout_contains_descendant_and_leaves_unrelated_process (test_execution.ExecutionTests.test_timeout_contains_descendant_and_leaves_unrelated_process) ... FAIL
+test_unknown_host_submission_remains_reserved_after_reopen (test_execution.ExecutionTests.test_unknown_host_submission_remains_reserved_after_reopen) ... ok
+test_all_kinds_reopen_and_scope (test_memory.MemoryTests.test_all_kinds_reopen_and_scope) ... ok
+test_dependency_revision_and_non_resurrection (test_memory.MemoryTests.test_dependency_revision_and_non_resurrection) ... ok
+test_killed_transaction_and_backup (test_memory.MemoryTests.test_killed_transaction_and_backup) ... ok
+test_verified_recovery_and_exact_owned_backup_purge (test_memory_recovery.RecoveryTests.test_verified_recovery_and_exact_owned_backup_purge) ... ok
+test_overrides_fallback_and_actual_receipt (test_routing.RoutingTests.test_overrides_fallback_and_actual_receipt) ... ok
+test_first_party_skill_discovery_and_pinned_promotion (test_skills.SkillsTests.test_first_party_skill_discovery_and_pinned_promotion) ... ok
+test_completion_requires_review_and_current_pass (test_stage5.EvidenceRegressionTests.test_completion_requires_review_and_current_pass) ... ok
+test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent (test_stage5.JobRegressionTests.test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent) ... FAIL
+test_corrupt_live_preserved_and_catalog_controls_recovery (test_stage5.RecoveryRegressionTests.test_corrupt_live_preserved_and_catalog_controls_recovery) ... ok
+test_native_and_host_boundaries_enforce_scope (test_stage5.SecurityRegressionTests.test_native_and_host_boundaries_enforce_scope) ... FAIL
+test_persistence_export_and_log_redaction (test_stage5.SecurityRegressionTests.test_persistence_export_and_log_redaction) ... ok
+test_worker_rejects_direct_launch_outside_reserved_container (test_stage5.SecurityRegressionTests.test_worker_rejects_direct_launch_outside_reserved_container) ... ok
+test_promoted_skill_requires_current_runtime_and_rollback_proofs (test_stage5.SkillRegressionTests.test_promoted_skill_requires_current_runtime_and_rollback_proofs) ... FAIL
+test_eight_gates_freshness_and_progress (test_verification_metrics.VerificationTests.test_eight_gates_freshness_and_progress) ... ok
+test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown (test_verification_metrics.VerificationTests.test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown) ... ok
+
+======================================================================
+FAIL: test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption (test_end_to_end.WorkflowTests.test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_end_to_end.py", line 57, in test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption
+    execution = call("job", "run", *task_scope, "--input", "-", data=spec)
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_end_to_end.py", line 25, in call
+    self.assertEqual(run.returncode, expected, parsed)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 0 : {'data': {'created': True, 'job': {'active': False, 'attempt': 1, 'containment_name': 'Local\\UAAEOS-a5adeb89-dfd0-40cb-9c21-d98a60c24a95', 'cwd': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpqcknrs36\\node', 'deadline': '2026-11-16T22:31:31.119489+00:00', 'dedup_key': '718d343dd7feb418c7dec11ce33b69b2c125f193556320b7470e995916652945', 'elapsed_seconds': 0.1858483999967575, 'exit_code': 125, 'expected_seconds': None, 'heartbeat_at': '2026-11-16T22:29:31.146706+00:00', 'id': 'a5adeb89-dfd0-40cb-9c21-d98a60c24a95', 'identity': {'filetime': 134393417711281286, 'pid': 21240}, 'inputs': {'main.js': '051448d7b8f89629c16ae57dd9f5e278fada66967879ca60034bccd5c0f8767d'}, 'last_output_at': None, 'log_refs': {'stderr': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpqcknrs36\\state\\jobs\\a5adeb89-dfd0-40cb-9c21-d98a60c24a95.stderr.log', 'omitted_bytes': 0}, 'stdout': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpqcknrs36\\state\\jobs\\a5adeb89-dfd0-40cb-9c21-d98a60c24a95.stdout.log', 'omitted_bytes': 0}}, 'next_poll_seconds': None, 'operation_key': 'eb1897c29408aaff86bdd2f0ecf6391f2e16b9a0e031de69516ec1f17c9367b4', 'output_fingerprints': {'result.txt': None}, 'prior_artifacts': {'result.txt': None}, 'process_survives': False, 'progress_at': None, 'project_id': '7ffed732-db2f-4714-ae14-bf409300d19c', 'reason': 'The command returned a nonzero exit.', 'reserved_at': '2026-11-16T22:29:31.119461+00:00', 'revision': 4, 'spec': {'adapter': 'local', 'argv': ['C:\\Program Files\\nodejs\\node.EXE', 'main.js'], 'artifacts': ['result.txt'], 'authorization_ref': 'fixture', 'inputs': ['main.js'], 'target': 'result', 'trusted_local': True}, 'started_at': '2026-11-16T22:29:31.138570+00:00', 'state': 'failed', 'supervisor': {'filetime': 134393417708757653, 'pid': 23424}, 'task_id': 'fc3708e1-e992-41ea-b6dc-065b12845fac'}}, 'evidence_ids': [], 'limitations': [], 'next_action': None, 'project_id': '7ffed732-db2f-4714-ae14-bf409300d19c', 'request_id': 'd9fbbf80-3aa9-4093-8199-6ecb1cb4a56a', 'schema_version': 1, 'status': 'ok'}
+
+======================================================================
+FAIL: test_local_output_nonz_exit_and_secret_filter (test_execution.ExecutionTests.test_local_output_nonz_exit_and_secret_filter)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_execution.py", line 60, in test_local_output_nonz_exit_and_secret_filter
+    self.assertEqual(job["exit_code"], 7, job)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125 != 7 : {'id': '2dc62025-c9b0-4dc1-bd55-df41cc5501db', 'project_id': '0912cf0f-d1bc-470b-9a21-ecfc3fedde30', 'task_id': 'f7f1692d-6d57-4cdb-99a3-67b9d1453b65', 'spec': {'adapter': 'local', 'target': 'fixture', 'authorization_ref': 'fixture', 'trusted_local': True, 'argv': ['C:\\Python313\\python.exe', 'produce.py'], 'inputs': ['produce.py']}, 'cwd': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpg1arp538\\project', 'dedup_key': '98f956bc3b9aab192da0cd90bc95aa3b0d23087616f9dcb1f6c04c496db78aed', 'operation_key': 'd41745aaf12ee7c8da74995d2ec4dd6ee363441f7f122005e61b89eea6c17539', 'inputs': {'produce.py': 'af16006ad7ba1a27cd64d22f92391041fe3240a8364c72a2345aa9ec73f1c4be'}, 'prior_artifacts': {}, 'reserved_at': '2026-11-16T22:29:31.484976+00:00', 'identity': {'pid': 21580, 'filetime': 134393417714927150}, 'started_at': '2026-11-16T22:29:31.503509+00:00', 'expected_seconds': None, 'deadline': '2026-11-16T22:31:31.484989+00:00', 'active': False, 'state': 'failed', 'reason': 'The command returned a nonzero exit.', 'revision': 4, 'exit_code': 125, 'process_survives': False, 'progress_at': None, 'next_poll_seconds': None, 'heartbeat_at': '2026-11-16T22:29:31.509102+00:00', 'last_output_at': None, 'log_refs': {'stdout': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpg1arp538\\state\\jobs\\2dc62025-c9b0-4dc1-bd55-df41cc5501db.stdout.log', 'omitted_bytes': 0}, 'stderr': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmpg1arp538\\state\\jobs\\2dc62025-c9b0-4dc1-bd55-df41cc5501db.stderr.log', 'omitted_bytes': 0}}, 'attempt': 1, 'supervisor': {'pid': 10416, 'filetime': 134393417679185069}, 'containment_name': 'Local\\UAAEOS-2dc62025-c9b0-4dc1-bd55-df41cc5501db', 'output_fingerprints': {}, 'elapsed_seconds': 0.16092500000377186}
+
+======================================================================
+FAIL: test_timeout_contains_descendant_and_leaves_unrelated_process (test_execution.ExecutionTests.test_timeout_contains_descendant_and_leaves_unrelated_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_execution.py", line 80, in test_timeout_contains_descendant_and_leaves_unrelated_process
+    self.assertEqual(job["state"], "timed out", job)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'failed' != 'timed out'
+- failed
++ timed out
+ : {'id': '191d8c68-6b53-4de4-b9dc-78bf0524d42b', 'project_id': '52608ed8-c7d6-4297-a04d-4877e0152ec2', 'task_id': '05f193d0-b533-4b6a-b791-c7dc9c039986', 'spec': {'adapter': 'local', 'target': 'fixture', 'authorization_ref': 'fixture', 'trusted_local': True, 'argv': ['C:\\Python313\\python.exe', '-c', 'import subprocess,sys,time\nsubprocess.Popen([sys.executable,\'-c\',"import time;from pathlib import Path;Path(\'started\').touch();time.sleep(4);Path(\'escaped\').touch()"])\ntime.sleep(15)\n'], 'timeout_seconds': 2}, 'cwd': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmp8ttjj9bs\\project', 'dedup_key': '43c98f2afa81ae8058cba6b47d5581c1a536833c9fcc5dd8a77ba0e168128f0d', 'operation_key': 'bb97a8526fc36c64e875c40b1643b056d050c6cba6788b16c3b73e77faac084b', 'inputs': {}, 'prior_artifacts': {}, 'reserved_at': '2026-11-16T22:29:31.791560+00:00', 'identity': {'pid': 1404, 'filetime': 134393417718002406}, 'started_at': '2026-11-16T22:29:31.813460+00:00', 'expected_seconds': None, 'deadline': '2026-11-16T22:29:33.791585+00:00', 'active': False, 'state': 'failed', 'reason': 'The command returned a nonzero exit.', 'revision': 4, 'exit_code': 125, 'process_survives': False, 'progress_at': None, 'next_poll_seconds': None, 'heartbeat_at': '2026-11-16T22:29:31.820513+00:00', 'last_output_at': None, 'log_refs': {'stdout': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmp8ttjj9bs\\state\\jobs\\191d8c68-6b53-4de4-b9dc-78bf0524d42b.stdout.log', 'omitted_bytes': 0}, 'stderr': {'file': 'C:\\Users\\ayman\\AppData\\Local\\Temp\\tmp8ttjj9bs\\state\\jobs\\191d8c68-6b53-4de4-b9dc-78bf0524d42b.stderr.log', 'omitted_bytes': 0}}, 'attempt': 1, 'supervisor': {'pid': 10416, 'filetime': 134393417679185069}, 'containment_name': 'Local\\UAAEOS-191d8c68-6b53-4de4-b9dc-78bf0524d42b', 'output_fingerprints': {}, 'elapsed_seconds': 0.15386150000267662}
+
+======================================================================
+FAIL: test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent (test_stage5.JobRegressionTests.test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_stage5.py", line 230, in test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent
+    self.assertTrue((root / "started").exists())
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_native_and_host_boundaries_enforce_scope (test_stage5.SecurityRegressionTests.test_native_and_host_boundaries_enforce_scope)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_stage5.py", line 49, in test_native_and_host_boundaries_enforce_scope
+    self.assertEqual(job["exit_code"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125 != 0
+
+======================================================================
+FAIL: test_promoted_skill_requires_current_runtime_and_rollback_proofs (test_stage5.SkillRegressionTests.test_promoted_skill_requires_current_runtime_and_rollback_proofs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\ayman\OneDrive\Desktop\game11\AI_OS\tests\test_stage5.py", line 101, in test_promoted_skill_requires_current_runtime_and_rollback_proofs
+    self.assertEqual(job["exit_code"], 0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 125 != 0
+
+----------------------------------------------------------------------
+Ran 24 tests in 6.770s
+
+FAILED (failures=6)

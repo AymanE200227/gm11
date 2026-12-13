@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "../stage6/historical_reproduction.py"
+  ],
+  "cwd": "C:\\Users\\ayman\\OneDrive\\Desktop\\game11\\AI_OS\\runtime",
+  "started_at": "2026-11-17T10:15:30.176554+00:00",
+  "pid": 24476,
+  "exit_code": 1,
+  "elapsed_seconds": 12.98,
+  "finished_at": "2026-11-17T10:15:43.156971+00:00"
+}

@@ -1,0 +1,32 @@
+{
+  "apartment": {
+    "file": "apartment-1409aacc4468a1dc.glb",
+    "sha256": "1409aacc4468a1dc05fa7d2088add4d3633b684c6e2c67d0519ff65d4b561324",
+    "source": "08e98090-dfa3-49d1-ac12-ec871c58762b"
+  },
+  "tiled-gate": {
+    "file": "tiled-gate-d0be09eea12c2beb.glb",
+    "sha256": "d0be09eea12c2beb0087aaa2a70f26fe105b7220fff4b5cb633f10ed167ca4f6",
+    "source": "85207844-0155-41b4-bbbc-389c78b435e4"
+  },
+  "tram": {
+    "file": "tram-502aaeedbd026b6a.glb",
+    "sha256": "502aaeedbd026b6a69b842c8fb76b5a1e53d5128a2a26bdcfd65c65af688e561",
+    "source": "cb44c2ae-43d4-4df1-81a1-3137d5cf86db"
+  },
+  "imperial-arch": {
+    "file": "imperial-arch-0d67b41837115054.glb",
+    "sha256": "0d67b418371150546d4262797d129523be5b35cb43fbcfff73212cbc14cd527d",
+    "source": "61ff87c1-8814-42cd-8663-279d64d83024"
+  },
+  "rose-arcade": {
+    "file": "rose-arcade-af33177dd4cc4a93.glb",
+    "sha256": "af33177dd4cc4a93ea0077170b7c4e8b4bf6cc7926d06c53522ad2b901acb058",
+    "source": "816963b4-5f90-4802-93af-4d6a3441cfb0"
+  },
+  "royal-riad": {
+    "file": "royal-riad-c066068a49fac408.glb",
+    "sha256": "c066068a49fac4081739a06a75dd9e2a6434cc11971d654d5dc0fdaef230b85a",
+    "source": "88a69e60-d868-4821-a212-0812dbe03b24"
+  }
+}

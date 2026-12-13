@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-11-15",
+  "project": "game11",
+  "capabilities": [
+    {"id":"node","status":"verified","evidence":"package.json","entry":"npm"},
+    {"id":"threejs","status":"verified","evidence":"package.json","entry":"web"},
+    {"id":"android-build","status":"verified","evidence":"app/build.gradle","entry":"gradlew.bat :app:assembleDebug"},
+    {"id":"cloudflare-wrangler","status":"configured","evidence":"wrangler.jsonc","entry":"npm run check:cloudflare"},
+    {"id":"local-sqlite","status":"verified","evidence":"server/store.js","entry":"server/index.js"},
+    {"id":"browser-qa","status":"available","evidence":"package.json and output/playwright","entry":"playwright"}
+  ]
+}

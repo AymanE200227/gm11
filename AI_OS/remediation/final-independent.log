@@ -1,0 +1,21 @@
+Q01 PASS: Export/restore retains linked evidence and verified eligibility
+Q02 PASS: A valid owned snapshot can be inspected/recovered when the live database is corrupt
+Q03 PASS: Changed governing instructions invalidate derived verified facts
+Q04 PASS: Resume exposes stale completion evidence instead of completed/ready
+Q05 PASS: Pending read-only delegation remains visible and prevents premature task completion
+Q06 PASS: Cross-task dedup returns an explicit dependency/conflict, not another task's ordinary success
+Q07 PASS: Deduplicated output loss is explicitly diagnosed before reusing the prior result
+Q08 PASS: Operational skill promotion requires resolvable representative-test and rollback evidence
+Q09 ERROR: Editing an operational skill's pinned source invalidates its use eligibility on read
+Q10 PASS: Common structured credential field names are redacted before persistence
+Q11 PASS: Missing workload/input/environment provenance prevents optimization eligibility
+Q12 PASS: The native job entry point enforces a supplied revoked grant before mutation
+Q13 PASS: A Windows junction cannot escape canonical path validation
+Q14 PASS: Interrupted local jobs have a supported evidence-based reconciliation path
+Q15 PASS: Malformed record payload returns a structured error and leaves records unchanged
+Q16 PASS: The copied runtime initializes and resumes an unrelated project outside Game11
+Q17 PASS: The actual resume skill discovers and resumes an ambiguous job across a fresh CLI process
+Q18 PASS: A changed input rejects completion and a zero-exit job cannot pass a missing-artifact gate
+Q19 PASS: Read-only delegations also obey the two-child cap
+Q20 PASS: Subprojects, session/agent/model scopes and knowledge categories persist without sibling leakage
+{"PASS": 19, "FAIL": 0, "BLOCKED": 0, "ERROR": 1}

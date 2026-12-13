@@ -1,0 +1,113 @@
+{
+  "started_at": "2026-11-16T20:34:11.521477+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "method": "Independent disposable contract probes; FAIL is an observed acceptance gap",
+  "checks": [
+    {
+      "id": "Q03",
+      "requirements": [
+        "A02",
+        "A03",
+        "H03"
+      ],
+      "expected": "Changed governing instructions invalidate derived verified facts",
+      "status": "PASS",
+      "actual": {
+        "fact_fresh": false,
+        "task_gate": "STALE"
+      },
+      "elapsed_seconds": 0.215
+    },
+    {
+      "id": "Q04",
+      "requirements": [
+        "B02",
+        "R02"
+      ],
+      "expected": "Resume exposes stale completion evidence instead of completed/ready",
+      "status": "PASS",
+      "actual": {
+        "resume_ready": false,
+        "brief_state": "running",
+        "report_state": "running",
+        "verified_percent": 0.0
+      },
+      "elapsed_seconds": 0.26
+    },
+    {
+      "id": "Q05",
+      "requirements": [
+        "D02",
+        "H01",
+        "R02"
+      ],
+      "expected": "Pending read-only delegation remains visible and prevents premature task completion",
+      "status": "PASS",
+      "actual": {
+        "pending": 1,
+        "completion_ready": false,
+        "completion_accepted": false,
+        "resume_ready": false
+      },
+      "elapsed_seconds": 0.206
+    },
+    {
+      "id": "Q18",
+      "requirements": [
+        "H01",
+        "H03"
+      ],
+      "expected": "A changed input rejects completion and a zero-exit job cannot pass a missing-artifact gate",
+      "status": "PASS",
+      "actual": {
+        "job_exit": 0,
+        "errors": [
+          "missing_artifact",
+          "acceptance_incomplete"
+        ]
+      },
+      "elapsed_seconds": 0.404
+    },
+    {
+      "id": "Q19",
+      "requirements": [
+        "D02",
+        "I02"
+      ],
+      "expected": "Read-only delegations also obey the two-child cap",
+      "status": "PASS",
+      "actual": {
+        "rejected": "delegation_limit",
+        "pending": 2
+      },
+      "elapsed_seconds": 0.13
+    }
+  ],
+  "source_hashes": {
+    "runtime/uaaeos/__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "runtime/uaaeos/__main__.py": "f3109b24697b61558cb0ae74616a5d44d5762fe7052e8cfc8d391e5e4202a19f",
+    "runtime/uaaeos/capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "runtime/uaaeos/context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+    "runtime/uaaeos/coordination.py": "861bbb61a2b39721fb5aa5fef91b8ce362dad70a9fea009ab323037e0bfa5a0f",
+    "runtime/uaaeos/core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "runtime/uaaeos/execution.py": "f29da073913cb651264fe16af9d6bfe10102ab010405bffcd2709c9d0fadf273",
+    "runtime/uaaeos/execution_worker.py": "9ec74ae54001c859b5af7873b1db80df67401cd1f3e21d004d301b7049763647",
+    "runtime/uaaeos/memory.py": "2153552c7332da52d36b2222d67886dffe6ca5ccc8e6fdc886347fc8b90c7c29",
+    "runtime/uaaeos/metrics.py": "17353932bbac2de44aff2726cd52c68a854925fc84fccc5fc1d90929f2adaf66",
+    "runtime/uaaeos/platform_windows.py": "a9ac579c85cc617b811eeda373c2b99c092a74b36dbbce1696b7af93b6a41192",
+    "runtime/uaaeos/policy.py": "6ffef49a75350994aca9732e61a292276f30285769132ffa5ca12783d1eeab56",
+    "runtime/uaaeos/verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb",
+    "skills/uaaeos-resume/SKILL.md": "96ffbbc559f80eaad6b59cb57f9a36451d8d1632cf623fe23818fac2a06d9401"
+  },
+  "source_unchanged": true,
+  "counts": {
+    "PASS": 5,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "ERROR": 0
+  },
+  "elapsed_seconds": 1.417,
+  "finished_at": "2026-11-16T20:34:12.929595+00:00"
+}

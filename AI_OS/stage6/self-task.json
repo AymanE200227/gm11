@@ -1,0 +1,9 @@
+{
+  "objective": "Improve the reusable UAAEOS resume skill with an exact task submission and validation sequence",
+  "owner": "uaaeos-self-improvement",
+  "next_action": "Run the approved patch and verify the resulting skill file",
+  "instruction_paths": [],
+  "acceptance": {
+    "skill-update": {"criterion": "The resume skill contains the task submission and validation sequence"}
+  }
+}

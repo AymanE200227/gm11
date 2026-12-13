@@ -1,0 +1,19 @@
+{
+  "observed_at": "2026-11-17T09:42:58.274735+00:00",
+  "execution_session": 15330,
+  "recovered_shell_exit_code": 0,
+  "pid": null,
+  "pid_limitation": "Original OS PID was not captured before process exit; execution tool session is not a PID.",
+  "original_command": "python -B -m unittest discover -s ../tests -v",
+  "original_cwd": "C:\\Users\\ayman\\OneDrive\\Desktop\\game11\\AI_OS\\runtime",
+  "status": "completed",
+  "test_count": 31,
+  "duration_seconds": 27.787,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "log_sha256": "e20dffcb7843a9170e319abccf96253f412ecfd464e771ab7738d5d496e8fce2",
+  "log_size": 4694,
+  "log_mtime_ns": 1794903217564808900,
+  "rerun_necessary": false
+}

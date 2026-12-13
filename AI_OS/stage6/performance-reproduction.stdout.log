@@ -1,0 +1,69 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "provider_cost": null,
+  "model_tokens": null,
+  "source_hashes": {
+    "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+    "authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+    "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+    "coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+    "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+    "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+    "memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+    "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+    "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+    "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+    "verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858"
+  },
+  "benchmark": {
+    "data_rows": 10000,
+    "known_answer": "bench-09999",
+    "baseline_scoped_scan": {
+      "runs_ms": [
+        191.773,
+        139.627,
+        117.705,
+        98.1,
+        106.969
+      ],
+      "median_ms": 117.705,
+      "range_ms": [
+        98.1,
+        191.773
+      ]
+    },
+    "candidate_known_id": {
+      "runs_ms": [
+        0.15,
+        0.146,
+        0.143,
+        0.143,
+        0.143
+      ],
+      "median_ms": 0.143,
+      "range_ms": [
+        0.143,
+        0.15
+      ]
+    },
+    "bounded_brief": {
+      "runs_ms": [
+        128.95,
+        109.238,
+        148.68,
+        171.443,
+        149.975
+      ],
+      "median_ms": 148.68,
+      "range_ms": [
+        109.238,
+        171.443
+      ]
+    }
+  }
+}

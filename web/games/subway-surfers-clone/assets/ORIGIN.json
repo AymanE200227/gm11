@@ -1,0 +1,10 @@
+{
+  "package": "com.kiloo.subwaysurf",
+  "version": "3.70.2",
+  "versionCode": 96750,
+  "sha256": "c644822201c5c4590d8793803d3263dd339b5307a3bf0f6bae803fa8b2318ca3",
+  "source": "User-supplied APK; immutable original preserved",
+  "scope": "Local reconstruction review. SYBO assets, not a redistribution license.",
+  "converter": "AssetRipper; CelianF/subway-assets-renderer build-time data conversion, AGPL-3.0",
+  "code": "Browser gameplay/renderer separately implemented in Game11; no original IL2CPP method bodies claimed"
+}

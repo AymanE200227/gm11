@@ -1,0 +1,130 @@
+game-coin { display: inline-block; position: relative; width: 88px; height: 88px; flex: 0 0 88px; }
+game-coin img, game-coin canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; object-fit: contain; }
+game-coin.coin-ready img { visibility: hidden; }
+.pot-badge game-coin { width: 48px; height: 48px; flex-basis: 48px; }
+.tile-play { display: inline-flex; align-items: center; gap: 4px; color: #ffe2a0; font-size: 12px; white-space: nowrap; }
+.tile-play svg { width: 15px; height: 15px; }
+.game-tile { border-color: #bba36977; }
+.detail-art { overflow: hidden; }
+.detail > [data-create] { position: relative; z-index: 1; }
+.detail .detail-title { margin-bottom: 4px; }
+.card-table { display: flex; flex-direction: column; gap: 5px; padding: 10px 12px 16px; }
+.card-table .table-top { order: 0; margin: 0; min-height: 48px; }
+.card-table .table-top h2 { font-size: 20px; }
+.card-table .players { order: 1; padding: 6px; border-block: 1px solid #92773c77; background: #001c16d9; gap: 5px; margin: 0; }
+.card-table .player { background: transparent; border: 0; padding: 4px; min-width: 0; }
+.card-table .player.current { background: #1f534155; box-shadow: inset 0 -2px #d2b66a; }
+.card-table .turn-line { order: 2; background: #001e17bb; font-size: 12px; padding: 5px 10px; }
+.card-table #game-announcement { order: 3; }
+.card-table #game-announcement:empty { display: none; }
+.card-table .result { order: 3; }
+.card-table .original-table {
+  order: 4;
+  position: relative;
+  margin: 0;
+  min-height: 410px;
+  height: max(410px, calc(100dvh - 370px));
+  background: #003228 url('/images/table-felt-v2.png') center / 100% 100%;
+  border: 1px solid #c7a14b99;
+  border-radius: 8px;
+  padding: 16px 22px 4px;
+  grid-template-rows: auto auto minmax(100px, 1fr) auto;
+}
+.original-opponents { position: relative; z-index: 1; }
+.original-backs { padding: 8px 0 2px; }
+.original-backs img { width: 38px; height: 60px; border: 1px solid #d8b35c; border-radius: 4px; object-fit: cover; }
+.original-backs img + img { margin-left: -15px; }
+.original-status { color: #f4d78f; font-size: 11px; }
+.original-middle { flex-direction: row-reverse; gap: 12px; }
+.original-stock { flex-basis: 42px; width: 42px; height: 67px; }
+.original-stock img { border: 1px solid #deb758; border-radius: 4px; object-fit: cover; box-shadow: 2px 2px #d0b98c,4px 4px #453b24; }
+.original-stock > span:not(.antique-back) { background: #001e18; color: #ffdb81; border: 1px solid #b89b53; border-radius: 12px; bottom: -17px; }
+.original-carta .table-cards .playing-card { width: 65px; height: 104px; transform: rotate(-5deg); }
+.original-own .hand { padding: 15px 5px 5px; min-height: 109px; justify-content: safe center; gap: 0; }
+.original-own .hand .playing-card { width: 58px; height: 93px; transform-origin: center 160%; border: 1px solid #d8ca9f; box-shadow: 0 4px 9px #0009; }
+.original-own .hand .playing-card + .playing-card { margin-left: -5px; }
+.original-own .hand .playing-card:nth-child(1) { transform: rotate(-9deg) translateY(4px); }
+.original-own .hand .playing-card:nth-child(2) { transform: rotate(-4deg); }
+.original-own .hand .playing-card:nth-child(4) { transform: rotate(4deg); }
+.original-own .hand .playing-card:nth-child(5) { transform: rotate(9deg) translateY(4px); }
+.original-own .hand .playable { outline: 2px solid #dfbe6c; outline-offset: -1px; }
+.original-own .hand .playable:hover, .original-own .hand .playable:focus-visible { transform: translateY(-8px); }
+.card-table .table-tools { order: 5; margin: 0; padding: 0 5px; background: transparent; min-height: 32px; }
+.card-table .table-tools button { min-height: 32px; font-size: 11px; }
+.card-table #voice-status { order: 6; }
+.card-table #voice-status:empty { display: none; }
+.card-table #table-chat-preview { order: 7; margin: 0; }
+.card-table > .text-button.full { order: 8; min-height: 28px; margin: 0; font-size: 11px; }
+.preview-strip .inline-message { display: flex; align-items: center; gap: 6px; }
+.preview-strip .inline-message bdi { max-width: 85px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.preview-strip .inline-message span { min-width: 0; }
+@media(max-width:360px) {
+  .card-table { padding-inline: 8px; }
+  .card-table .original-table { padding-inline: 14px; }
+  .original-own .hand .playing-card { width: 51px; height: 82px; }
+  .original-own .hand { min-height: 99px; }
+  .tile-play { font-size: 11px; }
+}
+@media(prefers-reduced-motion:reduce) { .playing-card { transition: none !important; } }
+
+/* Materials belong to the playable boards, not the lobby illustrations. */
+.card-table .original-table {
+  box-shadow: inset 0 0 28px #0008, 0 8px 24px #0005;
+  border-color: #ab8b47;
+}
+.original-opponent { padding: 4px 6px; border-radius: 6px; }
+.original-opponent.has-turn { background: #003b2acc; box-shadow: inset 0 -2px #edce83; }
+.original-middle .playing-card { box-shadow: 1px 4px 7px #0009; }
+.playing-card:focus-visible, .square:focus-visible, .xo-board button:focus-visible {
+  outline: 3px solid #fff0b4; outline-offset: 3px; z-index: 2;
+}
+.board-table .dama-board {
+  width: min(100%, 490px);
+  border: 8px solid #96713c;
+  border-radius: 5px;
+  background: #071c17;
+  box-shadow: 0 0 0 1px #eed595, 0 0 0 5px #122d22, 0 10px 0 #081b14, 0 16px 24px #0008;
+}
+.board-table .square {
+  background: linear-gradient(135deg, #f3e6bf, #d0bd8e);
+  box-shadow: inset 0 0 0 1px #80704a33;
+  border-radius: 0;
+}
+.board-table .square.dark {
+  background: #043e2e url('/images/table-felt-v2.png') center / 490px auto;
+  box-shadow: inset 0 0 0 1px #c8ac6555, inset 0 2px 5px #0007;
+}
+.board-table .piece {
+  border: 2px solid #d6b874;
+  box-shadow: inset 0 0 0 2px #11271b, inset 0 0 0 4px #b4934a, inset 0 -5px 8px #0006, 0 4px 0 #1b2118, 0 6px 5px #0009;
+}
+.board-table .piece.red { background: radial-gradient(circle at 35% 24%, #606c61, #152d24 60%, #06140e); color: #ffe6a1; }
+.board-table .piece.ivory { background: radial-gradient(circle at 35% 24%, #fff9dd, #d8bc77 65%, #927136); color: #312311; }
+.board-table .square.selected { box-shadow: inset 0 0 0 3px #ffdc86; }
+.board-table .square.target:after { background: #ffe5a1; border: 2px solid #fff4cb; box-shadow: 0 0 0 4px #072e24aa; }
+.board-table .xo-board {
+  width: min(100%, 370px);
+  padding: 8px;
+  gap: 5px;
+  background: #062f24 url('/images/table-felt-v2.png') center / 100% 100%;
+  border: 2px solid #b18e47;
+  box-shadow: 0 7px 0 #071b13, 0 12px 26px #0007;
+}
+.board-table .xo-board button {
+  border: 1px solid #a58d5266;
+  border-radius: 4px;
+  background: #001e18c9;
+  font-family: Arial, sans-serif;
+  font-size: 64px;
+  text-shadow: 0 3px 0 #5b4723, 0 5px 5px #0009;
+  box-shadow: inset 0 1px 1px #e4cc8d33, inset 0 -4px 7px #0005;
+}
+.board-table .xo-board .mark-0 { color: #f7d785; }
+.board-table .xo-board .mark-1 { color: #dce9ed; text-shadow: 0 3px 0 #526767, 0 5px 5px #0009; }
+.board-table .xo-board .winning-cell { background: #306345; border-color: #ffe4a4; }
+@media (min-width: 720px) {
+  .card-table .original-table { max-width: 720px; width: 100%; align-self: center; padding-inline: 36px; }
+  .original-ronda .table-cards .playing-card { width: 61px; height: 98px; }
+  .original-own .hand .playing-card { width: 72px; height: 115px; }
+  .original-own .hand { min-height: 134px; }
+}

@@ -1,0 +1,171 @@
+/* Home uses separately authored game artwork and ordinary RTL controls. */
+#app > .royal-lobby {
+  padding: 10px max(10px, env(safe-area-inset-right)) 16px max(10px, env(safe-area-inset-left));
+  background: linear-gradient(#021b1380, #021510f5), url('/images/emerald-frame.png') center top / cover;
+}
+#app:has(> .royal-lobby) > header { display: none; }
+.royal-stage { display: grid; gap: 10px; }
+.royal-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 8px;
+}
+.royal-player { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.royal-avatar { width: 52px; height: 52px; padding: 0; flex: 0 0 52px; border-radius: 50%; }
+.royal-avatar > .avatar-custom { border: 1px solid var(--royal-gold); }
+.royal-avatar > .avatar-custom.has-frame { border: 0; }
+.royal-identity { flex: 1; min-width: 0; }
+.royal-identity > strong { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.royal-level { display: flex; gap: 4px; align-items: center; color: var(--royal-gold-light); font-size: 11px; }
+.royal-level svg { width: 14px; height: 14px; }
+.royal-xp progress { display: block; width: 100%; height: 5px; margin-top: 4px; border: 0; accent-color: var(--royal-gold); }
+.royal-xp small { display: block; color: var(--text-secondary); font-size: 10px; }
+.royal-top-actions, .royal-currencies { display: flex; gap: 4px; }
+.royal-top-actions button, .royal-currencies .icon-button { width: 44px; padding: 0; }
+.royal-currencies { grid-column: 1/-1; }
+.royal-currencies button:not(.icon-button) {
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  gap: 5px;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid #ad854759;
+  border-radius: 10px;
+  background: #020f0c;
+  color: var(--royal-gold-light);
+  font-weight: 700;
+}
+.royal-currencies button img,
+.royal-currencies button.balance > .coin-icon { width: 27px; height: 27px; object-fit: contain; }
+.royal-currencies bdi { font-size: 14px; white-space: nowrap; }
+.royal-currencies button svg { width: 16px; }
+
+.royal-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: minmax(165px, 1fr) auto;
+  justify-items: center;
+  padding: 12px;
+  border: 2px solid transparent;
+  background: linear-gradient(180deg, #06172d00 20%, #071a1120 49%, #020d09ed 96%) padding-box,
+    url('/images/royal-medina-night.webp') center 28% / cover padding-box, var(--royal-metal) border-box;
+  box-shadow: 0 0 16px #dca4473f, inset 0 0 0 3px #e8b76636;
+}
+.royal-filigree {
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border: 1px solid #f8d27d92;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.royal-filigree::before,.royal-filigree::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  width: 26px;
+  height: 26px;
+  background: repeating-conic-gradient(from 22.5deg,#efbf69 0 12deg,transparent 12deg 45deg);
+  mask-image: radial-gradient(circle at center,transparent 29%,#000 30% 48%,transparent 49% 55%,#000 56% 66%,transparent 67%);
+}
+.royal-filigree::before { inset-inline-start: 1px; }
+.royal-filigree::after { inset-inline-end: 1px; }
+.royal-jester {
+  display: block;
+  width: min(78%, 275px);
+  height: clamp(165px, 52vw, 263px);
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 6px 10px #010806) drop-shadow(0 0 14px #e7ad5450);
+}
+.royal-hero-copy { display: grid; justify-items: center; text-align: center; width: 100%; margin-top: -40px; z-index: 1; }
+.royal-crest { color: #ffcc57; display: grid; place-items: center; width: 34px; height: 30px; }
+.royal-crest svg { width: 30px; height: 27px; filter: drop-shadow(0 0 7px #f8a82d88); }
+.royal-hero h1 {
+  margin: 0;
+  color: #ffe18c;
+  font-size: clamp(27px, 8.3vw, 46px);
+  font-weight: 900;
+  line-height: 1.35;
+  text-shadow: 0 2px #412909, 0 4px 5px #000, 0 0 24px #ffa33668;
+}
+.royal-hero p { color: #f1d99c; font-size: 12px; margin: 0 0 8px; }
+.royal-lobby .royal-play {
+  width: min(100%, 315px);
+  min-height: 53px;
+  border: 2px solid transparent;
+  border-radius: 15px 15px 19px 19px;
+  background: radial-gradient(ellipse at 35% 0%,#69db7154,transparent 64%) padding-box,
+    linear-gradient(#226c32 0%,#073218 48%,#03170c 54%,#154323 100%) padding-box, var(--royal-metal) border-box;
+  color: #fff0b4;
+  font-size: 20px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px #ffdb7549, inset 0 0 12px #f1ca6340, 0 2px 0 #805920, 0 0 16px #f5ad3266;
+  text-shadow: 0 2px #000;
+}
+.royal-play svg { color: #ffd674; fill: currentColor; }
+.royal-lobby .royal-play:hover { filter: brightness(1.14); }
+.royal-lobby .royal-play:active { box-shadow: inset 0 3px 12px #000b; }
+.royal-resume { width: 100%; }
+.royal-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.royal-section-heading h2 { color: var(--royal-gold-light); font-size: 17px; }
+.royal-section-heading button { color: var(--text-secondary); font-size: 12px; }
+.royal-section-heading button svg { width: 16px; }
+.royal-quick-games { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+.royal-quick-games button { display: grid; justify-items: stretch; justify-content: stretch; padding: 0; overflow: hidden; gap: 0; min-width: 0; }
+.royal-quick-games button .game-cover { aspect-ratio: 1; }
+.royal-quick-games button > span { padding: 5px 2px; font-size: clamp(10px, 3.4vw, 14px); font-weight: 700; }
+.royal-stage > .royal-event-banner {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  justify-items: start;
+  text-align: start;
+  gap: 10px;
+  width: 100%;
+  padding: 9px;
+  background: radial-gradient(ellipse at 95% 45%, #c76a2648, transparent 60%), linear-gradient(90deg,#1b0d10,#4b1622 80%,#281018);
+}
+.royal-event-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #b48b4a; color: #ffdc81; background: #75352c; }
+.royal-event-banner strong,.royal-event-banner small { display: block; }
+.royal-event-banner small { color: #f1cfb9; }
+.royal-event-banner > svg { color: var(--royal-gold-light); }
+.royal-stage > .royal-shortcuts {
+  position: static;
+  transform: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #071e17;
+  border: 1px solid #a1804d66;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.royal-shortcuts button { min-width: 0; padding: 4px 1px; color: #ead395; font-size: 10px; }
+.royal-shortcuts svg { width: 17px; height: 17px; }
+
+@media (min-width: 700px) and (orientation: landscape) {
+  .royal-stage { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; }
+  .royal-top, .royal-shortcuts, .royal-resume { grid-column: 1/-1; }
+  .royal-top { grid-template-columns: minmax(155px, 1fr) minmax(235px, 1fr) auto; }
+  .royal-currencies { grid-column: 2; grid-row: 1; }
+  .royal-hero { grid-column: 1; grid-row: span 2; min-height: 252px; grid-template: 1fr / minmax(0, 1fr) minmax(0, 1.02fr); align-items: center; }
+  .royal-jester { width: 114%; height: clamp(190px, 44vh, 320px); }
+  .royal-hero-copy { margin: 0; }
+  .royal-hero h1 { font-size: clamp(22px, 3.5vw, 39px); }
+  .royal-favorites, .royal-event-banner { grid-column: 2; }
+  .royal-quick-games { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .royal-quick-games button .game-cover { height: clamp(55px, 16vh, 125px); aspect-ratio: auto; }
+  .royal-stage > .royal-shortcuts { width: 100%; max-width: none; }
+}
+@media (max-width: 360px) {
+  .royal-identity > strong { font-size: 12px; }
+  .royal-avatar { width: 44px; height: 44px; flex-basis: 44px; }
+  .royal-level { font-size: 10px; }
+  .royal-xp small { font-size: 9px; }
+}
+

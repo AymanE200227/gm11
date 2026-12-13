@@ -1,0 +1,4 @@
+{"type":"project-fact","key":"release","value":"6.4.2","versionCode":35,"source":"web/version.json and app/build.gradle"}
+{"type":"project-fact","key":"architecture","value":"vanilla-js-threejs-node-sqlite-android-webview","source":"PROJECT_ARCHITECTURE.md"}
+{"type":"workflow","key":"release-order","value":["test","build","assemble","dry-run","publish-r2","deploy-worker","verify-public"]}
+{"type":"release-evidence","key":"6.4.2","versionCode":35,"deploymentId":"8d44c278-f618-4f8c-8c88-198ba8d772a0","apkSha256":"f097821edada21ea96ea94dc00a89b790a34a7966c5223c383246c0a90668a1f","source":"output/release642-verified.json"}

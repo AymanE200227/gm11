@@ -1,0 +1,10 @@
+services:
+  game11:
+    build: .
+    ports:
+      - "3111:3111"
+    volumes:
+      - game11-data:/data
+    restart: unless-stopped
+volumes:
+  game11-data:

@@ -1,0 +1,17 @@
+(()=>{var k={xmlns:"http://www.w3.org/2000/svg",width:24,height:24,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"};var P=([f,r,s])=>{let u=document.createElementNS("http://www.w3.org/2000/svg",f);return Object.keys(r).forEach(d=>{u.setAttribute(d,String(r[d]))}),s?.length&&s.forEach(d=>{let p=P(d);u.appendChild(p)}),u},n=(f,r={})=>{let u={...k,...r};return P(["svg",u,f])};var c=[["path",{d:"M12 5v14"}],["path",{d:"m19 12-7 7-7-7"}]];var C=[["path",{d:"m12 19-7-7 7-7"}],["path",{d:"M19 12H5"}]];var h=[["path",{d:"M5 12h14"}],["path",{d:"m12 5 7 7-7 7"}]];var S=[["path",{d:"m5 12 7-7 7 7"}],["path",{d:"M12 19V5"}]];if(matchMedia("(pointer:coarse)").matches||navigator.maxTouchPoints>0){let p=function(a,l){let e=document.querySelector("canvas");if(!e)return;let[o,m]=d[a];e.focus(),e.dispatchEvent(new KeyboardEvent(l?"keydown":"keyup",{code:a,key:o,keyCode:m,which:m,bubbles:!0,cancelable:!0})),l?f.add(a):f.delete(a)},f=new Set,r=new Map,s=new Set,u=[S,C,c,h],d={KeyW:["w",87],KeyA:["a",65],KeyS:["s",83],KeyD:["d",68],ArrowUp:["ArrowUp",38],ArrowLeft:["ArrowLeft",37],ArrowDown:["ArrowDown",40],ArrowRight:["ArrowRight",39]},i=document.createElement("nav");i.className="gladi-touch-controls",i.setAttribute("aria-label","\u062A\u062D\u0643\u0645 \u0627\u0644\u0644\u0639\u0628\u0629");for(let[a,l]of[[["KeyW","KeyA","KeyS","KeyD"],"\u0627\u0644\u062D\u0631\u0643\u0629"],[["ArrowUp","ArrowLeft","ArrowDown","ArrowRight"],"\u0627\u0644\u0636\u0631\u0628"]]){let e=document.createElement("div");e.className="gladi-pad",e.setAttribute("aria-label",l),a.forEach((o,m)=>{let t=document.createElement("button");t.dataset.key=o,t.type="button",t.title=l+" "+["\u0641\u0648\u0642","\u064A\u0633\u0627\u0631","\u062A\u062D\u062A","\u064A\u0645\u064A\u0646"][m],t.setAttribute("aria-label",t.title),t.append(n(u[m])),t.onpointerdown=x=>{x.preventDefault(),t.setPointerCapture(x.pointerId),r.set(x.pointerId,o),f.has(o)||p(o,!0)};for(let x of["pointerup","pointercancel","lostpointercapture"])t.addEventListener(x,w=>{r.get(w.pointerId)===o&&(r.delete(w.pointerId),![...r.values()].includes(o)&&f.has(o)&&p(o,!1))});e.append(t)}),i.append(e)}document.body.append(i);for(let[a,l]of[["pointerdown","mousedown"],["pointermove","mousemove"],["pointerup","mouseup"],["pointercancel","mouseup"]])document.addEventListener(a,e=>{e.pointerType!=="touch"||!e.target.matches("canvas")||(a==="pointerdown"&&s.add(e.pointerId),!(a==="pointermove"&&!s.has(e.pointerId))&&((a==="pointerup"||a==="pointercancel")&&s.delete(e.pointerId),e.target.dispatchEvent(new MouseEvent(l,{clientX:e.clientX,clientY:e.clientY,button:0,buttons:a==="pointerup"||a==="pointercancel"?0:1,bubbles:!0,cancelable:!0}))))},!0);let g=()=>{r.clear(),s.clear();for(let l of[...f])p(l,!1);document.querySelector("canvas")?.dispatchEvent(new MouseEvent("mouseup",{buttons:0,bubbles:!0}))};addEventListener("blur",g),document.addEventListener("visibilitychange",()=>{document.hidden&&g()})}})();
+/*! Bundled license information:
+
+lucide/dist/esm/defaultAttributes.mjs:
+lucide/dist/esm/createElement.mjs:
+lucide/dist/esm/icons/arrow-down.mjs:
+lucide/dist/esm/icons/arrow-left.mjs:
+lucide/dist/esm/icons/arrow-right.mjs:
+lucide/dist/esm/icons/arrow-up.mjs:
+lucide/dist/esm/lucide.mjs:
+  (**
+   * @license lucide v1.57.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   *)
+*/

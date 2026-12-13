@@ -1,0 +1,8 @@
+{
+  "exit_code": 2,
+  "output": "usage: task_bootstrap.py [-h] --state-dir STATE_DIR\n                         --project-root PROJECT_ROOT --task-file TASK_FILE\ntask_bootstrap.py: error: uaaeos project register --state-dir C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-bootstrap-use-ba327217fd094b39b258d1402255bccf --root C:\\Users\\ayman\\OneDrive\\Desktop\\game11\\AI_OS failed (2): usage: uaaeos [-h]               {inspect,init,project,memory,task,route,job,verify,report,review-evidence,authority,agent,skill,metric} ... uaaeos: error: unrecognized arguments: --input -",
+  "state": "C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-bootstrap-use-ba327217fd094b39b258d1402255bccf",
+  "task_file": "C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-task-fc193a55dd7e4b05847570e9b64322b3.json",
+  "has_project_id": [],
+  "has_task_id": []
+}

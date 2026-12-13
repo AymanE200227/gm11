@@ -1,0 +1,17 @@
+{
+  "adapter": "local",
+  "target": "uaaeos-resume-skill-update",
+  "trusted_local": true,
+  "authorization_ref": "self-improvement-2",
+  "argv": [
+    "python",
+    "-B",
+    "stage6/self_improvement_patch.py"
+  ],
+  "inputs": [
+    "stage6/self_improvement_patch.py"
+  ],
+  "artifacts": [
+    "skills/uaaeos-resume/SKILL.md"
+  ]
+}

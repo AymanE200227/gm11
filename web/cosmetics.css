@@ -1,0 +1,78 @@
+body[data-table-skin="table-heritage"] .original-table { background-image:url('/images/emerald-frame.png'); }
+body[data-table-skin="table-amethyst"] .original-table { background-image:url('/images/table-amethyst.png'); }
+body[data-table-skin="table-amethyst"] .xo-board { background-image:url('/images/table-amethyst.png'); }
+body[data-table-skin="table-amethyst"] .dama-board .square.dark { background-image:url('/images/table-amethyst.png'); }
+body[data-deck-skin="deck-royal"] .playing-card { border:2px solid #d8b565 !important; box-shadow:0 2px 0 #8d6d32,0 5px 9px #0009 !important; }
+body[data-card-finish="foil"] .playing-card { filter:drop-shadow(0 0 2px #dfce9755); }
+body[data-graphics-quality="low"] game-coin canvas { display:none; }
+body[data-graphics-quality="low"] game-coin img { visibility:visible; }
+.cosmetic-preview-image { width:100%;height:100%;object-fit:contain; }
+.collectible-art:has(.cosmetic-preview-image) { height:128px; }
+.collectible-art>.antique-face { width:76px;height:120px; }
+.collectible-art .cosmetic-atlas { object-fit:cover;object-position:left top;width:100%;height:100%; }
+.cosmetic-store-links { display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block:16px; }
+.cosmetic-store-links button { display:flex;align-items:center;justify-content:center;gap:8px; }
+.cosmetic-preview { margin-block:12px 20px;border-block:1px solid #9f865666;padding-block:16px; }
+.cosmetic-preview h3 { margin:0 0 12px; }
+.cosmetic-preview .actions { display:flex;gap:8px;flex-wrap:wrap; }
+.cosmetic-preferences { display:grid;gap:12px;margin-block:16px;padding-block:12px;border-block:1px solid #9f865644; }
+.cosmetic-preferences label { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.cosmetic-preferences select { width:auto;max-width:65%; }
+pack-preview { display:block;position:relative;width:100%;height:230px;isolation:isolate;background:#031b15;overflow:hidden;border-radius:6px;margin-bottom:12px; }
+pack-preview>img { position:absolute;inset:0;width:100%;height:100%;object-fit:contain; }
+pack-preview canvas { display:block;position:absolute;inset:0;width:100%;height:100%; }
+pack-preview.preview-ready>img { visibility:hidden; }
+pack-preview[stock] { position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;border-radius:0;pointer-events:none; }
+.original-stock:has(pack-preview.preview-ready)>img,.original-stock:has(pack-preview.preview-ready)>.antique-back { visibility:hidden; }
+.original-stock pack-preview img { box-shadow:none;border:0; }
+.collection-tabs { flex-wrap:wrap; }
+.cosmetic-shop-banner { display:block;width:100%;min-height:150px;margin-block:16px;background:#05251c url('/images/shop-collection-banner.png') center/cover;border:1px solid #a28b54;border-radius:6px;text-align:start;padding:14px; }
+.cosmetic-shop-banner>span { display:grid;gap:8px;width:46%;text-shadow:0 2px 4px #000; }
+.cosmetic-shop-banner strong { font-size:20px;color:#ffe7b0; }
+.cosmetic-shop-banner small { font-size:11px;color:#dcd7bd; }
+.lounge-dialog:has([data-collection-slot="deck"][aria-pressed="true"]) .collectible-grid,.lounge-dialog:has([data-collection-slot="table"][aria-pressed="true"]) .collectible-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.collectible h3 { overflow-wrap:anywhere; }
+pack-preview:not([stock]) canvas { touch-action:none;cursor:grab; }
+pack-preview:not([stock]) canvas:active { cursor:grabbing; }
+@media(min-width:720px){.lounge-dialog:has([data-collection-slot="deck"][aria-pressed="true"]) .collectible-grid,.lounge-dialog:has([data-collection-slot="table"][aria-pressed="true"]) .collectible-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }}
+@media(max-width:360px){pack-preview{height:200px;}.cosmetic-store-links{grid-template-columns:1fr;}}
+/* Owned account previews and original store artwork. */
+.lounge-dialog[data-account-view] .cosmetic-shop-banner {display:grid;grid-template-columns:42% minmax(0,1fr);align-items:center;min-height:0;padding:0;margin:0 0 18px;overflow:hidden;isolation:isolate;border:1px solid #b99b5e;border-radius:13px;background:linear-gradient(120deg,#143e2d,#061f17);text-align:start;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner > img {width:100%;height:150px;object-fit:cover;object-position:center;mask-image:linear-gradient(to left,#000 80%,transparent);}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner > span {width:auto;min-width:0;gap:5px;padding:14px 8px 14px 16px;text-shadow:0 2px 3px #0006;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner strong {font-size:21px;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner small {font-size:10px;color:#c3c9a9;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner > span > span {font-size:11px;color:#d0d4b9;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner b {display:flex;align-items:center;gap:8px;font-size:11px;color:#f1d08a;margin-top:5px;}
+.lounge-dialog[data-account-view] .cosmetic-shop-banner b svg {width:16px;height:16px;}
+.lounge-dialog[data-account-view] .cosmetic-preview {padding:16px;margin:12px 0 18px;border:1px solid #d0af69;border-radius:13px;background:linear-gradient(145deg,#23452f,#0b2b20);scroll-margin-block:12px;}
+.lounge-dialog[data-account-view] .preview-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.lounge-dialog[data-account-view] .preview-heading > div {min-width:0;}
+.lounge-dialog[data-account-view] .preview-heading small {font-size:10px;color:#ccb57c;}
+.lounge-dialog[data-account-view] .preview-heading h3 {font-size:18px;color:#ffe3a2;margin:3px 0;overflow-wrap:anywhere;}
+.lounge-dialog[data-account-view] .preview-heading > button {width:44px;height:44px;flex:0 0 44px;border:1px solid #a58e56;border-radius:10px;}
+.lounge-dialog[data-account-view] .preview-description {font-size:12px;line-height:1.8;color:#b7cab8;margin:10px 0;}
+.lounge-dialog[data-account-view] .cosmetic-preview .actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.lounge-dialog[data-account-view] .cosmetic-preview .actions button {min-height:44px;font-size:11px;padding:8px 4px;}
+.lounge-dialog[data-account-view] .cosmetic-preview .actions button:only-child {grid-column:1/-1;}
+.lounge-dialog[data-account-view] .preview-motion-note {display:block;color:#c9c8a9;line-height:1.8;margin-top:10px;font-size:11px;}
+.lounge-dialog[data-account-view] .cosmetic-static-preview {min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:12px 0;background:radial-gradient(ellipse,#405c3288,#041e1688);border-radius:12px;padding:20px;}
+.lounge-dialog[data-account-view] .cosmetic-static-preview > .avatar-custom {width:130px;height:130px;}
+.lounge-dialog[data-account-view] .cosmetic-static-preview > img {width:100%;max-height:170px;object-fit:contain;}
+.lounge-dialog[data-account-view] .cosmetic-static-preview > svg {width:64px;height:64px;color:#e7c878;}
+.lounge-dialog[data-account-view] .cosmetic-static-preview > strong {color:#f0d18b;font-size:22px;}
+.lounge-dialog[data-account-view] .cosmetic-preferences {margin:12px 0 0;border:0;padding:0;gap:0;}
+.lounge-dialog[data-account-view] .cosmetic-preferences label {min-height:64px;padding:10px 0;border-bottom:1px solid #5f774a66;font-size:12px;gap:10px;}
+.lounge-dialog[data-account-view] .cosmetic-preferences select {min-height:44px;width:58%;max-width:62%;font-size:11px;border-color:#6f8055;background:#06251b;color:#f0ddb1;}
+.lounge-dialog[data-account-view] .cosmetic-preferences input[type=checkbox] {width:24px;height:24px;accent-color:#dab76d;margin:10px;}
+.lounge-dialog[data-account-view] .cosmetic-preferences > button {min-height:46px;margin-top:14px;font-size:13px;}
+@media(max-width:400px) {
+  .lounge-dialog[data-account-view] .cosmetic-shop-banner strong {font-size:19px;}
+  .lounge-dialog[data-account-view] .cosmetic-shop-banner > img {height:140px;}
+  .lounge-dialog[data-account-view] .cosmetic-preview {padding:12px;}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:601px) {
+  .lounge-dialog[data-account-view] .cosmetic-shop-banner {grid-template-columns:38% minmax(0,1fr);}
+  .lounge-dialog[data-account-view] .cosmetic-shop-banner > img {height:120px;}
+  .lounge-dialog[data-account-view] .cosmetic-preview pack-preview {height:180px;}
+}

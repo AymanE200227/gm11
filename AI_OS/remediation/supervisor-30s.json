@@ -1,0 +1,28 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "provider_cost": null,
+  "model_tokens": null,
+  "source_hashes": {
+    "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+    "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+    "coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+    "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+    "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+    "memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+    "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+    "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+    "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+    "verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb"
+  },
+  "soak": {
+    "elapsed_seconds": 30.26,
+    "heartbeats": 15,
+    "working_set_min_bytes": 31203328,
+    "working_set_max_bytes": 31256576
+  }
+}

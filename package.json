@@ -1,0 +1,39 @@
+{
+  "name": "game11",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:palace": "esbuild web/palace-practice-source.js --bundle --minify --format=esm --outfile=web/palace-practice.js",
+    "build:assets": "node scripts/asset-manifest.mjs",
+    "build:coin": "npm run build:graphics",
+    "build:runner": "esbuild web/runner-source.js --bundle --minify --format=iife --outfile=web/games/subway-runner/game.js",
+    "build:subway-clone": "esbuild web/subway-clone-source.js --define:__MEDINA_PUBLIC__=false --bundle --minify --format=iife --outfile=web/games/subway-surfers-clone/game.js",
+    "build:moroccan-rail": "node scripts/build-moroccan-rail.mjs",
+    "build:arena": "esbuild web/arena-source.js --bundle --minify --format=iife --outfile=web/games/game11-arena/game.js",
+    "build:gladi-controls": "esbuild web/gladi-controls-source.js --bundle --minify --format=iife --outfile=web/games/gladihoppers/touch-controls.js",
+    "build:previews": "npm run build:graphics",
+    "build:graphics": "esbuild coin-view=web/coin-source.js pack-preview=web/pack-preview-source.js --bundle --splitting --minify --format=esm --outdir=web --chunk-names=graphics/shared-[hash]",
+    "dev:arcade": "node scripts/arcade-server.mjs",
+    "start": "node --experimental-sqlite server/index.js",
+    "test": "node --experimental-sqlite --test server/*.test.js",
+    "dev:cloudflare": "wrangler dev --local --port 8787",
+    "check:cloudflare": "wrangler deploy --dry-run --outdir output/cloudflare",
+    "system:check": "node scripts/system-check.mjs",
+    "deploy:cloudflare": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "lucide": "^1.57.0",
+    "wrangler": "^4.151.0"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "chess.js": "1.4.0",
+    "image-size": "^2.0.4",
+    "three": "^0.180.0"
+  }
+}

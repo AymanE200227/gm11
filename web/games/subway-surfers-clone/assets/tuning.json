@@ -1,0 +1,1 @@
+{"gravity":-200,"jumpHeight":20,"laneDuration":0.27,"rollDuration":0.6,"diveSpeed":-90,"colliderHeight":9,"laneWidth":20,"camera":{"fov":68,"offset":[0,33,-33],"bias":[0.75,1,1]},"initialSpeed":110,"targetSpeed":220,"speedIncreaseTime":179,"skipHolesLookahead":4,"surfaceUpSpeed":75}

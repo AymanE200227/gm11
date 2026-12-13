@@ -1,0 +1,131 @@
+{
+  "stage": "5.1",
+  "suite": {
+    "passed": 31,
+    "exit": 0,
+    "log": "final-suite.log"
+  },
+  "historical": {
+    "PASS": 11,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "ERROR": 9
+  },
+  "endurance": {
+    "elapsed_seconds": 600.51,
+    "heartbeats": 294,
+    "working_set_min_bytes": 20803584,
+    "working_set_max_bytes": 31961088
+  },
+  "mandatory": {
+    "VERIFIED": 31,
+    "NOT TESTED": 10,
+    "BLOCKED": 3
+  },
+  "tests": [
+    "test_fresh_handoff_and_small_budget (test_context.ContextTests.test_fresh_handoff_and_small_budget)",
+    "test_roles_leases_and_failed_child (test_coordination.CoordinationTests.test_roles_leases_and_failed_child)",
+    "test_cli_inspection_leaves_unknown_project_intact (test_discovery_policy.DiscoveryPolicyTests.test_cli_inspection_leaves_unknown_project_intact)",
+    "test_escape_and_secret_canaries (test_discovery_policy.DiscoveryPolicyTests.test_escape_and_secret_canaries)",
+    "test_policy_denies_wrong_account_and_expired_grant (test_discovery_policy.DiscoveryPolicyTests.test_policy_denies_wrong_account_and_expired_grant)",
+    "test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption (test_end_to_end.WorkflowTests.test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption)",
+    "test_local_output_nonz_exit_and_secret_filter (test_execution.ExecutionTests.test_local_output_nonz_exit_and_secret_filter)",
+    "test_timeout_contains_descendant_and_leaves_unrelated_process (test_execution.ExecutionTests.test_timeout_contains_descendant_and_leaves_unrelated_process)",
+    "test_unknown_host_submission_remains_reserved_after_reopen (test_execution.ExecutionTests.test_unknown_host_submission_remains_reserved_after_reopen)",
+    "test_all_kinds_reopen_and_scope (test_memory.MemoryTests.test_all_kinds_reopen_and_scope)",
+    "test_dependency_revision_and_non_resurrection (test_memory.MemoryTests.test_dependency_revision_and_non_resurrection)",
+    "test_killed_transaction_and_backup (test_memory.MemoryTests.test_killed_transaction_and_backup)",
+    "test_verified_recovery_and_exact_owned_backup_purge (test_memory_recovery.RecoveryTests.test_verified_recovery_and_exact_owned_backup_purge)",
+    "test_overrides_fallback_and_actual_receipt (test_routing.RoutingTests.test_overrides_fallback_and_actual_receipt)",
+    "test_first_party_skill_discovery_and_pinned_promotion (test_skills.SkillsTests.test_first_party_skill_discovery_and_pinned_promotion)",
+    "test_completion_requires_review_and_current_pass (test_stage5.EvidenceRegressionTests.test_completion_requires_review_and_current_pass)",
+    "test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent (test_stage5.JobRegressionTests.test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent)",
+    "test_corrupt_live_preserved_and_catalog_controls_recovery (test_stage5.RecoveryRegressionTests.test_corrupt_live_preserved_and_catalog_controls_recovery)",
+    "test_native_and_host_boundaries_enforce_scope (test_stage5.SecurityRegressionTests.test_native_and_host_boundaries_enforce_scope)",
+    "test_persistence_export_and_log_redaction (test_stage5.SecurityRegressionTests.test_persistence_export_and_log_redaction)",
+    "test_worker_rejects_direct_launch_outside_reserved_container (test_stage5.SecurityRegressionTests.test_worker_rejects_direct_launch_outside_reserved_container)",
+    "test_promoted_skill_requires_current_runtime_and_rollback_proofs (test_stage5.SkillRegressionTests.test_promoted_skill_requires_current_runtime_and_rollback_proofs)",
+    "test_cli_host_reservation_and_dispatch_check_require_current_approval (test_stage5_1.AuthorityTests.test_cli_host_reservation_and_dispatch_check_require_current_approval)",
+    "test_operator_approval_is_exact_and_revocable_for_both_entry_points (test_stage5_1.AuthorityTests.test_operator_approval_is_exact_and_revocable_for_both_entry_points)",
+    "test_revocation_after_worker_assignment_blocks_launch (test_stage5_1.AuthorityTests.test_revocation_after_worker_assignment_blocks_launch)",
+    "test_cross_task_dependency_and_stale_artifact_stay_blocked (test_stage5_1.AuthorizedReuseTests.test_cross_task_dependency_and_stale_artifact_stay_blocked)",
+    "test_hostile_package_is_inspected_as_data_and_execution_is_rejected (test_stage5_1.ExternalSkillTests.test_hostile_package_is_inspected_as_data_and_execution_is_rejected)",
+    "test_checked_job_rejects_nonzero_and_different_approval (test_stage5_1.SemanticTests.test_checked_job_rejects_nonzero_and_different_approval)",
+    "test_real_json_and_manual_review_gate_distinct_claims (test_stage5_1.SemanticTests.test_real_json_and_manual_review_gate_distinct_claims)",
+    "test_eight_gates_freshness_and_progress (test_verification_metrics.VerificationTests.test_eight_gates_freshness_and_progress)",
+    "test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown (test_verification_metrics.VerificationTests.test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown)"
+  ],
+  "source_changes": 12,
+  "new_source": [
+    "runtime/uaaeos/authority.py",
+    "tests/test_stage5_1.py"
+  ],
+  "preexisting_preserved": 87,
+  "migration": {
+    "interrupted_exit": 27,
+    "interrupted_pointer": "original",
+    "migrated": {
+      "files": 19,
+      "imports": [
+        "argparse",
+        "collections",
+        "contextlib",
+        "ctypes",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "platform_windows",
+        "re",
+        "shutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "uuid"
+      ],
+      "approval_revoked": true,
+      "fact_current": true,
+      "skill_operational": true,
+      "sqlite_integrity": "ok",
+      "cli_exit": 0
+    },
+    "rollback": {
+      "files": 19,
+      "imports": [
+        "argparse",
+        "collections",
+        "contextlib",
+        "ctypes",
+        "datetime",
+        "hashlib",
+        "json",
+        "os",
+        "pathlib",
+        "platform",
+        "platform_windows",
+        "re",
+        "shutil",
+        "sqlite3",
+        "subprocess",
+        "sys",
+        "tempfile",
+        "threading",
+        "time",
+        "uuid"
+      ],
+      "approval_revoked": true,
+      "fact_current": true,
+      "skill_operational": true,
+      "sqlite_integrity": "ok",
+      "cli_exit": 0
+    },
+    "source_checksums_preserved": true,
+    "backup_sha256": "135c05a761a27dff8eae46c9cff76ced5ce7c3178956af8c240e7d4b699caf36"
+  },
+  "readiness": "open"
+}

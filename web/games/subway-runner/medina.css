@@ -1,0 +1,13 @@
+#powerup-bar{position:absolute;top:128px;inset-inline:14px;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;pointer-events:none;direction:rtl}
+.powerup-chip{display:grid;grid-template-columns:22px auto;gap:3px 5px;align-items:center;padding:6px 8px;background:#071f30ee;border:1px solid #cbb07599;border-radius:9px;box-shadow:0 4px 14px #0006;color:#ffe2a0;font-size:10px}
+.powerup-chip svg{width:19px;height:19px;color:#e6bf74}.powerup-chip progress{grid-column:1/-1;width:100%;height:3px;accent-color:#b17bf0}
+#challenge-strip{position:absolute;bottom:90px;inset-inline:12px;text-align:center;pointer-events:none;font-size:10px;color:#f4dfb7;text-shadow:0 2px 4px #000;background:linear-gradient(90deg,transparent,#082b2ac9,transparent);padding:7px;border-radius:12px}
+#pickup-feedback{position:absolute;top:30%;inset-inline:20px;text-align:center;padding:12px;color:#ffedb8;font-weight:bold;border:1px solid #eed28a80;border-radius:12px;background:linear-gradient(100deg,#073d39d9,#332245e8);box-shadow:0 5px 24px #f4bb3d22;pointer-events:none;animation:pickup-in .2s ease-out}
+.controls [data-input=board]{position:relative;border-color:#cba5f4;color:#e5c3ff;background:#302340e8}.controls [data-input=board]::after{content:attr(data-count);position:absolute;bottom:2px;right:5px;font-size:10px;color:#ffe8af}
+.run-help{margin:13px 0 5px;font-size:11px;line-height:1.9;color:#e1d5b8}#practice-records{font-size:11px;color:#f0d59a;max-width:330px;line-height:1.8}.character-choice select{max-width:225px}
+@keyframes pickup-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media(max-height:500px){#powerup-bar{top:62px;justify-content:flex-end;inset-inline:16px}.powerup-chip{padding:4px 6px;font-size:9px}#challenge-strip{bottom:65px}.run-objective{top:60px;inset-inline:25%;font-size:10px}.run-help{margin:5px 0;font-size:9px}#overlay{gap:4px;padding:12px}#overlay .character-choice{margin:0 0 5px}#status{margin:0}.model-credit{font-size:8px}.character-choice select{min-height:34px}}
+@media(prefers-reduced-motion:reduce){#pickup-feedback{animation:none}}
+#overlay:not([hidden])~.controls{visibility:hidden}
+#overlay[data-paused=true] .character-choice,#overlay[data-paused=true] #robot-choice,#overlay[data-paused=true] .model-credit,#overlay[data-paused=true] .run-help{display:none}
+@media(max-height:500px){#overlay{overflow:auto;justify-content:safe center;padding:10px 60px}#overlay h1{font-size:22px;margin:4px 0}#status{font-size:12px;line-height:1.5;margin:4px}#robot-choice{margin-bottom:6px}.model-credit{margin-top:4px}}

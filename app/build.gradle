@@ -1,0 +1,54 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.game11.hub"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.game11.hub"
+        minSdk 24
+        targetSdk 36
+        versionCode 40
+        versionName "6.4.7"
+        buildConfigField "String", "RESOURCE_SERVER", '"https://broad-hall-8f9c.nomdutilisateur2q.workers.dev"'
+    }
+    buildFeatures { buildConfig true }
+    androidResources { noCompress += ["js", "webp"] }
+    sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir("generated/gameWebAssets")] } }
+}
+
+def assetManifest = tasks.register("assetManifest", Exec) {
+    workingDir rootProject.projectDir
+    inputs.file("../scripts/asset-manifest.mjs")
+    ["audio", "cards", "images", "models", "games/subway-runner", "games/game11-arena",
+     "games/moroccan-rail-runner/unity-sale/Build", "games/gladihoppers", "games/moroccan-rail-runner/assets/character"].each { folder ->
+        inputs.dir("../web/$folder")
+    }
+    outputs.file("../web/assets-manifest.json")
+    commandLine "node", "scripts/asset-manifest.mjs"
+}
+def syncWebAssets = tasks.register("syncWebAssets", Sync) {
+    dependsOn(assetManifest)
+    from("../web") {
+        // Every media asset is in the pinned first-install resource manifest.
+        // Keep the installer and build inputs out of their own distribution.
+        exclude "downloads/**", "coin-source.js", "runner-source.js", "runner-world-source.js", "runner-animation-source.js", "runner-characters-source.js", "chase-simulation.js", "gladi-controls-source.js", "pack-preview-source.js", "audio/**", "cards/**", "images/**", "models/**", "games/**"
+        exclude "arena-source.js", "game-audio-source.js", "game-effects-source.js", "runner-day-world-source.js", "runner-coins-source.js", "runner-bot.js", "chase-v1.js", "vendor/procedural-low-poly-models.js"
+        exclude "character-ik-source.js", "arena-animation.js"
+        exclude "runner-auto-rig-source.js", "game-clock.js", "held-input.js"
+        exclude "runner-medina-simulation.js", "runner-practice-records.js", "runner-powerup-visuals-source.js", "runner-medina-details-source.js"
+        exclude "runner-surfaces.js"
+        exclude "subway-clone-*.js", "subway-medina-districts.js"
+        exclude "palace-practice-source.js"
+    }
+    // The engine shell is small. The two large binaries are installed in private storage.
+    from("../web/games/moroccan-rail-runner/unity-sale") {
+        exclude "Build/*.data", "Build/*.wasm"
+        into "games/moroccan-rail-runner/unity-sale"
+    }
+    from("../web/images/medina-cover-v1.webp") { into "startup" }
+    into(layout.buildDirectory.dir("generated/gameWebAssets"))
+}
+tasks.named("preBuild").configure { dependsOn(syncWebAssets) }

@@ -1,0 +1,152 @@
+export class SoundBank {
+  constructor() {
+    this.enabled = localStorage.getItem("game11-sound") !== "off";
+    this.volume = Number(localStorage.getItem("game11-volume") ?? 0.45);
+    this.buffers = new Map();
+    this.loading = new Map();
+    this.sources = new Set();
+    const unlock = () => this.unlock();
+    document.addEventListener("pointerdown", unlock, { once: true });
+    document.addEventListener("keydown", unlock, { once: true });
+  }
+  async unlock() {
+    try {
+      this.context ||= new (window.AudioContext || window.webkitAudioContext)();
+      await this.context.resume();
+      if (this.enabled)
+        for (const name of ["card", "sweep", "hit", "win", "streak"])
+          this.load(name).catch(() => {});
+    } catch {
+      /* Sound is optional when the browser blocks audio. */
+    }
+  }
+  async load(name) {
+    if (this.buffers.has(name)) return this.buffers.get(name);
+    if (!this.loading.has(name))
+      this.loading.set(
+        name,
+        fetch(name.startsWith('recovered/') ? `/audio/${name}` : `/audio/${name}.wav`)
+          .then((r) => {
+            if (!r.ok) throw Error("Audio unavailable");
+            return r.arrayBuffer();
+          })
+          .then((b) => this.context.decodeAudioData(b))
+          .then((b) => {
+            this.buffers.set(name, b);
+            return b;
+          }),
+      );
+    return this.loading.get(name);
+  }
+  async play(name) {
+    if (!this.enabled || !this.context) return;
+    if (name === 'message' || name === 'private-message') return this.playMessage(name === 'private-message');
+    if (name === "click") {
+      if (this.context.state !== "running") {
+        try {
+          await this.context.resume();
+        } catch {
+          return;
+        }
+      }
+      return this.playClick();
+    }
+    if (this.context.state !== "running") return;
+    try {
+      const buffer = await this.load(name);
+      if (!this.enabled || this.context.state !== "running") return;
+      if (name !== "card") this.stop();
+      const source = this.context.createBufferSource(),
+        gain = this.context.createGain();
+      source.buffer = buffer;
+      gain.gain.value = this.volume;
+      source.connect(gain);
+      gain.connect(this.context.destination);
+      this.sources.add(source);
+      source.onended = () => this.sources.delete(source);
+      const duration = Math.min(
+        buffer.duration,
+        name.startsWith('recovered/') ? 20 : name === "win" ? 5 : name === "streak" ? 8 : 4,
+      );
+      gain.gain.setValueAtTime(
+        this.volume,
+        this.context.currentTime + Math.max(0, duration - 0.25),
+      );
+      gain.gain.linearRampToValueAtTime(0, this.context.currentTime + duration);
+      source.start(0, 0, duration);
+    } catch {
+      /* A missing sound must not interrupt a turn. */
+    }
+  }
+  playGame(kind, event, userId, fallback) {
+    if (!['carta', 'ronda'].includes(kind)) return this.play(fallback);
+    const result = event.result ? (event.winner === userId ? 'win' : event.winner ? 'lose' : 'draw') : null;
+    if (kind === 'carta') {
+      return this.play(`recovered/carta/${result === 'win' || result === 'lose' ? `${result}.mp3` : event.type === 'draw' || (event.type === 'move' && !event.card) ? 'draw.wav' : 'play.wav'}`);
+    }
+    const file = result === 'win' ? 'cheering' : result === 'lose' ? 'youlose' : result === 'draw' ? 'equality' : event.type === 'sweep' ? 'missa' : event.type === 'capture' ? 'darba' : event.type === 'draw' ? 'draw' : 'dispatch';
+    return this.play(`recovered/ronda/${file}.mp3`);
+  }
+  playClick() {
+    if (!this.enabled || !this.context || this.context.state !== "running")
+      return;
+    try {
+      const now = this.context.currentTime,
+        oscillator = this.context.createOscillator(),
+        gain = this.context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(540, now);
+      oscillator.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+      gain.gain.setValueAtTime(Math.min(this.volume * 0.15, 0.07), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      oscillator.connect(gain);
+      gain.connect(this.context.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.07);
+    } catch {
+      /* The tap cue must never interrupt a game action. */
+    }
+  }
+  stop() {
+    for (const source of this.sources) {
+      try {
+        source.stop();
+      } catch {}
+    }
+    this.sources.clear();
+  }
+  playMessage(privateMessage) {
+    if (!this.enabled || this.context?.state !== 'running' || Date.now()-(this.lastMessage || 0)<900) return;
+    this.lastMessage=Date.now();
+    const start=this.context.currentTime;
+    for(const [index,frequency] of (privateMessage?[660,880]:[660]).entries()) {
+      const tone=this.context.createOscillator(),gain=this.context.createGain(),at=start+index*.12;
+      tone.type='sine';tone.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(Math.max(.0001,this.volume*.12),at+.015);gain.gain.exponentialRampToValueAtTime(.0001,at+.22);
+      tone.connect(gain);gain.connect(this.context.destination);this.sources.add(tone);
+      tone.onended=()=>{this.sources.delete(tone);tone.disconnect();gain.disconnect();};tone.start(at);tone.stop(at+.23);
+    }
+  }
+  setEnabled(enabled) {
+    this.enabled = enabled;
+    localStorage.setItem("game11-sound", enabled ? "on" : "off");
+    if (!enabled) this.stop();
+    else this.unlock();
+  }
+  setVolume(value) {
+    this.volume = Math.max(0, Math.min(1, Number(value)));
+    localStorage.setItem("game11-volume", String(this.volume));
+  }
+}
+
+export function soundForEvent(event, kind, userId) {
+  if (event.result && event.winner === userId)
+    return event.streak > 0 && event.streak % 5 === 0
+      ? "streak"
+      : kind === "tictactoe"
+        ? "sweep"
+        : "win";
+  if (event.type === "sweep") return "sweep";
+  if (["hit", "capture"].includes(event.type)) return "hit";
+  return event.type === "move" ? "card" : null;
+}

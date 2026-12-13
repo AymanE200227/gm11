@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "features": [
+    {"id":"lobby","entry":"web/index.html","controller":"web/app.js","status":"active"},
+    {"id":"social-and-wallet","entry":"web/app.js","controller":"server/store-core.js","status":"active"},
+    {"id":"runner-practice","entry":"web/games/subway-runner/index.html","controller":"web/runner-source.js","status":"active"},
+    {"id":"moroccan-rail-runner","entry":"web/games/moroccan-rail-runner/index.html","controller":"web/subway-clone-source.js","status":"active"},
+    {"id":"palace-local-practice","entry":"web/palace-practice.html","controller":"web/palace-practice-source.js","status":"active"},
+    {"id":"online-board-games","entry":"web/app.js","controller":"server/games.js","status":"active"},
+    {"id":"android-resource-updater","entry":"app/src/main/java/com/game11/hub/ResourceInstaller.java","controller":"web/version.json","status":"active"},
+    {"id":"cloudflare-release","entry":"wrangler.jsonc","controller":"cloudflare/worker.js","status":"configured"}
+  ]
+}

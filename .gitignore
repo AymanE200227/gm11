@@ -1,0 +1,15 @@
+.gradle/
+**/build/
+local.properties
+node_modules/
+.wrangler/
+.dev.vars
+data/
+output/
+.playwright-cli/
+reference/
+*.zip
+*.apk
+*.xapk
+*.rar
+Ronda_7.36_APKPure/

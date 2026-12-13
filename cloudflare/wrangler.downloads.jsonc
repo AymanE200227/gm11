@@ -1,0 +1,11 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "game11-downloads",
+  "account_id": "27dc434eeeb329be7edf8b2d94e83ac6",
+  "main": "downloads-worker.js",
+  "compatibility_date": "2026-10-21",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "r2_buckets": [{ "binding": "RELEASES", "bucket_name": "game11-releases" }]
+}

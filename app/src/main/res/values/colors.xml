@@ -1,0 +1,8 @@
+<resources>
+    <color name="app_background">#031C1B</color>
+    <color name="card_background">#1B1F27</color>
+    <color name="accent_gold">#F7C948</color>
+    <color name="accent_blue">#4FC3F7</color>
+    <color name="text_primary">#F9FAFB</color>
+    <color name="text_secondary">#AEB7C6</color>
+</resources>

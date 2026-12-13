@@ -1,0 +1,17 @@
+Moroccan character models by Mrigua Mohamed (https://sketchfab.com/mrigua).
+License: Creative Commons Attribution 4.0 International.
+https://creativecommons.org/licenses/by/4.0/
+
+moroccan-boy-teal.glb
+Original: Stylized Moroccan Boy Character - Tier I
+https://sketchfab.com/3d-models/stylized-moroccan-boy-character-tier-i-4396f375adfb4c3eba6f161cbe8d39b2
+Source file supplied by the user; binary unchanged.
+
+moroccan-boy-red.glb
+Original: Moroccan Boy - Stylized Character Tier I
+https://sketchfab.com/3d-models/moroccan-boy-stylized-character-tier-i-c5257986125a43a299f4fc4b84f9c44d
+Source file supplied by the user; binary unchanged.
+
+Runtime modifications by Game11: metre-scale normalization, procedural skeleton,
+automatic skin weights, running/jumping/crouching poses, independent cloned rigs.
+The supplied originals do not contain a skeleton or authored animation clips.

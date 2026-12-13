@@ -1,0 +1,1 @@
+{"argv":["python","-B","stage6/self_improvement_patch_2.py"],"target":"uaaeos-resume-capture-task-id","artifacts":["skills/uaaeos-resume/SKILL.md"],"authorization_ref":"self-improvement-2","trusted_local":true,"inputs":["stage6/self_improvement_patch_2.py"],"adapter":"local"}

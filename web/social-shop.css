@@ -1,0 +1,105 @@
+.lounge-dialog .utility-destinations {grid-template-columns:repeat(4,minmax(0,1fr));}
+.lounge-dialog .chat-destinations {grid-template-columns:repeat(3,minmax(0,1fr));}
+.lounge-content {scrollbar-width:thin;scrollbar-color:#806b3d transparent;}
+.lounge-dialog > [role=status] {color:#9de3b9;}.lounge-dialog > [role=status][data-error] {color:#ffaaa0;}
+#app > nav .has-unread,.section-bottom-nav .has-unread {animation:none;outline:none;box-shadow:none;}
+#app > nav .has-unread > svg,.section-bottom-nav .has-unread > svg {filter:drop-shadow(0 0 5px #edc65a55);}
+.shop-balance {display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #6a6746;padding:20px 0;margin-bottom:24px;gap:16px;}
+.shop-balance > div {display:flex;align-items:center;justify-content:center;gap:12px;}
+.shop-balance svg {width:30px;height:30px;color:#e6bd65;}.shop-balance > div:last-child svg {color:#75e1bb;}
+.shop-balance span {font-size:12px;color:#a9c6b7;}.shop-balance strong {display:block;color:#fff0bc;font-size:24px;}
+.gem-pack-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px;}
+.gem-pack {position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:22px 12px 16px;min-height:235px;border:1px solid #547763;border-radius:8px;background:linear-gradient(145deg,#124d39,#051b15);overflow:hidden;}
+.gem-pack.best-value {border-color:#e9c17b;background:linear-gradient(145deg,#392445,#132220);}
+.pack-value {font-size:10px;color:#f8d887;position:absolute;top:7px;}
+.gem-cluster {position:relative;width:92px;height:80px;color:#9cf0c8;margin-top:12px;filter:drop-shadow(0 3px 7px #5ee8b333);}
+.gem-cluster .gem-icon {position:absolute;inset:0;width:92px;height:80px;object-fit:contain}
+.gem-cluster .gem-icon~.gem-icon {display:none}
+.gem-cluster svg {position:absolute;width:42px;height:42px;fill:#0b775a;stroke-width:1.2;}
+.gem-cluster svg:first-child {top:16px;left:0;transform:rotate(-20deg);}.gem-cluster svg:nth-child(2) {top:0;left:25px;z-index:1;width:48px;height:48px;}.gem-cluster svg:last-child {top:20px;right:0;transform:rotate(22deg);}
+.gem-pack h3 {font-size:27px;color:#f8e5ac;line-height:1.2;margin:6px 0 14px;}.gem-pack h3 small {font-size:12px;display:block;color:#a2c5b3;margin-top:6px;}
+.gem-pack button {width:100%;min-height:42px;margin-top:auto;font-size:15px;}
+.transfer-notice {display:flex;align-items:start;gap:8px;color:#a4c5b3;font-size:12px;line-height:1.8;margin:22px 0;}.transfer-notice svg {width:18px;flex:0 0 18px;}
+.shop-confirm {border-block:1px solid #c3a05c;padding:20px 0;margin:22px 0;}.shop-confirm[hidden]{display:none;}.shop-confirm p {margin:12px 0;color:#f9dda1;}
+.transfer-recipient {text-align:center;padding:8px 0 24px;}.transfer-recipient > span svg{width:40px;height:40px;color:#d7b4e6;}.transfer-recipient h3{color:#f3d48f;margin:12px 0;}.transfer-recipient p{font-size:12px;color:#a7c5b6;}
+.visitor-profile {text-align:center;padding:4px 0 20px;border-bottom:1px solid #567052;}
+.visitor-avatar {width:104px;height:104px;margin:0 auto 12px;}.visitor-profile h2 {font-size:20px;overflow-wrap:anywhere;}.visitor-profile .peer-presence {font-size:11px;margin-top:8px;}
+.visitor-bio {font-size:13px;line-height:1.8;color:#b9d0c3;margin:16px auto;max-width:320px;overflow-wrap:anywhere;}
+.visitor-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:24px;}.visitor-stats span {font-size:10px;color:#aec7b9;display:flex;flex-direction:column;align-items:center;gap:6px;}.visitor-stats svg {width:19px;color:#dab569;}.visitor-stats b {font-size:18px;color:#f4df9f;}
+.visitor-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:22px 0;}.visitor-actions button {min-width:0;min-height:44px;padding:9px;font-size:12px;}.visitor-actions [aria-pressed=true]{color:#eeaec6;}
+.friend-controls {display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;}.friend-controls button {font-size:11px;min-height:38px;padding:8px 10px;}.friend-status {color:#8cdbb3;font-size:12px;display:flex;align-items:center;gap:6px;}
+.friend-group {padding-bottom:22px;}.friend-group h3 {color:#e4c27e;border-bottom:1px solid #536c4e;padding:8px 0;}.friend-row {padding:14px 0;border-bottom:1px solid #3c5c48;}.friend-identity {display:flex;align-items:center;text-align:start;gap:12px;padding:0;width:100%;}.friend-identity .avatar {width:56px;height:56px;flex:0 0 56px;}.friend-identity small{display:block;font-size:10px;margin-top:5px;}
+.public-profile {flex-wrap:wrap;}.public-profile .profile-social-actions {flex:0 0 100%;}.profile-visit {padding:0;flex:0 0 58px;width:58px;height:58px;}.public-profile .profile-visit .avatar{width:58px;height:58px;display:block;}
+.chat-message.gem-announcement > div:not(.chat-moderation) {background:linear-gradient(135deg,#382841,#103c2d);border:1px solid #d0ad63;box-shadow:inset 0 0 20px #bfa16b15;}
+.gem-announcement p {color:#ffe7ac;line-height:1.9;}.gem-announcement p > svg {width:24px;height:24px;color:#82e6b7;vertical-align:middle;}
+.visitor-profile ~ .muted {font-size:11px;line-height:1.8;}
+.avatar-options .avatar {display:block;width:44px;height:44px;padding:0!important;}
+@media(max-width:360px){.gem-pack-grid{gap:10px;}.gem-pack{padding-inline:8px;}.visitor-avatar{width:96px;height:96px;}.visitor-stats b{font-size:16px;}}
+/* Account/store surfaces only; social and shell styles above stay intact. */
+.lounge-dialog[data-account-view] .shop-balance {gap:10px;margin:0 0 18px;padding:0;border:0;}
+.lounge-dialog[data-account-view] .shop-balance > div {justify-content:flex-start;gap:10px;min-width:0;border:1px solid #b99b5766;border-radius:12px;padding:12px;background:linear-gradient(140deg,#25452f,#0b2b21);}
+.lounge-dialog[data-account-view] .shop-balance > div:last-child {border-color:#a084b466;background:linear-gradient(140deg,#33273c,#172c27);}
+.lounge-dialog[data-account-view] .shop-balance img {width:34px;height:34px;object-fit:contain;flex:0 0 34px;}
+.lounge-dialog[data-account-view] .shop-balance span {font-size:11px;min-width:0;}
+.lounge-dialog[data-account-view] .shop-balance strong {font-size:23px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.lounge-dialog[data-account-view] .shop-balance > div:last-child strong {color:#ecd5fc;}
+.lounge-dialog[data-account-view] .gem-pack-grid {gap:12px;margin-top:0;grid-template-columns:repeat(4,minmax(0,1fr));}
+.lounge-dialog[data-account-view] .gem-pack {padding:28px 12px 12px;min-height:240px;border:1px solid #9b874d88;border-radius:13px;background:radial-gradient(ellipse at 50% 20%,#33573966,transparent 65%),linear-gradient(#113a29,#07251c);box-shadow:inset 0 1px #f3da9a22;}
+.lounge-dialog[data-account-view] .gem-pack.best-value {border-color:#d5b064;background:radial-gradient(ellipse at top,#795a2244,transparent 70%),linear-gradient(#25432c,#0d2b20);}
+.lounge-dialog[data-account-view] .pack-value {top:8px;color:#ffe2a0;}
+.lounge-dialog[data-account-view] .gem-cluster {width:80px;height:65px;margin:5px 0;}
+.lounge-dialog[data-account-view] .gem-cluster .gem-icon {width:80px;height:65px;}
+.lounge-dialog[data-account-view] .gem-pack h3 {font-size:28px;line-height:1.2;margin:8px 0;}
+.lounge-dialog[data-account-view] .gem-pack h3 small {font-size:11px;margin-top:4px;}
+.lounge-dialog[data-account-view] .pack-price {display:flex;align-items:center;justify-content:center;gap:5px;color:#dcca9d;font-size:11px;margin:6px 0 12px;}
+.lounge-dialog[data-account-view] .pack-price img {width:23px;height:23px;object-fit:contain;}
+.lounge-dialog[data-account-view] .gem-pack button {font-size:11px;min-height:44px;padding:7px 5px;gap:4px;}
+.lounge-dialog[data-account-view] .gem-pack button svg {width:16px;height:16px;}
+.lounge-dialog[data-account-view] .transfer-notice {font-size:11px;line-height:1.9;margin:16px 0;}
+.lounge-dialog[data-account-view] .shop-confirm {padding:16px;border:1px solid #d4b267;border-radius:12px;background:linear-gradient(145deg,#3e492c,#183528);margin:18px 0;}
+.lounge-dialog[data-account-view] .shop-confirm h3 {color:#ffe6a7;font-size:17px;margin:0;}
+.lounge-dialog[data-account-view] .shop-confirm p {font-size:16px;line-height:1.9;overflow-wrap:anywhere;}
+.lounge-dialog[data-account-view] .shop-confirm > small {font-size:11px;color:#cbd1b6;line-height:1.8;}
+.lounge-dialog[data-account-view] .shop-confirm .actions {display:flex;gap:10px;margin-top:14px;}
+.lounge-dialog[data-account-view] .shop-confirm button {min-height:44px;flex:1;font-size:13px;}
+.lounge-dialog[data-account-view] .transfer-panel {padding:16px;border:1px solid #9b865b88;border-radius:13px;background:#0e3024;}
+.lounge-dialog[data-account-view] .transfer-recipient {display:flex;align-items:center;gap:12px;text-align:start;border-bottom:1px solid #74845655;padding:0 0 16px;margin-bottom:16px;}
+.lounge-dialog[data-account-view] .transfer-recipient > span {display:grid;place-items:center;width:54px;height:54px;flex:0 0 54px;border-radius:12px;background:#3e3146;}
+.lounge-dialog[data-account-view] .transfer-recipient > span svg {width:28px;height:28px;}
+.lounge-dialog[data-account-view] .transfer-recipient > div {min-width:0;}
+.lounge-dialog[data-account-view] .transfer-recipient h3 {margin:3px 0 5px;font-size:19px;overflow-wrap:anywhere;}
+.lounge-dialog[data-account-view] .transfer-recipient small {font-size:11px;color:#d0ba9b;}
+.lounge-dialog[data-account-view] .transfer-recipient p {font-size:11px;line-height:1.8;margin:0;}
+.lounge-dialog[data-account-view] .transfer-panel > label {font-size:13px;color:#efdab1;display:block;margin-bottom:8px;}
+.lounge-dialog[data-account-view] #gem-transfer-amount {min-height:48px;max-width:100%;font-size:20px;border-color:#ae935c;background:#07251b;direction:ltr;text-align:start;}
+.lounge-dialog[data-account-view] .transfer-limit {font-size:11px;color:#b4c7b4;line-height:1.9;}
+.lounge-dialog[data-account-view] .transfer-panel > .primary {min-height:48px;}
+.lounge-dialog[data-account-view] .shop-history-link,.lounge-dialog[data-account-view] .shop-customize .menu-row {display:flex;align-items:center;gap:10px;min-height:56px;margin:14px 0;padding:12px;border:1px solid #71815366;border-radius:10px;background:#0d2e23;font-size:12px;}
+.lounge-dialog[data-account-view] .shop-history-link > span,.lounge-dialog[data-account-view] .shop-customize .menu-row > span {flex:1;min-width:0;}
+.lounge-dialog[data-account-view] .shop-history-link small {display:block;font-size:10px;color:#b3c5b4;margin-top:3px;}
+.lounge-dialog[data-account-view] .cosmetic-store-links button {min-height:48px;font-size:12px;padding:8px;}
+.lounge-dialog[data-account-view=player] .visitor-profile {padding:20px;border:1px solid #c4a46588;border-radius:16px;background:radial-gradient(ellipse at 50% 10%,#4c6c3455,transparent 65%),linear-gradient(#123e2d,#08261e);}
+.lounge-dialog[data-account-view=player] .visitor-avatar {width:96px;height:96px;margin:14px auto;}
+.lounge-dialog[data-account-view=player] #visitor-name {font-size:24px;color:#ffe3a1;overflow-wrap:anywhere;}
+.lounge-dialog[data-account-view=player] .profile-xp {max-width:360px;margin:14px auto 0;}
+.lounge-dialog[data-account-view=player] .profile-xp progress {width:100%;height:8px;border-radius:8px;overflow:hidden;}
+.lounge-dialog[data-account-view=player] .visitor-stats {gap:8px;margin-top:18px;}
+.lounge-dialog[data-account-view=player] .visitor-stats > span {padding:10px 5px;border:1px solid #7c865b55;border-radius:10px;background:#06261c77;}
+.lounge-dialog[data-account-view=player] .visitor-stats b {font-variant-numeric:tabular-nums;}
+.lounge-dialog[data-account-view=player] .visitor-actions {margin:16px 0;}
+.lounge-dialog[data-account-view=player] .visitor-actions button {min-height:48px;}
+.lounge-dialog[data-account-view=player] .friend-controls {border-top:1px solid #7c865b66;}
+.lounge-dialog[data-account-view=player] .friend-controls button {min-height:44px;}
+@media(max-width:700px) {
+  .lounge-dialog[data-account-view] .gem-pack-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .lounge-dialog[data-account-view] .gem-pack {min-height:225px;}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:601px) {
+  .lounge-dialog[data-account-view] .gem-pack-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .lounge-dialog[data-account-view] .gem-pack {min-height:220px;}
+  .lounge-dialog[data-account-view=player] .visitor-profile {display:grid;grid-template-columns:112px minmax(0,1fr);column-gap:18px;text-align:start;padding:14px 18px;}
+  .lounge-dialog[data-account-view=player] .visitor-avatar {grid-column:1;grid-row:1/5;align-self:center;margin:0;}
+  .lounge-dialog[data-account-view=player] .visitor-profile > :not(.visitor-avatar) {grid-column:2;}
+  .lounge-dialog[data-account-view=player] .visitor-profile > .visitor-stats {grid-column:1/-1;margin-top:14px;}
+  .lounge-dialog[data-account-view=player] .profile-xp {margin:10px 0 0;width:100%;}
+}

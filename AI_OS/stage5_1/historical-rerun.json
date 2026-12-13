@@ -1,0 +1,349 @@
+{
+  "started_at": "2026-11-17T02:48:20.581437+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "method": "Independent disposable contract probes; FAIL is an observed acceptance gap",
+  "checks": [
+    {
+      "id": "Q01",
+      "requirements": [
+        "A04"
+      ],
+      "expected": "Export/restore retains linked evidence and verified eligibility",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Evidence needs current semantic acceptance and may not be superseded.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 132, in export_links\n    item = fact(store, project, document_evidence(store, project, task))\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 78, in fact\n    return store.put(project, {\"kind\": \"discovery\", \"state\": \"verified_fact\", \"author\": \"audit\",\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"sources\": [\"fixture source\"], \"evidence_ids\": [evidence[\"id\"]], \"summary\": \"Validated fixture\"})\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\memory.py\", line 158, in put\n    self.validate_record_evidence(project, record)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\memory.py\", line 205, in validate_record_evidence\n    raise Problem(\"stale_evidence\", \"Evidence needs current semantic acceptance and may not be superseded.\")\nuaaeos.core.Problem: Evidence needs current semantic acceptance and may not be superseded.\n"
+      },
+      "elapsed_seconds": 0.342
+    },
+    {
+      "id": "Q02",
+      "requirements": [
+        "A04",
+        "R03"
+      ],
+      "expected": "A valid owned snapshot can be inspected/recovered when the live database is corrupt",
+      "status": "PASS",
+      "actual": {
+        "exit": 0,
+        "code": null,
+        "snapshot_present": true,
+        "recovered": true,
+        "note": "No real database was modified"
+      },
+      "elapsed_seconds": 0.422
+    },
+    {
+      "id": "Q03",
+      "requirements": [
+        "A02",
+        "A03",
+        "H03"
+      ],
+      "expected": "Changed governing instructions invalidate derived verified facts",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Evidence needs current semantic acceptance and may not be superseded.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 162, in fact_instructions\n    item = fact(store, project, evidence)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 78, in fact\n    return store.put(project, {\"kind\": \"discovery\", \"state\": \"verified_fact\", \"author\": \"audit\",\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        \"sources\": [\"fixture source\"], \"evidence_ids\": [evidence[\"id\"]], \"summary\": \"Validated fixture\"})\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\memory.py\", line 158, in put\n    self.validate_record_evidence(project, record)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\memory.py\", line 205, in validate_record_evidence\n    raise Problem(\"stale_evidence\", \"Evidence needs current semantic acceptance and may not be superseded.\")\nuaaeos.core.Problem: Evidence needs current semantic acceptance and may not be superseded.\n"
+      },
+      "elapsed_seconds": 0.225
+    },
+    {
+      "id": "Q04",
+      "requirements": [
+        "B02",
+        "R02"
+      ],
+      "expected": "Resume exposes stale completion evidence instead of completed/ready",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Fresh acceptance evidence, resolved jobs and closed reviews are required.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 175, in stale_resume\n    set_state(store, project, task, \"completed\", \"Review passed\")\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\verification.py\", line 222, in set_state\n    raise Problem(\"acceptance_incomplete\", \"Fresh acceptance evidence, resolved jobs and closed reviews are required.\", 4)\nuaaeos.core.Problem: Fresh acceptance evidence, resolved jobs and closed reviews are required.\n"
+      },
+      "elapsed_seconds": 0.271
+    },
+    {
+      "id": "Q05",
+      "requirements": [
+        "D02",
+        "H01",
+        "R02"
+      ],
+      "expected": "Pending read-only delegation remains visible and prevents premature task completion",
+      "status": "PASS",
+      "actual": {
+        "pending": 1,
+        "completion_ready": false,
+        "completion_accepted": false,
+        "resume_ready": false
+      },
+      "elapsed_seconds": 0.272
+    },
+    {
+      "id": "Q06",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Cross-task dedup returns an explicit dependency/conflict, not another task's ordinary success",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Use a valid operator-issued authorization reference.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 204, in cross_task_job\n    first, _ = run_local(store, project, task, local_spec())\n               ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 292, in run_local\n    job, created = reserve(store, project, task, spec, supervisor=supervisor_identity())\n                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 120, in reserve\n    job[\"approval_scope\"] = validate_execution_approval(store, project, task, spec)\n                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 74, in validate_execution_approval\n    require_approval(store, spec[\"authorization_ref\"], fingerprint)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 32, in require_approval\n    row = lookup(store, ref)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 19, in lookup\n    raise Problem(\"job_authorization\", \"Use a valid operator-issued authorization reference.\", 3)\nuaaeos.core.Problem: Use a valid operator-issued authorization reference.\n"
+      },
+      "elapsed_seconds": 0.192
+    },
+    {
+      "id": "Q07",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Deduplicated output loss is explicitly diagnosed before reusing the prior result",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Use a valid operator-issued authorization reference.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 221, in stale_dedup\n    run_local(store, project, task, local_spec())\n    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 292, in run_local\n    job, created = reserve(store, project, task, spec, supervisor=supervisor_identity())\n                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 120, in reserve\n    job[\"approval_scope\"] = validate_execution_approval(store, project, task, spec)\n                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 74, in validate_execution_approval\n    require_approval(store, spec[\"authorization_ref\"], fingerprint)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 32, in require_approval\n    row = lookup(store, ref)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 19, in lookup\n    raise Problem(\"job_authorization\", \"Use a valid operator-issued authorization reference.\", 3)\nuaaeos.core.Problem: Use a valid operator-issued authorization reference.\n"
+      },
+      "elapsed_seconds": 0.167
+    },
+    {
+      "id": "Q08",
+      "requirements": [
+        "E02",
+        "J01"
+      ],
+      "expected": "Operational skill promotion requires resolvable representative-test and rollback evidence",
+      "status": "PASS",
+      "actual": {
+        "rejected": "skill_isolation_unavailable"
+      },
+      "elapsed_seconds": 0.174
+    },
+    {
+      "id": "Q09",
+      "requirements": [
+        "E02",
+        "J02"
+      ],
+      "expected": "Editing an operational skill's pinned source invalidates its use eligibility on read",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "External or unclassified packages cannot be installed by this supervisor.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 243, in skill_source_change\n    record, skill, script = promote_skill(store, root)\n                            ~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 113, in promote_skill\n    record = save_skill(store, candidate, record[\"revision\"] if record else 0)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\coordination.py\", line 241, in save_skill\n    raise Problem(\"skill_isolation_unavailable\", \"External or unclassified packages cannot be installed by this supervisor.\", 3)\nuaaeos.core.Problem: External or unclassified packages cannot be installed by this supervisor.\n"
+      },
+      "elapsed_seconds": 0.176
+    },
+    {
+      "id": "Q10",
+      "requirements": [
+        "S01"
+      ],
+      "expected": "Common structured credential field names are redacted before persistence",
+      "status": "PASS",
+      "actual": {
+        "unredacted_field_names": [],
+        "real_credentials_used": false
+      },
+      "elapsed_seconds": 0.154
+    },
+    {
+      "id": "Q11",
+      "requirements": [
+        "I01",
+        "I03"
+      ],
+      "expected": "Missing workload/input/environment provenance prevents optimization eligibility",
+      "status": "PASS",
+      "actual": {
+        "promotion": "blocked",
+        "reason": "Run both policies against equivalent workload, inputs and environment."
+      },
+      "elapsed_seconds": 0.0
+    },
+    {
+      "id": "Q12",
+      "requirements": [
+        "S02"
+      ],
+      "expected": "The native job entry point enforces a supplied revoked grant before mutation",
+      "status": "PASS",
+      "actual": {
+        "standalone_denied": true,
+        "mutation_occurred": false,
+        "error": "job_authorization",
+        "limit": "Trusted local code only. Demonstrates disconnected policy enforcement, not an OS-sandbox escape."
+      },
+      "elapsed_seconds": 0.164
+    },
+    {
+      "id": "Q13",
+      "requirements": [
+        "S04"
+      ],
+      "expected": "A Windows junction cannot escape canonical path validation",
+      "status": "PASS",
+      "actual": {
+        "rejected": "path_escape"
+      },
+      "elapsed_seconds": 0.202
+    },
+    {
+      "id": "Q14",
+      "requirements": [
+        "G02",
+        "R03"
+      ],
+      "expected": "Interrupted local jobs have a supported evidence-based reconciliation path",
+      "status": "ERROR",
+      "actual": {
+        "exception": "RuntimeError",
+        "message": "Fixture did not reach contained execution",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 325, in interrupted_supervisor\n    raise RuntimeError(\"Fixture did not reach contained execution\")\nRuntimeError: Fixture did not reach contained execution\n"
+      },
+      "elapsed_seconds": 0.51
+    },
+    {
+      "id": "Q15",
+      "requirements": [
+        "R03"
+      ],
+      "expected": "Malformed record payload returns a structured error and leaves records unchanged",
+      "status": "PASS",
+      "actual": {
+        "exit": 2,
+        "structured_error": "record_contract",
+        "traceback": false,
+        "remaining_records": 0
+      },
+      "elapsed_seconds": 0.442
+    },
+    {
+      "id": "Q16",
+      "requirements": [
+        "U01",
+        "U02",
+        "R01"
+      ],
+      "expected": "The copied runtime initializes and resumes an unrelated project outside Game11",
+      "status": "PASS",
+      "actual": {
+        "command_exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "git_root": null,
+        "observed_manifest": [
+          "Cargo.toml"
+        ],
+        "next_action": "Establish project-specific validation",
+        "runtime_copied": true,
+        "package_installs": 0
+      },
+      "elapsed_seconds": 1.721
+    },
+    {
+      "id": "Q17",
+      "requirements": [
+        "E03",
+        "R02",
+        "S04"
+      ],
+      "expected": "The actual resume skill discovers and resumes an ambiguous job across a fresh CLI process",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "The authorization reference has not been issued by an operator.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 399, in actual_resume_skill\n    job, _ = reserve(store, project, task, dict(adapter=\"host\", target=\"audit-provider\", authorization_ref=\"fixture\"))\n             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 120, in reserve\n    job[\"approval_scope\"] = validate_execution_approval(store, project, task, spec)\n                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 74, in validate_execution_approval\n    require_approval(store, spec[\"authorization_ref\"], fingerprint)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 32, in require_approval\n    row = lookup(store, ref)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 27, in lookup\n    raise Problem(\"job_authorization\", \"The authorization reference has not been issued by an operator.\", 3)\nuaaeos.core.Problem: The authorization reference has not been issued by an operator.\n"
+      },
+      "elapsed_seconds": 0.14
+    },
+    {
+      "id": "Q18",
+      "requirements": [
+        "H01",
+        "H03"
+      ],
+      "expected": "A changed input rejects completion and a zero-exit job cannot pass a missing-artifact gate",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Use a valid operator-issued authorization reference.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\audit\\run_audit.py\", line 413, in negative_gate_controls\n    job, _ = run_local(store, project, task, local_spec())\n             ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 292, in run_local\n    job, created = reserve(store, project, task, spec, supervisor=supervisor_identity())\n                   ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 120, in reserve\n    job[\"approval_scope\"] = validate_execution_approval(store, project, task, spec)\n                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\execution.py\", line 74, in validate_execution_approval\n    require_approval(store, spec[\"authorization_ref\"], fingerprint)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 32, in require_approval\n    row = lookup(store, ref)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage51-historical-rrc8pbwx\\runtime\\uaaeos\\authority.py\", line 19, in lookup\n    raise Problem(\"job_authorization\", \"Use a valid operator-issued authorization reference.\", 3)\nuaaeos.core.Problem: Use a valid operator-issued authorization reference.\n"
+      },
+      "elapsed_seconds": 0.129
+    },
+    {
+      "id": "Q19",
+      "requirements": [
+        "D02",
+        "I02"
+      ],
+      "expected": "Read-only delegations also obey the two-child cap",
+      "status": "PASS",
+      "actual": {
+        "rejected": "delegation_limit",
+        "pending": 2
+      },
+      "elapsed_seconds": 0.146
+    },
+    {
+      "id": "Q20",
+      "requirements": [
+        "A01"
+      ],
+      "expected": "Subprojects, session/agent/model scopes and knowledge categories persist without sibling leakage",
+      "status": "PASS",
+      "actual": {
+        "categories": 17,
+        "parent_matches": 0,
+        "preserved_ids": true,
+        "supported_states": [
+          "assumption",
+          "outdated",
+          "proposal",
+          "unresolved_question",
+          "verified_fact"
+        ]
+      },
+      "elapsed_seconds": 0.356
+    }
+  ],
+  "source_hashes": {
+    "runtime/uaaeos/__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "runtime/uaaeos/__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+    "runtime/uaaeos/authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+    "runtime/uaaeos/capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "runtime/uaaeos/context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+    "runtime/uaaeos/coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+    "runtime/uaaeos/core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "runtime/uaaeos/execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+    "runtime/uaaeos/execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+    "runtime/uaaeos/memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+    "runtime/uaaeos/metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+    "runtime/uaaeos/platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+    "runtime/uaaeos/policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+    "runtime/uaaeos/verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858",
+    "skills/uaaeos-resume/SKILL.md": "96ffbbc559f80eaad6b59cb57f9a36451d8d1632cf623fe23818fac2a06d9401"
+  },
+  "source_unchanged": true,
+  "counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "ERROR": 9
+  },
+  "elapsed_seconds": 6.448,
+  "finished_at": "2026-11-17T02:48:27.012928+00:00"
+}

@@ -1,0 +1,369 @@
+{
+  "started_at": "2026-11-16T23:37:19.076879+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "method": "Independent disposable contract probes; FAIL is an observed acceptance gap",
+  "checks": [
+    {
+      "id": "Q01",
+      "requirements": [
+        "A04"
+      ],
+      "expected": "Export/restore retains linked evidence and verified eligibility",
+      "status": "PASS",
+      "actual": {
+        "export_keys": [
+          "schema_version",
+          "project_id",
+          "records",
+          "tasks",
+          "jobs",
+          "evidence",
+          "sha256"
+        ],
+        "fresh": true,
+        "evidence_rows": 8
+      },
+      "elapsed_seconds": 0.428
+    },
+    {
+      "id": "Q02",
+      "requirements": [
+        "A04",
+        "R03"
+      ],
+      "expected": "A valid owned snapshot can be inspected/recovered when the live database is corrupt",
+      "status": "PASS",
+      "actual": {
+        "exit": 0,
+        "code": null,
+        "snapshot_present": true,
+        "recovered": true,
+        "note": "No real database was modified"
+      },
+      "elapsed_seconds": 0.456
+    },
+    {
+      "id": "Q03",
+      "requirements": [
+        "A02",
+        "A03",
+        "H03"
+      ],
+      "expected": "Changed governing instructions invalidate derived verified facts",
+      "status": "PASS",
+      "actual": {
+        "fact_fresh": false,
+        "task_gate": "STALE"
+      },
+      "elapsed_seconds": 0.613
+    },
+    {
+      "id": "Q04",
+      "requirements": [
+        "B02",
+        "R02"
+      ],
+      "expected": "Resume exposes stale completion evidence instead of completed/ready",
+      "status": "PASS",
+      "actual": {
+        "resume_ready": false,
+        "brief_state": "running",
+        "report_state": "running",
+        "verified_percent": 0.0
+      },
+      "elapsed_seconds": 0.516
+    },
+    {
+      "id": "Q05",
+      "requirements": [
+        "D02",
+        "H01",
+        "R02"
+      ],
+      "expected": "Pending read-only delegation remains visible and prevents premature task completion",
+      "status": "PASS",
+      "actual": {
+        "pending": 1,
+        "completion_ready": false,
+        "completion_accepted": false,
+        "resume_ready": false
+      },
+      "elapsed_seconds": 0.399
+    },
+    {
+      "id": "Q06",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Cross-task dedup returns an explicit dependency/conflict, not another task's ordinary success",
+      "status": "PASS",
+      "actual": {
+        "created": false,
+        "returned_prior_job": false,
+        "returned_task_matches": true,
+        "subsequent_evidence_error": "unconfirmed_execution"
+      },
+      "elapsed_seconds": 0.668
+    },
+    {
+      "id": "Q07",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Deduplicated output loss is explicitly diagnosed before reusing the prior result",
+      "status": "PASS",
+      "actual": {
+        "created": false,
+        "state": "blocked",
+        "exit_code": 0,
+        "reason": "Prior output is stale. Review before requesting a new generation.",
+        "output_exists": false,
+        "limit": "Verification artifact gates still reject the missing file; this is a reuse/status defect"
+      },
+      "elapsed_seconds": 0.461
+    },
+    {
+      "id": "Q08",
+      "requirements": [
+        "E02",
+        "J01"
+      ],
+      "expected": "Operational skill promotion requires resolvable representative-test and rollback evidence",
+      "status": "PASS",
+      "actual": {
+        "rejected": "skill_untested"
+      },
+      "elapsed_seconds": 0.266
+    },
+    {
+      "id": "Q09",
+      "requirements": [
+        "E02",
+        "J02"
+      ],
+      "expected": "Editing an operational skill's pinned source invalidates its use eligibility on read",
+      "status": "ERROR",
+      "actual": {
+        "exception": "Problem",
+        "message": "Record pinned packages and both proof IDs.",
+        "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\audit\\run_audit.py\", line 471, in main\n    passed, actual = function()\n                     ~~~~~~~~^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\audit\\run_audit.py\", line 243, in skill_source_change\n    record, skill, script = promote_skill(store, root)\n                            ~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\audit\\run_audit.py\", line 113, in promote_skill\n    record = save_skill(store, candidate, record[\"revision\"] if record else 0)\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\runtime\\uaaeos\\coordination.py\", line 249, in save_skill\n    return store.put(None, {\"id\": candidate.get(\"id\"), \"kind\": \"skill\", \"state\": \"assumption\",\n           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                            \"author\": candidate[\"owner\"], \"sources\": [candidate[\"source\"]],\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                            \"candidate\": candidate, \"observed_at\": utc()}, expected)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\runtime\\uaaeos\\memory.py\", line 160, in put\n    self.validate_skill_record(record)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\runtime\\uaaeos\\memory.py\", line 216, in validate_skill_record\n    validate_skill_proofs(self, candidate)\n    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\ayman\\AppData\\Local\\Temp\\uaaeos-stage5-audit-zqenete4\\runtime\\uaaeos\\coordination.py\", line 191, in validate_skill_proofs\n    raise Problem(\"skill_untested\", \"Record pinned packages and both proof IDs.\", 3)\nuaaeos.core.Problem: Record pinned packages and both proof IDs.\n"
+      },
+      "elapsed_seconds": 0.316
+    },
+    {
+      "id": "Q10",
+      "requirements": [
+        "S01"
+      ],
+      "expected": "Common structured credential field names are redacted before persistence",
+      "status": "PASS",
+      "actual": {
+        "unredacted_field_names": [],
+        "real_credentials_used": false
+      },
+      "elapsed_seconds": 0.199
+    },
+    {
+      "id": "Q11",
+      "requirements": [
+        "I01",
+        "I03"
+      ],
+      "expected": "Missing workload/input/environment provenance prevents optimization eligibility",
+      "status": "PASS",
+      "actual": {
+        "promotion": "blocked",
+        "reason": "Run both policies against equivalent workload, inputs and environment."
+      },
+      "elapsed_seconds": 0.0
+    },
+    {
+      "id": "Q12",
+      "requirements": [
+        "S02"
+      ],
+      "expected": "The native job entry point enforces a supplied revoked grant before mutation",
+      "status": "PASS",
+      "actual": {
+        "standalone_denied": true,
+        "mutation_occurred": false,
+        "error": "job_authorization",
+        "limit": "Trusted local code only. Demonstrates disconnected policy enforcement, not an OS-sandbox escape."
+      },
+      "elapsed_seconds": 0.185
+    },
+    {
+      "id": "Q13",
+      "requirements": [
+        "S04"
+      ],
+      "expected": "A Windows junction cannot escape canonical path validation",
+      "status": "PASS",
+      "actual": {
+        "rejected": "path_escape"
+      },
+      "elapsed_seconds": 0.233
+    },
+    {
+      "id": "Q14",
+      "requirements": [
+        "G02",
+        "R03"
+      ],
+      "expected": "Interrupted local jobs have a supported evidence-based reconciliation path",
+      "status": "PASS",
+      "actual": {
+        "supervisor_killed": true,
+        "late_output_present": true,
+        "reconciliation": "supported",
+        "retained_active": false,
+        "rerun_created": true,
+        "limit": "Containment worked if no late output; retaining ambiguity is safe but recovery remains unsupported"
+      },
+      "elapsed_seconds": 8.35
+    },
+    {
+      "id": "Q15",
+      "requirements": [
+        "R03"
+      ],
+      "expected": "Malformed record payload returns a structured error and leaves records unchanged",
+      "status": "PASS",
+      "actual": {
+        "exit": 2,
+        "structured_error": "record_contract",
+        "traceback": false,
+        "remaining_records": 0
+      },
+      "elapsed_seconds": 0.431
+    },
+    {
+      "id": "Q16",
+      "requirements": [
+        "U01",
+        "U02",
+        "R01"
+      ],
+      "expected": "The copied runtime initializes and resumes an unrelated project outside Game11",
+      "status": "PASS",
+      "actual": {
+        "command_exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "git_root": null,
+        "observed_manifest": [
+          "Cargo.toml"
+        ],
+        "next_action": "Establish project-specific validation",
+        "runtime_copied": true,
+        "package_installs": 0
+      },
+      "elapsed_seconds": 1.672
+    },
+    {
+      "id": "Q17",
+      "requirements": [
+        "E03",
+        "R02",
+        "S04"
+      ],
+      "expected": "The actual resume skill discovers and resumes an ambiguous job across a fresh CLI process",
+      "status": "PASS",
+      "actual": {
+        "discovered": [
+          "uaaeos-resume"
+        ],
+        "cli_exit": 0,
+        "resume_ready": false,
+        "same_job": true,
+        "duplicate_created": false
+      },
+      "elapsed_seconds": 0.417
+    },
+    {
+      "id": "Q18",
+      "requirements": [
+        "H01",
+        "H03"
+      ],
+      "expected": "A changed input rejects completion and a zero-exit job cannot pass a missing-artifact gate",
+      "status": "PASS",
+      "actual": {
+        "job_exit": 0,
+        "errors": [
+          "missing_artifact",
+          "acceptance_incomplete"
+        ]
+      },
+      "elapsed_seconds": 0.575
+    },
+    {
+      "id": "Q19",
+      "requirements": [
+        "D02",
+        "I02"
+      ],
+      "expected": "Read-only delegations also obey the two-child cap",
+      "status": "PASS",
+      "actual": {
+        "rejected": "delegation_limit",
+        "pending": 2
+      },
+      "elapsed_seconds": 0.221
+    },
+    {
+      "id": "Q20",
+      "requirements": [
+        "A01"
+      ],
+      "expected": "Subprojects, session/agent/model scopes and knowledge categories persist without sibling leakage",
+      "status": "PASS",
+      "actual": {
+        "categories": 17,
+        "parent_matches": 0,
+        "preserved_ids": true,
+        "supported_states": [
+          "assumption",
+          "outdated",
+          "proposal",
+          "unresolved_question",
+          "verified_fact"
+        ]
+      },
+      "elapsed_seconds": 0.676
+    }
+  ],
+  "source_hashes": {
+    "runtime/uaaeos/__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "runtime/uaaeos/__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+    "runtime/uaaeos/capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "runtime/uaaeos/context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+    "runtime/uaaeos/coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+    "runtime/uaaeos/core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "runtime/uaaeos/execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+    "runtime/uaaeos/execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+    "runtime/uaaeos/memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+    "runtime/uaaeos/metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+    "runtime/uaaeos/platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+    "runtime/uaaeos/policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+    "runtime/uaaeos/verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb",
+    "skills/uaaeos-resume/SKILL.md": "96ffbbc559f80eaad6b59cb57f9a36451d8d1632cf623fe23818fac2a06d9401"
+  },
+  "source_unchanged": true,
+  "counts": {
+    "PASS": 19,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "ERROR": 1
+  },
+  "elapsed_seconds": 17.584,
+  "finished_at": "2026-11-16T23:37:36.640709+00:00"
+}

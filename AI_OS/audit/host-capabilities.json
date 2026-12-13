@@ -1,0 +1,9 @@
+{
+  "observed_date": "2026-11-16",
+  "source": "Current Codex ALL_TOOLS metadata, multi_agent_v1__spawn_agent",
+  "advertisement_excerpt": "Available model overrides (optional; inherited parent model is preferred):\n- `gpt-6.1-sol`: Latest workhorse model for coding and everyday work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-6-astra`: Frontier intelligence for the most demanding work. Reasoning efforts: low (default), medium, high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-6.1-terra`: GPT-6.1 Terra Codex model. Reasoning efforts: low (default), medium, high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-6-sol`: Previous generation workhorse model. Reasoning efforts: low, medium (default), high, xhigh, max, ultra. Service tiers: priority.\n- `gpt-6-luna`: Fast and affordable model for easier tasks. Reasoning efforts: low, medium (default), high, xhigh, max. Service tiers: priority.",
+  "live_override_invoked": false,
+  "actual_parent_reasoning_confirmed": false,
+  "provider_cost": null,
+  "limits": "Advertised IDs/efforts are not entitlement, successful invocation or pricing evidence. No host setting was changed."
+}

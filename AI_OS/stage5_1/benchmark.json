@@ -1,0 +1,568 @@
+{
+  "median_of_medians_ms": {
+    "before": {
+      "baseline_scoped_scan": 92.241,
+      "candidate_known_id": 0.1555,
+      "bounded_brief": 99.28200000000001
+    },
+    "after": {
+      "baseline_scoped_scan": 92.09100000000001,
+      "candidate_known_id": 0.146,
+      "bounded_brief": 95.054
+    }
+  },
+  "trials": {
+    "before": [
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+          "coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              96.445,
+              92.458,
+              92.105,
+              91.636,
+              98.502
+            ],
+            "median_ms": 92.458,
+            "range_ms": [
+              91.636,
+              98.502
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.158,
+              0.198,
+              0.162,
+              0.155,
+              0.188
+            ],
+            "median_ms": 0.162,
+            "range_ms": [
+              0.155,
+              0.198
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              92.377,
+              103.984,
+              101.243,
+              99.897,
+              92.481
+            ],
+            "median_ms": 99.897,
+            "range_ms": [
+              92.377,
+              103.984
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+          "coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              93.201,
+              92.155,
+              90.27,
+              96.808,
+              90.456
+            ],
+            "median_ms": 92.155,
+            "range_ms": [
+              90.27,
+              96.808
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.155,
+              0.152,
+              0.149,
+              0.148,
+              0.147
+            ],
+            "median_ms": 0.149,
+            "range_ms": [
+              0.147,
+              0.155
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              92.019,
+              101.063,
+              115.375,
+              98.843,
+              94.897
+            ],
+            "median_ms": 98.843,
+            "range_ms": [
+              92.019,
+              115.375
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+          "coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              91.065,
+              92.537,
+              92.115,
+              89.224,
+              92.254
+            ],
+            "median_ms": 92.115,
+            "range_ms": [
+              89.224,
+              92.537
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.144,
+              0.141,
+              0.152,
+              0.156,
+              0.138
+            ],
+            "median_ms": 0.144,
+            "range_ms": [
+              0.138,
+              0.156
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              93.698,
+              92.686,
+              97.458,
+              104.272,
+              98.387
+            ],
+            "median_ms": 97.458,
+            "range_ms": [
+              92.686,
+              104.272
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "a428ec11bd9f7b70c5d9c6c61cff070985dc0cb800e44667b1f4ddce557d5b75",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+          "coordination.py": "edbb8aec04670b1d49ac3181d1f79b4d8c165d7f81262ed077edce470c518c82",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "db73e8ee791a85fe1f4874ace8883d9961a8d1e552a4f40ecd2b0ea88534520d",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "ddbc589592ff3ac0222276144093ea203709866c3bf96070c5a1db9250cc23a5",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              121.241,
+              92.327,
+              90.159,
+              90.789,
+              98.476
+            ],
+            "median_ms": 92.327,
+            "range_ms": [
+              90.159,
+              121.241
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.241,
+              0.196,
+              0.244,
+              0.218,
+              0.216
+            ],
+            "median_ms": 0.218,
+            "range_ms": [
+              0.196,
+              0.244
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              100.682,
+              98.798,
+              99.721,
+              107.958,
+              92.232
+            ],
+            "median_ms": 99.721,
+            "range_ms": [
+              92.232,
+              107.958
+            ]
+          }
+        }
+      }
+    ],
+    "after": [
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+          "authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+          "coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              92.166,
+              102.1,
+              94.086,
+              96.593,
+              100.329
+            ],
+            "median_ms": 96.593,
+            "range_ms": [
+              92.166,
+              102.1
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.151,
+              0.146,
+              0.144,
+              0.143,
+              0.144
+            ],
+            "median_ms": 0.144,
+            "range_ms": [
+              0.143,
+              0.151
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              99.542,
+              93.522,
+              91.665,
+              98.313,
+              96.604
+            ],
+            "median_ms": 96.604,
+            "range_ms": [
+              91.665,
+              99.542
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+          "authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+          "coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              93.346,
+              94.095,
+              93.912,
+              95.76,
+              90.727
+            ],
+            "median_ms": 93.912,
+            "range_ms": [
+              90.727,
+              95.76
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.153,
+              0.15,
+              0.148,
+              0.147,
+              0.145
+            ],
+            "median_ms": 0.148,
+            "range_ms": [
+              0.145,
+              0.153
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              108.55,
+              96.873,
+              93.168,
+              97.02,
+              101.537
+            ],
+            "median_ms": 97.02,
+            "range_ms": [
+              93.168,
+              108.55
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+          "authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+          "coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              97.086,
+              90.55,
+              90.122,
+              90.133,
+              90.214
+            ],
+            "median_ms": 90.214,
+            "range_ms": [
+              90.122,
+              97.086
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.146,
+              0.143,
+              0.142,
+              0.149,
+              0.141
+            ],
+            "median_ms": 0.143,
+            "range_ms": [
+              0.141,
+              0.149
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              91.725,
+              91.139,
+              91.872,
+              96.743,
+              103.24
+            ],
+            "median_ms": 91.872,
+            "range_ms": [
+              91.139,
+              103.24
+            ]
+          }
+        }
+      },
+      {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.13.1",
+        "sqlite": "3.45.3",
+        "provider_cost": null,
+        "model_tokens": null,
+        "source_hashes": {
+          "__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+          "__main__.py": "90002612e457ed9b054e7bb23a6440261a67d2cfb4915af0245f8b6888c7ac27",
+          "authority.py": "03c3cdc0e474b15ea26492ef370bea96095c3c92b840f362fe783eb4da370024",
+          "capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+          "context.py": "2d5fb2b7318694bd4ead358035da8774930a655019a2788c897d77bc99ccefb8",
+          "coordination.py": "0c7dddea165a36351c5da496b9a734836da726abf251a90adaab94ff461b6133",
+          "core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+          "execution.py": "a5550883ee8e0aca0299c14d88068d0cff9200c22f3423488818b80f022fa20a",
+          "execution_worker.py": "c0b83501e583a822b8e3a93cd0c3344ac5aa124483f1ce6c11c4bdbcf3f89be2",
+          "memory.py": "c50b6e5b604a024845624dcbe0f8fde75d958bc3324d6ad998aaa3d317629c80",
+          "metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+          "platform_windows.py": "824bdaf568a4ff685d324b0d1ef00cd3f828d1c27fed9900d3cd3ec1591c118a",
+          "policy.py": "823b26f31c159e502d127fe7f5e76608e4e06f93aa2a161045909f125d725129",
+          "verification.py": "da0de39a06c9f14243d02cfe544d3cff3033c76417ddc6d340d27beb5c954858"
+        },
+        "benchmark": {
+          "data_rows": 10000,
+          "known_answer": "bench-09999",
+          "baseline_scoped_scan": {
+            "runs_ms": [
+              90.27,
+              90.289,
+              89.445,
+              90.125,
+              94.57
+            ],
+            "median_ms": 90.27,
+            "range_ms": [
+              89.445,
+              94.57
+            ]
+          },
+          "candidate_known_id": {
+            "runs_ms": [
+              0.159,
+              0.153,
+              0.152,
+              0.149,
+              0.15
+            ],
+            "median_ms": 0.152,
+            "range_ms": [
+              0.149,
+              0.159
+            ]
+          },
+          "bounded_brief": {
+            "runs_ms": [
+              97.601,
+              93.504,
+              94.135,
+              92.844,
+              91.831
+            ],
+            "median_ms": 93.504,
+            "range_ms": [
+              91.831,
+              97.601
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

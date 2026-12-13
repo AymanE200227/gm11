@@ -1,0 +1,6 @@
+Gladihoppers 3.0.1 - Dreamon Studios
+Compiled Unity WebGL build supplied in the local gladihoppergames repository.
+The original runtime, game data and SDK files are retained unchanged.
+The Game11 loader omits the cloned portal page and its unrelated analytics.
+This is a standalone arcade game; Game11 coins, multiplayer rooms and XP do not apply.
+No Unity source project or license grant was included in the supplied folder.

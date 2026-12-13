@@ -1,0 +1,47 @@
+{
+  "hassan-tower": {
+    "file": "hassan-tower-1ea79468b784e386.glb",
+    "sha256": "1ea79468b784e386df1fc2fd18aa1e624ac145427c694fbb9372373db34c4af7",
+    "source": "7cbeb8cc-ac80-4cf7-b434-1d2290d67759"
+  },
+  "udayas-kasbah": {
+    "file": "udayas-kasbah-0a2783ab043cfd3a.glb",
+    "sha256": "0a2783ab043cfd3a0fb98cca7e5c4e5ad5737cae990e2d97886a23b81a58ba0b",
+    "source": "a4fded8b-ba24-4009-bb45-352af05a0fd8"
+  },
+  "mohammed-v-mausoleum-clean": {
+    "file": "mohammed-v-mausoleum-clean-3f56043b750794cd.glb",
+    "sha256": "3f56043b750794cd5089598b8d36ecb94c46553fdda94735bc9f43ba0321c813",
+    "source": "75e0b38c-2803-4ddb-95c6-d89e1270423c"
+  },
+  "rabat-tram": {
+    "file": "rabat-tram-03697a7f0a6319ff.glb",
+    "sha256": "03697a7f0a6319ffae051c47b5c047ee53db05b0eae3307d433557057e59a9b5",
+    "source": "b5f179bb-2f66-4035-85ce-c4dbae1ca863"
+  },
+  "medina-corner": {
+    "file": "medina-corner-234cf1759a97a13e.glb",
+    "sha256": "234cf1759a97a13e048c79b9c7311062e81b34f5058a3d9589fed50d9c0937da",
+    "source": "1a43d68f-236d-4618-8a99-b50a54334fa9"
+  },
+  "souk-cart": {
+    "file": "souk-cart-05ae2e1f3495fddb.glb",
+    "sha256": "05ae2e1f3495fddb44c17f6793c1c77a2097befa4ddd9dd3842e4f5f05710b25",
+    "source": "dfe168b9-7594-4de6-80c7-9f059e8743fd"
+  },
+  "roadwork-barrier": {
+    "file": "roadwork-barrier-0fbdb987c36d0537.glb",
+    "sha256": "0fbdb987c36d0537475843912c66425d744a89d4b3a762dafa309553993f0b28",
+    "source": "3366209d-d1b9-4731-b1e6-98a0bba289d7"
+  },
+  "courier-backpack-clean": {
+    "file": "courier-backpack-clean-b4bc43bd10f6fb4e.glb",
+    "sha256": "b4bc43bd10f6fb4e02408a1c41763d65a2ad0779ea0d7f4d77f0486e5f778225",
+    "source": "2c8dcaf8-4e34-4b7a-8c06-eb67bf338d50"
+  },
+  "bouregreg-quay": {
+    "file": "bouregreg-quay-a4165385e0e3883a.glb",
+    "sha256": "a4165385e0e3883ae6172ceb190f7fe6ca7b5c96e1d7096f4d0dc6845ef65f49",
+    "source": "37c65e31-5c7e-4a69-a9a8-09b9a3ec3080"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "../tests/benchmark.py"
+  ],
+  "cwd": "C:\\Users\\ayman\\OneDrive\\Desktop\\game11\\AI_OS\\runtime",
+  "started_at": "2026-11-17T10:15:30.176375+00:00",
+  "pid": 11112,
+  "exit_code": 0,
+  "elapsed_seconds": 4.99,
+  "finished_at": "2026-11-17T10:15:35.166618+00:00"
+}

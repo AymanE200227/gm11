@@ -1,0 +1,34 @@
+test_fresh_handoff_and_small_budget (test_context.ContextTests.test_fresh_handoff_and_small_budget) ... ok
+test_roles_leases_and_failed_child (test_coordination.CoordinationTests.test_roles_leases_and_failed_child) ... ok
+test_cli_inspection_leaves_unknown_project_intact (test_discovery_policy.DiscoveryPolicyTests.test_cli_inspection_leaves_unknown_project_intact) ... ok
+test_escape_and_secret_canaries (test_discovery_policy.DiscoveryPolicyTests.test_escape_and_secret_canaries) ... ok
+test_policy_denies_wrong_account_and_expired_grant (test_discovery_policy.DiscoveryPolicyTests.test_policy_denies_wrong_account_and_expired_grant) ... ok
+test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption (test_end_to_end.WorkflowTests.test_two_projects_from_cli_with_real_outputs_and_fresh_process_resumption) ... ok
+test_local_output_nonz_exit_and_secret_filter (test_execution.ExecutionTests.test_local_output_nonz_exit_and_secret_filter) ... ok
+test_timeout_contains_descendant_and_leaves_unrelated_process (test_execution.ExecutionTests.test_timeout_contains_descendant_and_leaves_unrelated_process) ... ok
+test_unknown_host_submission_remains_reserved_after_reopen (test_execution.ExecutionTests.test_unknown_host_submission_remains_reserved_after_reopen) ... ok
+test_all_kinds_reopen_and_scope (test_memory.MemoryTests.test_all_kinds_reopen_and_scope) ... ok
+test_dependency_revision_and_non_resurrection (test_memory.MemoryTests.test_dependency_revision_and_non_resurrection) ... ok
+test_killed_transaction_and_backup (test_memory.MemoryTests.test_killed_transaction_and_backup) ... ok
+test_verified_recovery_and_exact_owned_backup_purge (test_memory_recovery.RecoveryTests.test_verified_recovery_and_exact_owned_backup_purge) ... ok
+test_overrides_fallback_and_actual_receipt (test_routing.RoutingTests.test_overrides_fallback_and_actual_receipt) ... ok
+test_first_party_skill_discovery_and_pinned_promotion (test_skills.SkillsTests.test_first_party_skill_discovery_and_pinned_promotion) ... ok
+test_completion_requires_review_and_current_pass (test_stage5.EvidenceRegressionTests.test_completion_requires_review_and_current_pass) ... ok
+test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent (test_stage5.JobRegressionTests.test_live_job_cannot_be_abandoned_and_reconciliation_is_idempotent) ... ok
+test_corrupt_live_preserved_and_catalog_controls_recovery (test_stage5.RecoveryRegressionTests.test_corrupt_live_preserved_and_catalog_controls_recovery) ... ok
+test_native_and_host_boundaries_enforce_scope (test_stage5.SecurityRegressionTests.test_native_and_host_boundaries_enforce_scope) ... ok
+test_persistence_export_and_log_redaction (test_stage5.SecurityRegressionTests.test_persistence_export_and_log_redaction) ... ok
+test_worker_rejects_direct_launch_outside_reserved_container (test_stage5.SecurityRegressionTests.test_worker_rejects_direct_launch_outside_reserved_container) ... ok
+test_promoted_skill_requires_current_runtime_and_rollback_proofs (test_stage5.SkillRegressionTests.test_promoted_skill_requires_current_runtime_and_rollback_proofs) ... ok
+test_operator_approval_is_exact_and_revocable_for_both_entry_points (test_stage5_1.AuthorityTests.test_operator_approval_is_exact_and_revocable_for_both_entry_points) ... ok
+test_revocation_after_worker_assignment_blocks_launch (test_stage5_1.AuthorityTests.test_revocation_after_worker_assignment_blocks_launch) ... ok
+test_hostile_package_is_inspected_as_data_and_execution_is_rejected (test_stage5_1.ExternalSkillTests.test_hostile_package_is_inspected_as_data_and_execution_is_rejected) ... ok
+test_checked_job_rejects_nonzero_and_different_approval (test_stage5_1.SemanticTests.test_checked_job_rejects_nonzero_and_different_approval) ... ok
+test_real_json_and_manual_review_gate_distinct_claims (test_stage5_1.SemanticTests.test_real_json_and_manual_review_gate_distinct_claims) ... ok
+test_eight_gates_freshness_and_progress (test_verification_metrics.VerificationTests.test_eight_gates_freshness_and_progress) ... ok
+test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown (test_verification_metrics.VerificationTests.test_faster_failing_policy_is_rejected_and_missing_cost_stays_unknown) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 24.708s
+
+OK

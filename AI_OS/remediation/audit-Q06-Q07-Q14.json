@@ -1,0 +1,86 @@
+{
+  "started_at": "2026-11-16T21:36:30.536274+00:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.1",
+  "sqlite": "3.45.3",
+  "method": "Independent disposable contract probes; FAIL is an observed acceptance gap",
+  "checks": [
+    {
+      "id": "Q06",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Cross-task dedup returns an explicit dependency/conflict, not another task's ordinary success",
+      "status": "PASS",
+      "actual": {
+        "created": false,
+        "returned_prior_job": false,
+        "returned_task_matches": true,
+        "subsequent_evidence_error": "unknown_job"
+      },
+      "elapsed_seconds": 0.186
+    },
+    {
+      "id": "Q07",
+      "requirements": [
+        "G03",
+        "H03"
+      ],
+      "expected": "Deduplicated output loss is explicitly diagnosed before reusing the prior result",
+      "status": "PASS",
+      "actual": {
+        "created": false,
+        "state": "blocked",
+        "exit_code": 0,
+        "reason": "Prior output is stale. Review before requesting a new generation.",
+        "output_exists": false,
+        "limit": "Verification artifact gates still reject the missing file; this is a reuse/status defect"
+      },
+      "elapsed_seconds": 0.387
+    },
+    {
+      "id": "Q14",
+      "requirements": [
+        "G02",
+        "R03"
+      ],
+      "expected": "Interrupted local jobs have a supported evidence-based reconciliation path",
+      "status": "PASS",
+      "actual": {
+        "supervisor_killed": true,
+        "late_output_present": true,
+        "reconciliation": "supported",
+        "retained_active": false,
+        "rerun_created": true,
+        "limit": "Containment worked if no late output; retaining ambiguity is safe but recovery remains unsupported"
+      },
+      "elapsed_seconds": 7.225
+    }
+  ],
+  "source_hashes": {
+    "runtime/uaaeos/__init__.py": "707cb402f1738fac3f4bcd99acd3f585350f230bc84d84fe340f6f2fae6dcb9d",
+    "runtime/uaaeos/__main__.py": "afb83bc63886dc7f86254a6f1fdcf6996198c68e9c168e55a5525d604d77b66f",
+    "runtime/uaaeos/capabilities.py": "1456607db00b7de068fb5471aed95e22d12325e6a89d475897eddc829059f80e",
+    "runtime/uaaeos/context.py": "5fb35d31707b9e6228528aa2aa9361b88677a52d714d99437040a256c316c105",
+    "runtime/uaaeos/coordination.py": "e5f25813d8b1595ab410144c2da534958f366e44384a196a2da3ab0d87bcb1b0",
+    "runtime/uaaeos/core.py": "0ac268b908fa1af0297f4249ec5ac3bd71e2eb843cec98024f41d4829fc693ab",
+    "runtime/uaaeos/execution.py": "3f43d6a36a11b7917351d8b55a66d075d0e241e91ef1e1304687dd91196552fb",
+    "runtime/uaaeos/execution_worker.py": "9ec74ae54001c859b5af7873b1db80df67401cd1f3e21d004d301b7049763647",
+    "runtime/uaaeos/memory.py": "e693ab487818d3a0db0f24aada35d1e3931445b636ce892396ce4e2c4e8d9963",
+    "runtime/uaaeos/metrics.py": "0f71e12c938fb47c2d06674e931a1afb073e8fff694cbf6c5eca53b99a9ce9d4",
+    "runtime/uaaeos/platform_windows.py": "a0972eaf98001567ac227201c23d769180ed8d2d1a5ce15030b3d66320e7d5d2",
+    "runtime/uaaeos/policy.py": "6ffef49a75350994aca9732e61a292276f30285769132ffa5ca12783d1eeab56",
+    "runtime/uaaeos/verification.py": "026bdcccbd4b002851b26455283b2c001fab9114f4858b264666f99626e161eb",
+    "skills/uaaeos-resume/SKILL.md": "96ffbbc559f80eaad6b59cb57f9a36451d8d1632cf623fe23818fac2a06d9401"
+  },
+  "source_unchanged": true,
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0,
+    "ERROR": 0
+  },
+  "elapsed_seconds": 8.028,
+  "finished_at": "2026-11-16T21:36:38.549745+00:00"
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ary" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>نسخة صبواي سيرفرز · Game11</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body data-state="loading">
+  <main id="game">
+    <canvas id="scene" tabindex="-1" aria-label="ميدان صبواي سيرفرز"></canvas>
+    <header id="hud">
+      <button id="pause" class="icon-button" aria-label="توقيف مؤقت" disabled>Ⅱ</button>
+      <div class="run-stats" dir="rtl">
+        <div><small>النقاط</small><strong id="score">0</strong></div>
+        <div><small>قطع الجولة</small><strong id="coins">0</strong></div>
+      </div>
+      <button id="sound" class="icon-button sound-toggle" aria-label="الصوت" aria-pressed="true">♫</button>
+    </header>
+    <div id="power" role="status"></div>
+    <div id="feedback" role="status"></div>
+    <nav id="controls" aria-label="أزرار التحكم">
+      <button data-action="left" aria-label="يسار">←</button>
+      <button data-action="right" aria-label="يمين">→</button>
+      <button id="board" aria-label="شغّل اللوح">لوح <b id="boards">3</b></button>
+      <button data-action="roll" aria-label="دحرجة">↓</button>
+      <button data-action="jump" aria-label="قفز">↑</button>
+    </nav>
+    <section id="menu" aria-labelledby="menu-title">
+      <div class="menu-card">
+        <div class="menu-hero">
+          <img id="city-art" src="medina-menu.webp" alt="" fetchpriority="high">
+          <div class="hero-copy">
+            <span class="eyebrow" dir="ltr">GAME11 / ARCADE</span>
+            <p>نسخة صبواي سيرفرز</p>
+          </div>
+        </div>
+        <div class="menu-content">
+          <h1 id="menu-title">وجد راسك للجري</h1>
+          <p id="status" role="status">كنوجدو المدينة والشخصية…</p>
+          <progress id="progress" max="100" value="0" aria-label="تحميل أصول اللعبة"></progress>
+          <dl id="results" hidden>
+            <div><dt>النقاط</dt><dd id="result-score">0</dd></div>
+            <div><dt>القطع</dt><dd id="result-coins">0</dd></div>
+          </dl>
+          <div class="menu-options">
+            <label id="city-label">المدينة
+              <select id="city" disabled>
+                <option value="Medina" selected>المدينة المغربية</option>
+                <option value="Sydney">سيدني</option>
+                <option value="Transylvania">ترانسيلفانيا</option>
+                <option value="MexicoCity">مكسيكو</option>
+              </select>
+            </label>
+            <button id="menu-sound" class="icon-button sound-toggle" aria-label="الصوت" aria-pressed="true">♫</button>
+          </div>
+          <button id="start" disabled>كنوجدو اللعبة…</button>
+          <div class="menu-meta">
+            <small id="best"></small>
+            <details id="help">
+              <summary>كيفاش نلعب؟</summary>
+              <p>سحب يمين ويسار لتبديل الممر. فوق للقفز وتحت للدحرجة. جوج نقرات باش تشعل اللوح.</p>
+              <p>بالكلافيي: الأسهم أو <bdi>WASD</bdi> للتحكم، <bdi>Space</bdi> للوح و<bdi>Esc</bdi> للتوقيف.</p>
+            </details>
+          </div>
+          <small class="credit">إعادة بناء محلية غير رسمية · أصول اللعبة الأصلية: SYBO</small>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

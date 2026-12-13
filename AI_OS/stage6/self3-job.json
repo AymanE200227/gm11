@@ -1,0 +1,1 @@
+{"artifacts":["tools/task_bootstrap.py","tools/test_task_bootstrap.py"],"adapter":"local","argv":["python","-B","stage6/self_improvement_patch_3.py"],"trusted_local":true,"inputs":["stage6/self_improvement_patch_3.py"],"target":"uaaeos-task-bootstrap-helper","authorization_ref":"self-improvement-3"}

@@ -1,0 +1,22 @@
+{
+  "skill": "C:\\Users\\ayman\\OneDrive\\Desktop\\game11\\AI_OS\\skills\\uaaeos-resume\\SKILL.md",
+  "before_sha256": "96ffbbc559f80eaad6b59cb57f9a36451d8d1632cf623fe23818fac2a06d9401",
+  "after_sha256": "c8cf0bc99420ee41ed7f171585e229bd169eeb28f78676e7dae80e752a2c2b2b",
+  "after_bytes": 2374,
+  "section_present": true,
+  "job_id": "24497ec9-a011-42c5-a07c-538cdf712436",
+  "job_exit_code": 0,
+  "job_elapsed_seconds": 0.23570960000506602,
+  "final_state": "completed",
+  "verified_percent": 100.0,
+  "all_gates": {
+    "acceptance_passes": "PASS",
+    "artifact_exists": "PASS",
+    "artifact_fresh": "PASS",
+    "executed": "PASS",
+    "exit_checked": "PASS",
+    "requested": "PASS",
+    "runtime_works": "PASS",
+    "structure_valid": "PASS"
+  }
+}

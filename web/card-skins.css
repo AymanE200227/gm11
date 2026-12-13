@@ -1,0 +1,34 @@
+.antique-face { position: relative; display: block; width: 100%; height: 100%; isolation: isolate; color: #15140f; container-type: inline-size; background: #d3af74; border-radius: 5px; overflow: hidden; }
+.antique-sprite { display: block; width: 100%; height: 100%; overflow: hidden; }
+.antique-paper { position: absolute; inset: 0; z-index: -1; }
+.antique-corner { position: absolute; width: 17%; height: 24%; display: flex; flex-direction: column; align-items: center; z-index: 2; mix-blend-mode: multiply; }
+.antique-corner b { font: bold 18cqw/.95 Georgia, serif; letter-spacing: 0; }
+.corner-top { top: 8%; left: 9%; }
+.corner-bottom { bottom: 8%; right: 9%; transform: rotate(180deg); }
+.corner-suit { width: 70%; height: 45%; mix-blend-mode: multiply; }
+.antique-pips { position: absolute; inset: 21% 23%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5%; mix-blend-mode: multiply; }
+.antique-pip { min-height: 0; mix-blend-mode: multiply; }
+.pips-1 { inset: 18% 27%; grid-template-columns: 1fr; }
+.pips-2 { inset: 23% 30%; grid-template-columns: 1fr; gap: 9%; }
+.pips-3 .antique-pip:last-child, .pips-5 .antique-pip:last-child, .pips-7 .antique-pip:last-child { grid-column: 1 / -1; width: 47.5%; justify-self: center; }
+.antique-court { position: absolute; inset: 20% 17% 12%; mix-blend-mode: multiply; }
+.antique-court .court-suit { position: absolute; bottom: 0; right: -3%; width: 30%; height: 32%; }
+.antique-back { display: block; width: 100%; height: 100%; border-radius: 4px; overflow: hidden; }
+.original-backs .antique-back { flex: 0 0 38px; width: 38px; height: 60px; box-shadow: 0 2px 3px #0009; }
+.original-backs .antique-back + .antique-back { margin-left: -15px; }
+.original-stock > .antique-back { box-shadow: 2px 2px #d0b98c, 4px 4px #453b24; }
+.skin-preview { display: flex; justify-content: center; gap: 8px; padding: 12px 0; }
+.skin-preview > .antique-face { width: 70px; height: 105px; }
+game-coin { overflow: visible; }
+game-coin.coin-drop { animation: coin-drop 1.1s cubic-bezier(.2,.65,.25,1) both; }
+@keyframes coin-drop { 0% { transform: translateY(-55px) scale(.65) rotate(-20deg); opacity:0; } 48% { transform: translateY(6px) scale(1.04); opacity:1; } 70% { transform: translateY(-13px) scale(.97); } 88% { transform: translateY(2px); } 100% { transform: none; } }
+@media(prefers-reduced-motion:reduce) { game-coin.coin-drop { animation:none; } }
+.quiet-effects game-coin.coin-drop { animation:none; }
+.avatar-custom.frame-emerald-gem { border: 3px solid #e3bd63; box-shadow: 0 0 0 2px #08764d, 0 0 12px #d2a94f66; }
+.avatar-custom.frame-blacian { border:0; background:transparent; box-shadow:none; }
+.avatar-custom.frame-blacian .avatar-core { inset:19% 19% 20%; width:62%; height:61%; background:#05271e; }
+.harlequin-frame { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; z-index:3; pointer-events:none; }
+.avatar-core .blacian-portrait { width:100%;height:100%;object-fit:cover;object-position:50% 42%;transform:scale(1.14); }
+.avatar:has(.harlequin-frame),.profile-avatar:has(.harlequin-frame) { padding:0; border:0; background:transparent; }
+.gem-balance { display:flex; align-items:center; gap:8px; color:#9ce4d2; }
+.brand-logo { width: 44px; height: 44px; object-fit:contain; border-radius:8px; }

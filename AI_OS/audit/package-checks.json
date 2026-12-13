@@ -1,0 +1,193 @@
+{
+  "stage1": {
+    "MASTER_REQUIREMENTS.md": {
+      "sha256": "25da85afad905ad53011f9d6e0e21409e3054ca7ccded382f67f80f5606e422a",
+      "matches_baseline": true
+    },
+    "REQUIREMENTS_TRACEABILITY.md": {
+      "sha256": "b88600667c460f74229083d63b9fb9b5d194abd86da74496c3d648e519f9a4b6",
+      "matches_baseline": true
+    },
+    "ACCEPTANCE_CRITERIA.md": {
+      "sha256": "45b76382c3fdcbec4b5c686ad6d48d2ca77da6ddf1cf2beebd053b7877882adf",
+      "matches_baseline": true
+    },
+    "GLOSSARY.md": {
+      "sha256": "dc6533b051bbaa982487c2f3016a0bf32974e31f8bd3f9c4b585831a1e19dc1c",
+      "matches_baseline": true
+    },
+    "SECURITY_REQUIREMENTS.md": {
+      "sha256": "8b87a5504041e9d4a89e3b68fa5124b36c408a7e6e6f98209c2e7b0e3dc7724d",
+      "matches_baseline": true
+    },
+    "SYSTEM_PRINCIPLES.md": {
+      "sha256": "0bfe2e1aaaf4f8333f87e5d9fb9216439f5bef6685860a488b8eb5f810e352cc",
+      "matches_baseline": true
+    },
+    "HANDOFFS/STAGE_2_ARCHITECTURE.md": {
+      "sha256": "9e9fe9d8a6a76e48ec278a0f3424dcf0c34f188cebd5d132924ad86465622f88",
+      "matches_baseline": true
+    }
+  },
+  "audited_sources_unchanged": true,
+  "runtime_syntax": {
+    "parsed": [
+      "capabilities.py",
+      "context.py",
+      "coordination.py",
+      "core.py",
+      "execution.py",
+      "execution_worker.py",
+      "memory.py",
+      "metrics.py",
+      "platform_windows.py",
+      "policy.py",
+      "verification.py",
+      "__init__.py",
+      "__main__.py"
+    ],
+    "non_stdlib_imports": []
+  },
+  "local_links": {
+    "checked": 83,
+    "broken": []
+  },
+  "compliance_matrix": {
+    "requirements": 47,
+    "rows": 47,
+    "exact_coverage": true,
+    "original_priorities_preserved": true,
+    "mandatory_statuses": {
+      "PASS": 17,
+      "FAIL": 17,
+      "BLOCKED": 0,
+      "NOT TESTED": 10
+    }
+  },
+  "operational_store_read_only": {
+    "schema": [
+      1
+    ],
+    "counts": {
+      "projects": 1,
+      "records": 8,
+      "tasks": 1,
+      "jobs": 0,
+      "evidence": 0
+    },
+    "capabilities": [
+      {
+        "exact_id": "gpt-6.1-sol",
+        "scope": "parent",
+        "efforts": [],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": false,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      },
+      {
+        "exact_id": "gpt-6.1-sol",
+        "scope": "child",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "ultra"
+        ],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": true,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      },
+      {
+        "exact_id": "gpt-6-astra",
+        "scope": "child",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "ultra"
+        ],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": true,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      },
+      {
+        "exact_id": "gpt-6.1-terra",
+        "scope": "child",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "ultra"
+        ],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": true,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      },
+      {
+        "exact_id": "gpt-6-sol",
+        "scope": "child",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max",
+          "ultra"
+        ],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": true,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      },
+      {
+        "exact_id": "gpt-6-luna",
+        "scope": "child",
+        "efforts": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "observed_at": "2026-11-16T02:06:07.871733+00:00",
+        "advertised": true,
+        "configured": false,
+        "exercised": null,
+        "price": null,
+        "context_limit": null
+      }
+    ],
+    "skills": [
+      {
+        "name": "uaaeos-resume",
+        "version": "1",
+        "status": "operational",
+        "validation_ref": "AI_OS/TEST_RESULTS.md#delegation",
+        "rollback_ref": "Retain previous pinned record and stop loading changed source.",
+        "path_exists": true,
+        "source_hash_matches": true
+      }
+    ],
+    "unchanged_during_read": true
+  }
+}

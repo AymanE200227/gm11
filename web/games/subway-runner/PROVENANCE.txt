@@ -1,0 +1,14 @@
+Subway Runner is a Game11 browser adaptation of the character prototype at
+https://github.com/johnzieman/Subway-Surfers-Unity-Game
+Reference commit: e1e7c50e6df080ef648ef7a9071b111ff0f66f29.
+The supplied Unity 2020.3 project contains a movement prototype and character
+assets, not an exported complete Subway Surfers game.
+Akai character, running, jumping and left/right strafe FBX assets are retained
+from that project. Animation root X/Z is locked to the bind pose for physics.
+The city material atlas is original generated artwork; the lobby preview is
+a screenshot of actual Game11 gameplay. Repeated scenery and coins use GPU
+instancing; obstacle objects are reused.
+The browser scene, controls, scoring, obstacles and lifecycle were implemented
+for Game11 using Three.js and cannon-es. Scores are local arcade results;
+Game11 wallet balances, match stakes and multiplayer results are not affected.
+This is not the official Subway Surfers product or a Unity WebGL export.

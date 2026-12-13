@@ -1,0 +1,6 @@
+test_promoted_skill_requires_current_runtime_and_rollback_proofs (test_stage5.SkillRegressionTests.test_promoted_skill_requires_current_runtime_and_rollback_proofs) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.481s
+
+OK

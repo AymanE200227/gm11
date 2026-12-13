@@ -1,0 +1,83 @@
+const arabicNumber = new Intl.NumberFormat('ar-MA-u-nu-latn');
+export const formatNumber = value => arabicNumber.format(Number(value) || 0);
+
+export function levelMeter(progression, className = 'royal-xp') {
+  const xp = progression?.xp ?? 0;
+  const next = progression?.next ?? 100;
+  const start = Math.max(0, next - 100);
+  return `<div class="${className}"><progress max="${next - start}" value="${Math.max(0, xp - start)}" aria-label="تقدم المستوى"></progress><small><bdi>${formatNumber(xp)} / ${formatNumber(next)}</bdi> نقطة ديال التجربة</small></div>`;
+}
+
+export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled}) {
+  const shortcuts = [
+    ['data-lounge="collection"', 'Award', 'المقتنيات'],
+    ['data-page="history"', 'History', 'الجولات'],
+    ['data-lounge="rankings"', 'Trophy', 'الترتيب'],
+    ['data-tournaments=""', 'Swords', 'البطولات'],
+    ['data-royal-more', 'Ellipsis', 'المزيد'],
+  ];
+  const favorites = [
+    ['ronda', 'الرونضة'], ['carta', 'هز جوج'], ['dama', 'الضامة'], ['tictactoe', 'إكس أو'],
+  ];
+  return `<main class="royal-lobby" aria-label="اللوبي">
+    <div class="royal-stage">
+      <section class="royal-top royal-panel" aria-label="حسابك ورصيدك">
+        <div class="royal-player">
+          <button class="royal-avatar" data-page="profile" aria-label="حسابي">${portrait(user)}</button>
+          <div class="royal-identity"><strong><bdi>${esc(user.name)}</bdi></strong>
+            <span class="royal-level">${icon('Crown')} المستوى ${formatNumber(user.progression?.level || 1)}</span>
+            ${levelMeter(user.progression)}
+          </div>
+        </div>
+        <div class="royal-top-actions">
+          <button class="royal-friends icon-button" data-lounge="friends" aria-label="الصحاب">${icon('UsersRound')}</button>
+          <button class="royal-notifications notification-bell icon-button" data-do="notifications" aria-label="الإشعارات">${icon('Bell')}</button>
+          <button class="royal-settings icon-button" data-do="settings" aria-label="الإعدادات">${icon('Settings')}</button>
+        </div>
+        <div class="royal-currencies">
+          <button class="royal-wallet balance" data-lounge="wallet" aria-label="رصيد الكوينز والمحفظة">
+            ${icon('Coins')}<bdi id="coin-balance">${formatNumber(user.coins)}</bdi>
+          </button>
+          <button class="royal-gem-wallet" data-lounge="shop" aria-label="رصيد الجواهر والمتجر">
+            ${icon('Gem')}<bdi>${formatNumber(user.progression?.gems)}</bdi>${icon('Plus')}
+          </button>
+          <button class="royal-music icon-button" data-do="toggle-music" aria-label="موسيقى اللوبي" aria-pressed="${musicEnabled}">
+            ${icon(musicEnabled ? 'Music2' : 'VolumeX')}
+          </button>
+        </div>
+      </section>
+
+      <section class="royal-hero royal-panel" aria-labelledby="royal-title">
+        <span class="royal-filigree" aria-hidden="true"></span>
+        <img class="royal-jester" src="/images/blacian-portrait.png" alt="" fetchpriority="high" decoding="async">
+        <div class="royal-hero-copy">
+          <span class="royal-crest" aria-hidden="true">${icon('Crown')}</span>
+          <h1 id="royal-title">القطار المغربي</h1>
+          <p>جري بين القطارات فالمدينة</p>
+          <button class="royal-play" data-arcade="sale-tram-unity">${icon('Play')} يلا نلعبو</button>
+        </div>
+      </section>
+      ${active ? `<button class="primary royal-resume" data-room="${esc(active)}">${icon('Play')} نكمل الجولة ديالي</button>` : ''}
+
+      <section class="royal-favorites" aria-labelledby="royal-games-heading">
+        <div class="royal-section-heading"><h2 id="royal-games-heading">ألعاب اللمة</h2>
+          <button class="royal-games" data-page="games">شوف الألعاب ${icon('ChevronLeft')}</button>
+        </div>
+        <div class="royal-quick-games">
+          ${favorites.map(([id, label]) => `<button class="royal-quick-${id} royal-panel" data-game="${id}">
+            ${art(id)}<span>${label}</span></button>`).join('')}
+        </div>
+      </section>
+
+      <button class="royal-event-banner royal-panel" data-lounge="news">
+        <span class="royal-event-icon">${icon('Gift')}</span>
+        <span><strong>الجديد والهدايا</strong><small>شوف شنو كاين فاللمة</small></span>
+        ${icon('ChevronLeft')}
+      </button>
+      <nav class="royal-shortcuts" aria-label="اختصارات اللمة">
+        ${shortcuts.map(([action, symbol, label]) => `<button ${action}>${icon(symbol)}<span>${label}</span></button>`).join('')}
+      </nav>
+    </div>
+  </main>`;
+}
+

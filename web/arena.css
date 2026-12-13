@@ -1,0 +1,275 @@
+#app {
+  background: #052b24 url("/images/emerald-frame.png") center / 100% 100%
+    no-repeat;
+}
+.playing-card > .card-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: 500% 200%;
+  background-repeat: no-repeat;
+  background-color: white;
+}
+#app > header {
+  background: #001c16a6;
+  border-bottom-color: #bb9c4c55;
+}
+#app > main {
+  background-color: #001b1555;
+}
+#app > .auth {
+  background: #001d1870;
+}
+.brand,
+.section-head,
+.balance,
+.stats,
+.profile h1 {
+  text-shadow: 0 2px 5px #00110e;
+}
+.page {
+  padding-inline: 32px;
+}
+.balance {
+  background: #00241c99;
+  padding-inline: 12px;
+  border-color: #ac934866;
+}
+.stats {
+  background: #00241c88;
+  padding-top: 12px;
+}
+.browse-tables {
+  max-width: none;
+  margin-top: 20px;
+  background: #032d26e8;
+}
+.browse-tables strong {
+  margin-inline-start: auto;
+  color: var(--gold);
+}
+.tables-page .section-head h1 {
+  font-size: 24px;
+}
+.open-tables {
+  background: #00271ee8;
+  padding-inline: 14px;
+  margin: 10px 0 20px;
+  border-block: 1px solid #a7934e77;
+}
+.tables-page > .menu-row {
+  background: #032d26e8;
+}
+.table-page .table-top {
+  margin-bottom: 12px;
+}
+.table-page .players {
+  margin-bottom: 12px;
+}
+.table-tools {
+  background: #00251ee8;
+  padding: 5px;
+  border-radius: 8px;
+}
+#table-chat-preview {
+  max-height: none;
+  padding: 0;
+  margin: 10px 0;
+  background: #00251ff0;
+  border: 1px solid #588b73;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.preview-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 32px;
+  padding-inline: 7px;
+  border-bottom: 1px solid #326555;
+}
+.preview-heading button {
+  font-size: 12px;
+  min-height: 32px;
+}
+.preview-heading .icon-button {
+  height: 32px;
+  width: 32px;
+}
+.preview-heading svg {
+  width: 17px;
+  height: 17px;
+}
+.preview-count {
+  color: #ffe094;
+  white-space: nowrap;
+}
+.preview-messages {
+  max-height: 88px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.inline-message {
+  background: transparent;
+  min-height: 30px;
+  padding: 6px 9px;
+}
+.inline-message.message-unread {
+  background: #66531955;
+  border-inline-start: 3px solid #f3ca68;
+}
+.preview-empty {
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #a4c5b7;
+  margin: 4px 0;
+}
+.table-quick-reply {
+  display: flex;
+  gap: 5px;
+  padding: 5px 8px;
+  border-top: 1px solid #326555;
+}
+.table-quick-reply input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.table-quick-reply button {
+  min-height: 36px;
+  height: 36px;
+  width: 36px;
+  background: #cfb56a;
+  color: #062a20;
+}
+.preview-error {
+  display: block;
+  font-size: 11px;
+  color: #ffb0aa;
+  padding-inline: 10px;
+}
+.preview-error:empty {
+  display: none;
+}
+.chat-compose {
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.chat-compose textarea {
+  min-height: 44px;
+  height: 44px;
+  max-height: 100px;
+  resize: vertical;
+  border-radius: 22px;
+  padding: 10px 14px;
+}
+.chat-compose .compose-action {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex: 0 0 44px;
+  background: #22a487;
+  color: #fff;
+  border: 0;
+  box-shadow: none;
+  border-radius: 50%;
+}
+.chat-compose .compose-action:hover {
+  background: #2ab99a;
+}
+.chat-compose [hidden] {
+  display: none !important;
+}
+.chat-compose.recording-mode {
+  background: #0b3c32;
+  min-height: 66px;
+}
+.chat-compose .chat-recorder {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+.voice-note-tools,
+.voice-note-draft {
+  width: 100%;
+  gap: 7px;
+}
+.voice-note-tools .record-status {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.record-wave {
+  display: flex;
+  gap: 2px;
+  flex: 1;
+  min-width: 25px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+}
+.record-wave i {
+  background: #6ed9b7;
+  width: 3px;
+  height: 4px;
+  border-radius: 2px;
+}
+.chat-compose .voice-note-tools button,
+.chat-compose .voice-note-draft button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+}
+.chat-compose .send-note {
+  background: #22a487;
+}
+.chat-compose .cancel-note {
+  color: #ffb0aa;
+}
+.voice-note-draft audio {
+  height: 40px;
+}
+.update-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+.apk-download {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+@media (min-width: 650px) {
+  .page {
+    padding-inline: 58px;
+  }
+}
+@media (max-width: 649px) {
+  .table-page .xo-board { max-width: 300px; margin: 18px auto; }
+}
+@media (max-width: 350px) {
+  .page {
+    padding-inline: 23px;
+  }
+  .table-page {
+    padding-inline: 12px;
+  }
+  .tables-page .section-head h1 {
+    font-size: 20px;
+  }
+  .preview-heading button {
+    font-size: 11px;
+    gap: 5px;
+  }
+  .voice-note-tools {
+    gap: 4px;
+  }
+}

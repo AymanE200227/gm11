@@ -1,0 +1,22 @@
+{
+  "observed_at": "2026-11-17T10:08:30.065142+00:00",
+  "baseline_count": 131,
+  "differences": [],
+  "checkpoint": {
+    "intake.json": {
+      "expected": "08b4578e2b1bc3cc84bbe5deea283d12f54f9a6c2decb2cc59275a49d5a0940d",
+      "actual": "08b4578e2b1bc3cc84bbe5deea283d12f54f9a6c2decb2cc59275a49d5a0940d"
+    },
+    "AUDIT_PLAN.md": {
+      "expected": "65b560f553d7191cf6eac4f4aa3cf8611914703fd08276866056d3b3f7ed2347",
+      "actual": "65b560f553d7191cf6eac4f4aa3cf8611914703fd08276866056d3b3f7ed2347"
+    },
+    "existing-suite.log": {
+      "expected": "e20dffcb7843a9170e319abccf96253f412ecfd464e771ab7738d5d496e8fce2",
+      "actual": "e20dffcb7843a9170e319abccf96253f412ecfd464e771ab7738d5d496e8fce2"
+    }
+  },
+  "protected_files_unchanged": true,
+  "checkpoint_unchanged": true,
+  "limitation": "Checkpoint hashes were first recorded on resumption; source baseline is the pre-interruption intake. No external signature authenticates either."
+}
