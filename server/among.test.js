@@ -221,3 +221,103 @@ test('Heartbeat cannot revive a departed or expired participant', () => {
   s.touchAmong(r,'u1',now);
   assert.equal(s.state.rooms[code].game.members[1].lastSeen,now-20000);
 });
+
+test('Delayed tick settles the earlier reactor deadline once before later disconnects', () => {
+  const {store:s,code,start,persistence}=fixture(); start();
+  const r=s.state.rooms[code], g=r.game;
+  const imp=g.members.findIndex(p=>p.role==='impostor');
+  amongMove(g,imp,{type:'sabotage',kind:'reactor'},g.started+20000);
+  r.deadline=g.sabotage.until;
+  s.tick(g.started+150000);
+  s.tick(g.started+160000);
+  const saved=new StoreCore(persistence).state;
+  assert.deepEqual(saved.rooms[code].winners,[r.players[imp]]);
+  assert.equal(saved.users[r.players[imp]].coins,130);
+  for (const id of r.players) assert.equal(saved.users[id].history.length,1);
+});
+
+test('Match timeout refunds before a later reactor expiry even if the tick is late', () => {
+  const g=game();
+  g.members.forEach(p=>p.lastSeen=g.expires-30000);
+  amongMove(g,0,{type:'sabotage',kind:'reactor'},g.expires-30000);
+  amongTick(g,g.expires+31000);
+  assert.equal(g.draw,true);
+  assert.equal(g.winner,null);
+});
+
+function voting() {
+  const g=game();
+  Object.assign(g.members[1],EMERGENCY);
+  amongMove(g,1,{type:'emergency'},NOW+15000);
+  amongMove(g,1,{type:'vote',target:0},NOW+30000);
+  return g;
+}
+
+test('Meeting ballots resolve before later heartbeat losses on delayed tick', () => {
+  const g=voting();
+  amongTick(g,NOW+160000);
+  assert.equal(g.winner,'crew');
+  assert.equal(g.notice.ejected,0);
+  assert.deepEqual(g.out,[]);
+});
+
+test('Tied vote ejects nobody and a delayed tick still processes subsequent abandonment', () => {
+  const g=voting();
+  amongMove(g,0,{type:'vote',target:1},NOW+31000);
+  amongTick(g,NOW+160000);
+  assert.deepEqual(g.notice,{ejected:null,at:NOW+60000});
+  assert.equal(g.draw,true);
+  assert.equal(g.out.length,4);
+});
+
+test('Impostor wins only at living parity after two legal kills in a four-seat round', () => {
+  const g=game();
+  amongMove(g,0,{type:'kill',target:1},NOW+20000);
+  assert.equal(g.winner,null);
+  amongMove(g,0,{type:'move',x:9,y:3},NOW+39000);
+  amongMove(g,0,{type:'kill',target:2},NOW+40000);
+  assert.equal(g.winner,'impostor');
+  assert.equal(g.phase,'ended');
+});
+
+test('Last pending voter leaving resolves the remaining ballots immediately', () => {
+  const g=voting();
+  amongMove(g,0,{type:'vote',target:-1},NOW+31000);
+  amongMove(g,2,{type:'vote',target:0},NOW+32000);
+  amongMove(g,3,{type:'leave'},NOW+33000);
+  assert.equal(g.winner,'crew');
+  assert.equal(g.notice.ejected,0);
+});
+
+test('Actions cannot cross a pending deadline or revive an expired seat', () => {
+  const g=voting(), until=g.meeting.until;
+  assert.throws(()=>amongMove(g,0,{type:'vote',target:-1},until));
+  amongTick(g,until);
+  assert.equal(g.winner,'crew');
+  const h=game();
+  assert.throws(()=>amongMove(h,0,{type:'move',x:9,y:3},NOW+120000));
+  assert.equal(h.members[0].lastSeen,NOW);
+  const r=game();
+  amongMove(r,0,{type:'sabotage',kind:'reactor'},NOW+20000);
+  assert.throws(()=>amongMove(r,0,{type:'leave'},r.sabotage.until));
+  amongTick(r,r.sabotage.until);
+  assert.equal(r.winner,'impostor');
+});
+
+test('Kill targets must be numeric seats so the body can be reported', () => {
+  const g=game();
+  for (const target of ['1',[1]]) assert.throws(()=>amongMove(g,0,{type:'kill',target},NOW+20000));
+  amongMove(g,0,{type:'kill',target:1},NOW+20000);
+  amongMove(g,2,{type:'report',target:1},NOW+21000);
+  assert.equal(g.phase,'meeting');
+});
+
+test('Truncated, duplicate or nonexistent task assignments cannot award crew victory', () => {
+  for (const tasks of [[0],[0,1,1],[0,1,99]]) {
+    const g=game();
+    g.members[1].tasks=tasks;
+    g.members.forEach(p=>p.completed=[...p.tasks]);
+    amongTick(g,NOW+1000);
+    assert.equal(g.winner,null);
+  }
+});

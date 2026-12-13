@@ -69,11 +69,18 @@ export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled
         </div>
       </section>
 
+      <section class="royal-spotlight">
+        <button class="royal-billiards royal-panel" data-game="pool">
+          <img width="84" height="94" src="/images/coach-bilal.webp" alt="">
+          <span><strong>بيار اللمة</strong><small>تدريب ولا أونلاين</small></span>
+          ${icon('Play')}
+        </button>
       <button class="royal-event-banner royal-panel" data-lounge="news">
         <span class="royal-event-icon">${icon('Gift')}</span>
         <span><strong>الجديد والهدايا</strong><small>شوف شنو كاين فاللمة</small></span>
         ${icon('ChevronLeft')}
       </button>
+      </section>
       <nav class="royal-shortcuts" aria-label="اختصارات اللمة">
         ${shortcuts.map(([action, symbol, label]) => `<button ${action}>${icon(symbol)}<span>${label}</span></button>`).join('')}
       </nav>

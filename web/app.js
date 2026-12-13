@@ -225,6 +225,7 @@ function notify(message) {
   clearTimeout(notify.timer);
   notify.timer = setTimeout(() => ($("#toast").hidden = true), 4500);
 }
+let roomClockOffset=0;
 async function api(route, body) {
   const controller = new AbortController(),
     timer = setTimeout(() => controller.abort(), 10000);
@@ -239,6 +240,12 @@ async function api(route, body) {
       signal: controller.signal,
     });
     const data = await res.json();
+    // A phone clock can differ from the room's authoritative clock. Keep the
+    // sample out of the view diff so each poll doesn't restart UI animations.
+    if(route.startsWith('/rooms/')&&Number.isFinite(data?.serverNow)){
+      roomClockOffset=data.serverNow-Date.now();
+      delete data.serverNow;
+    }
     if (res.status === 401) {
       chat.call.close();
       voice.leave();
@@ -554,7 +561,7 @@ function syncPool(retry=false){
   const frame=$('#online-pool');
   if(!frame||page!=='table'||room?.kind!=='pool'||frame.dataset.roomId!==room.id)return;
   const {id,seat,version,game,players}=room;
-  frame.contentWindow.postMessage({type:'pool-state',id,seat,version,pool:game.pool,stroke:game.stroke,names:players.map(p=>p.name),retry},location.origin);
+  frame.contentWindow.postMessage({type:'pool-state',id,seat,version,deadline:room.deadline?room.deadline-roomClockOffset:null,pool:game.pool,stroke:game.stroke,names:players.map(p=>p.name),retry},location.origin);
 }
 window.addEventListener('message',async e=>{
   const frame=$('#online-pool'),m=e.data;
@@ -693,7 +700,7 @@ function updateClock() {
   if (el)
     el.textContent =
       room?.deadline && room.status === "playing"
-        ? `${Math.max(0, Math.ceil((room.deadline - Date.now()) / 1000))} ث`
+        ? `${Math.max(0, Math.ceil((room.deadline - Date.now() - roomClockOffset) / 1000))} ث`
         : "";
 }
 async function refresh(force = false) {

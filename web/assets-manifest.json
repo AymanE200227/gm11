@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "4174cf275b8d19af407e0f376719f01aef25a3313bdbe20789b7a24554e62a5a",
-  "totalBytes": 550294874,
+  "version": "113bd629644da47d24a7133880d0cbe06f1b089b4e3d091cfdccb5a8b759bee3",
+  "totalBytes": 551503628,
   "files": [
     {
       "path": "audio/blacian.mp3",
@@ -419,6 +419,11 @@
       "sha256": "4996aae125aef2911ecf7633cb2c5a51896bae1e4e15a368e4c3633a7b9bfe92"
     },
     {
+      "path": "images/coach-bilal.webp",
+      "size": 538004,
+      "sha256": "0ec56b9ca0da6a587caa6e577acf159b6828e15457839a4ef76e54300d416fa7"
+    },
+    {
       "path": "images/coin-emblem.png",
       "size": 300934,
       "sha256": "c9f50eb6e14feaa6f49c5b706a6cb6809503103cb1557d6a2e731f3fa2dfd644"
@@ -552,6 +557,11 @@
       "path": "images/recovered/ronda-table.png",
       "size": 838593,
       "sha256": "a71a63d4431e6efd5463dfe800c6966afc0878dec1a4d085f748f3011bcded3e"
+    },
+    {
+      "path": "images/riad-terrace.webp",
+      "size": 670750,
+      "sha256": "49284cb3271318a2ac0845b47169014f345995c94fd9dab288073497d3787484"
     },
     {
       "path": "images/royal-lobby-reference.png",

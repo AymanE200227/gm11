@@ -120,9 +120,20 @@
 .royal-quick-games button { display: grid; justify-items: stretch; justify-content: stretch; padding: 0; overflow: hidden; gap: 0; min-width: 0; }
 .royal-quick-games button .game-cover { aspect-ratio: 1; }
 .royal-quick-games button > span { padding: 5px 2px; font-size: clamp(10px, 3.4vw, 14px); font-weight: 700; }
-.royal-stage > .royal-event-banner {
+.royal-spotlight { display:grid;grid-template-columns:1.35fr 1fr;gap:7px }
+.royal-spotlight > .royal-billiards {
+  position:relative;isolation:isolate;overflow:hidden;min-height:94px;
+  padding:8px 6px 8px clamp(60px,7vw,88px);gap:4px;color:#ffedb1;
+  border:1px solid #ebbe62;text-shadow:0 1px 3px #000;
+  background:linear-gradient(90deg,#04211744,#001910de 55%,#003320f2),url('/images/riad-terrace.webp') center/cover;
+}
+.royal-billiards img{position:absolute;left:0;bottom:0;object-fit:contain;object-position:bottom;width:38%;height:98%;z-index:-1}
+.royal-billiards strong{display:block;font-size:clamp(15px,2vw,22px)}
+.royal-billiards small{font-size:11px;color:#fff7dc}
+.royal-billiards svg{width:16px;fill:currentColor}
+.royal-spotlight > .royal-event-banner {
   display: grid;
-  grid-template-columns: 40px 1fr auto;
+  grid-template-columns: 40px 1fr;
   justify-items: start;
   text-align: start;
   gap: 10px;
@@ -133,7 +144,11 @@
 .royal-event-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid #b48b4a; color: #ffdc81; background: #75352c; }
 .royal-event-banner strong,.royal-event-banner small { display: block; }
 .royal-event-banner small { color: #f1cfb9; }
-.royal-event-banner > svg { color: var(--royal-gold-light); }
+.royal-event-banner > svg { display:none }
+@media(max-width:480px),(min-width:700px) and (max-width:1040px) and (orientation:landscape){
+  .royal-spotlight>.royal-event-banner{display:flex;flex-direction:column;gap:4px;text-align:center;font-size:12px}
+  .royal-event-banner small,.royal-billiards svg{display:none}
+}
 .royal-stage > .royal-shortcuts {
   position: static;
   transform: none;
@@ -157,7 +172,8 @@
   .royal-jester { width: 114%; height: clamp(190px, 44vh, 320px); }
   .royal-hero-copy { margin: 0; }
   .royal-hero h1 { font-size: clamp(22px, 3.5vw, 39px); }
-  .royal-favorites, .royal-event-banner { grid-column: 2; }
+  .royal-favorites, .royal-spotlight { grid-column: 2; }
+  .royal-hero { align-self:stretch }
   .royal-quick-games { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .royal-quick-games button .game-cover { height: clamp(55px, 16vh, 125px); aspect-ratio: auto; }
   .royal-stage > .royal-shortcuts { width: 100%; max-width: none; }

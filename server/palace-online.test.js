@@ -91,3 +91,15 @@ test('pool: legal black through the physics engine settles once without stakes',
   assert.throws(()=>act(0,shot));
   assert.equal(store.state.users.p0.coins,0);
 });
+
+test('pool shot clock awards a foul then closes an abandoned table without awarding a win',()=>{
+  const {store,id,view}=table('pool',2);
+  const s=store.state.rooms[id].game.pool;
+  s.groups=['red','yellow'];s.breakShot=false;
+  store.tick(view(0).deadline+1);
+  const {game,status}=view(1);
+  assert.equal(status,'playing');assert.equal(game.turn,1);assert.equal(game.pool.visits,2);
+  assert.equal(game.pool.notice,'timeout');assert.equal(game.stroke,null);
+  store.tick(view(1).deadline+1);
+  assert.equal(view(0).status,'finished');assert.equal(view(0).winner,null);
+});

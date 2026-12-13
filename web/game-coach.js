@@ -17,7 +17,7 @@ export function lesson(kind,index){
   const steps=lessons[kind];
   if(!steps?.[index])return '';
   return `<section class="game-coach" aria-live="polite">
-    <img width="92" height="92" src="/images/blacian-portrait.png" alt="">
+    <img width="92" height="92" src="/images/${kind==='pool'?'coach-bilal.webp':'blacian-portrait.png'}" alt="">
     <h2>كيفاش نلعب؟ · ${index+1} / ${steps.length}</h2><p>${steps[index]}</p>
     ${index===0?'<button class="primary full" data-lesson="1">زيد ورّيني</button>':''}
     <button class="secondary full" data-do="close">فهمت</button></section>`;

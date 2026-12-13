@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual, randomInt } from 'node:crypto';
 import { createGame, move, forfeit, viewGame } from './games.js';
+import { expireVisit } from '../web/pool-engine.js';
 import { createAmong, amongMove, amongTick, amongDeadline, viewAmong } from './among.js';
 import { badgeFor, badgeSource, gamesPlayed, winRate } from './badges.js';
 import { progress, recordWalletChanges } from './rewards.js';
@@ -97,7 +98,7 @@ export class StoreCore {
     // commit() replaces the state object; return the current deadline and snapshot.
     r = this.state.rooms[code];
     return { ...this.summary(r), players: r.players.map(p => ({ progression: progress(this.state.users[p], this.isAdmin(p)), id: p, name: this.state.users[p].name, avatar: this.state.users[p].avatar || '', avatarColor: this.state.users[p].avatarColor || 'teal', avatarIcon: this.state.users[p].avatarIcon || 'UserRound', badge: badgeFor(this.state.users[p]) })), events: r.events || [],
-      version: r.version, seat: r.players.indexOf(id), deadline: r.deadline, pot: r.pot || 0, tournament:r.tournament || null,runnerTrack:this.state.runnerRadio?.track||'night-market',
+      version: r.version, seat: r.players.indexOf(id), deadline: r.deadline, serverNow: Date.now(), pot: r.pot || 0, tournament:r.tournament || null,runnerTrack:this.state.runnerRadio?.track||'night-market',
       winner: r.winner, winners: r.winners, payouts: r.payouts, reason: r.reason, game: r.game ? (realtime[r.kind]?realtime[r.kind].view(this.state.rooms[code].game):r.kind === 'among' ? viewAmong(r.game, r.players.indexOf(id)) : viewGame(r.game, r.players.indexOf(id))) : null };
   }
   create(id, body) {
@@ -230,6 +231,7 @@ export class StoreCore {
       if (Date.now() >= r.deadline) fail('Tour expire');
       const who = r.players.indexOf(id);
       if (body.type === 'leave') forfeit(r.game, who); else move(r.game, who, body);
+      if(r.kind==='pool')r.missedVisits=0;
       r.version++;
       r.deadline = Date.now() + 90000;
       this.settle(r, body.type === 'leave' ? 'abandon' : 'partie');
@@ -259,6 +261,19 @@ export class StoreCore {
             r.version++;r.deadline=now+500;this.settle(r,g.reason);
           }
           else if (r.kind === 'among') { amongTick(r.game, now); r.version++; r.deadline = amongDeadline(r.game); this.settleAmong(r); }
+          else if(r.kind==='pool'){
+            const g=r.game;
+            // Both players absent for a full turn each. Close the free room without a winner.
+            if(r.missedVisits)g.draw=true;
+            else{
+              expireVisit(g.pool);
+              g.turn=g.pool.turn;
+              g.stroke=null;
+              r.missedVisits=1;
+            }
+            r.version++;r.deadline=now+90000;
+            this.settle(r,'temps ecoule');
+          }
           else { forfeit(r.game, r.game.turn); r.version++; r.deadline = now + 90000; this.settle(r, 'temps ecoule'); }
         } else if (r.status === 'waiting' && r.created + 3600000 <= now) { r.status = 'cancelled'; r.version++; }
       }

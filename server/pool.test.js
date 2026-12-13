@@ -113,3 +113,47 @@ test('strong AI selection leaves the live state untouched and repeatable',()=>{
   advancePool(s,20*hz);
   assert.equal(s.notice,'pot');
 });
+
+test('break scratch with majority lets the incoming player choose by first contact',()=>{
+  for(const first of ['red','yellow','black',null]){
+    const s=createPool();
+    evidence(s,{pots:[['red',2],['white',5]]});
+    assert.equal(s.choice,'red');assert.equal(s.turn,1);assert.ok(s.ballInHand);
+    evidence(s,{first});
+    assert.equal(s.choice,null);
+    if(first==='red'){assert.equal(s.groups[1],'red');assert.equal(s.turn,0);}
+    else if(first==='yellow'){assert.equal(s.groups[1],'yellow');assert.equal(s.turn,1);assert.equal(s.visits,1);}
+    else{assert.equal(s.groups[0],'red');assert.equal(s.turn,0);assert.equal(s.visits,2);}
+    assert.equal(s.lastPocket[s.groups.indexOf('red')],2);
+  }
+  const tie=createPool();evidence(tie,{pots:[['red',0],['yellow',1],['white',2]]});
+  assert.equal(tie.choice,null);assert.equal(tie.visits,1);
+});
+test('indirect: bank cue off the foot rail before hitting black, but no late two-visit penalty',()=>{
+  const s=setGroup(createPool({rule:'indirect'}));
+  clear(s,'red');clear(s,'yellow');s.ballInHand=false;
+  Object.assign(s.balls[0],{x:400,y:160});
+  Object.assign(s.balls.find(b=>b.color==='black'),{x:400,y:310});
+  shoot(s,-Math.PI/2,.9);advancePool(s,160);
+  assert.equal(s.shot.cueBank,true);
+  s.shot.first='black';s.shot.potted=[{color:'black',pocket:0}];
+  resolveShot(s);assert.equal(s.matchWinner,0);
+  const late=setGroup(createPool({rule:'indirect'}));clear(late,'yellow');
+  evidence(late,{first:null});assert.equal(late.visits,1);assert.equal(late.freeShot,false);
+});
+
+import {drills,drillTable,passedDrill} from '../web/pool-lessons.js';
+test('Bilal lessons use real shots, require the marked pocket and leave ordinary racks alone',()=>{
+  for(const drill of drills){
+    const pool=drillTable(drill);
+    assert.equal(passedDrill(pool,drill),false);
+    assert.ok(shoot(pool,drill.angle*Math.PI/180,.8));
+    advancePool(pool,20*hz);
+    assert.ok(passedDrill(pool,drill),drill.title);
+    assert.equal(passedDrill(pool,{...drill,pocket:0}),false);
+    const miss=drillTable(drill);
+    shoot(miss,0,.04);advancePool(miss,20*hz);
+    assert.equal(passedDrill(miss,drill),false);
+  }
+  assert.equal(createPool().balls.length,16);
+});

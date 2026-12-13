@@ -21,6 +21,10 @@ function win(g, team, reason) {
   if (g.winner !== null || g.draw) return;
   g.winner = team; g.reason = reason; g.phase = 'ended';
 }
+function completedAssignment(p) {
+  return p.tasks.length === 3 && new Set(p.tasks).size === 3 &&
+    p.tasks.every(i => Number.isInteger(i) && STATIONS[i] && p.completed.includes(i));
+}
 function victory(g) {
   if (g.winner !== null || g.draw) return;
   // A fully abandoned round has no winning team. Refund through the existing draw path.
@@ -31,7 +35,7 @@ function victory(g) {
   if (!impostors.length) return win(g, 'crew', 'تم كشف المخرب');
   if (impostors.length >= living.length - impostors.length) return win(g, 'impostor', 'المخرب سيطر على السفينة');
   const crew = g.members.filter(p => p.role === 'crew' && !p.left);
-  if (crew.length && crew.every(p => p.tasks.length > 0 && p.tasks.every(station => p.completed.includes(station)))) win(g, 'crew', 'كملتو جميع المهام');
+  if (crew.length && crew.every(completedAssignment)) win(g, 'crew', 'كملتو جميع المهام');
 }
 function meeting(g, who, body, now) {
   g.phase = 'meeting';
@@ -55,8 +59,19 @@ function finishMeeting(g, now) {
   g.members.forEach((p, i) => { p.x = 8 + i % 5; p.y = 3 + Math.floor(i / 5); p.killReady = now + 20000; });
   victory(g);
 }
+function phaseDeadline(g) {
+  return Math.min(g.expires, g.phase === 'meeting' ? g.meeting.until : Infinity,
+    g.sabotage?.kind === 'reactor' ? g.sabotage.until : Infinity);
+}
 export function amongTick(g, now = Date.now()) {
+  // Keep disconnects batched, but never apply later losses to an earlier vote or result.
   if (g.winner !== null || g.draw) return;
+  const at = Math.min(now, phaseDeadline(g));
+  resolveTick(g, at);
+  // Only a nonterminal meeting can advance to another phase in this tick.
+  if (at < now && g.phase === 'round') resolveTick(g, Math.min(now, g.expires));
+}
+function resolveTick(g, now) {
   for (const [i, p] of g.members.entries()) {
     if (!p.left && now - p.lastSeen >= 120000) {
       p.left = true; p.alive = false; p.task = null; g.out.push(i);
@@ -69,16 +84,16 @@ export function amongTick(g, now = Date.now()) {
   else if (g.phase === 'meeting' && (now >= g.meeting.until || (now >= g.meeting.discussUntil && alive(g).every(i => Object.hasOwn(g.meeting.votes, i))))) finishMeeting(g, now);
 }
 export function amongDeadline(g) {
-  return Math.min(g.expires, ...g.members.filter(p => !p.left).map(p => p.lastSeen + 120000),
-    g.phase === 'meeting' ? g.meeting.until : Infinity,
-    g.sabotage?.kind === 'reactor' ? g.sabotage.until : Infinity);
+  return Math.min(phaseDeadline(g), ...g.members.filter(p => !p.left).map(p => p.lastSeen + 120000));
 }
 export function amongMove(g, who, body, now = Date.now()) {
   const p = g.members[who];
   check(p && !p.left && g.phase !== 'ended', 'خرجتي من الجولة');
+  // A deadline can pass between the request's store.tick() and this action.
+  check(now < amongDeadline(g), 'سالا الوقت، عاود حدّث الجولة');
   p.lastSeen = now;
   if (body.type === 'leave') {
-    p.left = true; p.alive = false; p.task = null; g.out.push(who); victory(g); return;
+    p.left = true; p.alive = false; p.task = null; g.out.push(who); amongTick(g, now); return;
   }
   if (body.type === 'vote') {
     check(g.phase === 'meeting' && p.alive && now >= g.meeting.discussUntil, 'تسنى حتى يسالي النقاش');
@@ -102,7 +117,7 @@ export function amongMove(g, who, body, now = Date.now()) {
   } else {
     check(p.alive, 'نتا شبح دابا، تقدر تكمل المهام');
     if (body.type === 'kill') {
-      const victim = g.members[body.target];
+      const victim = Number.isInteger(body.target) && g.members[body.target];
       check(p.role === 'impostor' && now >= p.killReady, 'تسنى يسالي وقت الإقصاء');
       check(victim?.alive && !victim.left && victim.role === 'crew' && visible(p, victim, 1.5), 'اللاعب بعيد عليك');
       victim.alive = false; victim.task = null;

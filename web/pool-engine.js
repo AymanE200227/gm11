@@ -17,11 +17,13 @@ export function rack() {
   return balls;
 }
 function freshFrame(s,breaker) {
+  s.choice=null;
+  s.pockets={red:null,yellow:null};
   Object.assign(s,{balls:rack(),turn:breaker,groups:[null,null],lastPocket:[null,null],visits:1,freeShot:false,ballInHand:true,breakShot:true,phase:'aim',shot:null,frameWinner:null,notice:'break',events:[]});
 }
 export function createPool({rule='direct',bestOf=1,breaker=0}={}) {
   if(!BLACK_RULES.includes(rule)||![1,3,5].includes(bestOf)||!validSeat(breaker))throw Error('Invalid pool configuration');
-  const s={version:'cafe-v1',rule,bestOf,scores:[0,0],matchWinner:null,strokes:0};
+  const s={version:'cafe-v2',rule,bestOf,scores:[0,0],matchWinner:null,strokes:0};
   freshFrame(s,breaker);return s;
 }
 export const remaining=(s,color)=>s.balls.filter(b=>b.active&&b.color===color).length;
@@ -45,7 +47,7 @@ function resetCue(s) {
   }
   // Extremely crowded baulk: the player must find a legal spot before shooting.
 }
-function event(s,type,force=1){if(s.events.length<64)s.events.push({type,force});}
+function event(s,type,force=1,detail){if(s.events.length<64)s.events.push({type,force,...detail});}
 export function drainEvents(s){return s.events.splice(0);}
 export function shoot(s,angle,power,side=0,follow=0) {
   if(!Number.isFinite(side)||!Number.isFinite(follow)||Math.abs(side)>1||Math.abs(follow)>1)return false;
@@ -69,24 +71,44 @@ export function nextFrame(s) {
   freshFrame(s,s.frameWinner);return true;
 }
 function nextTurn(s,visits=1,free=false) {s.turn=1-s.turn;s.visits=visits;s.freeShot=free;}
-function assign(s,seat,color){s.groups[seat]=color;s.groups[1-seat]=other(color);}
+function assign(s,seat,color){
+  s.groups[seat]=color;s.groups[1-seat]=other(color);
+  s.lastPocket=s.groups.map(c=>s.pockets?.[c]??null);
+}
 function recordPockets(s,shot){
   for(const p of shot.potted)if(colors.includes(p.color)){
+    s.pockets??={};s.pockets[p.color]=p.pocket;
     const owner=s.groups.indexOf(p.color);if(owner>=0)s.lastPocket[owner]=p.pocket;
   }
+}
+// The server owns the clock. An expired visit is a miss, never a client input.
+export function expireVisit(s){
+  if(s.phase!=='aim')return false;
+  s.phase='rolling';
+  s.shot={actor:s.turn,first:null,breakShot:s.breakShot,potted:[],timeout:true};
+  return resolveShot(s);
 }
 // Adjudication uses the recorded shot, never an input claim from a network client.
 export function resolveShot(s) {
   if(s.phase!=='rolling'||!s.shot)return false;
-  const shot=s.shot,seat=shot.actor,own=s.groups[seat],assigned=own!==null;
+  const shot=s.shot,seat=shot.actor;
   const red=shot.potted.filter(p=>p.color==='red').length,yellow=shot.potted.filter(p=>p.color==='yellow').length;
   const black=shot.potted.find(p=>p.color==='black'),scratch=shot.potted.some(p=>p.color==='white');
   if(shot.breakShot&&black){freshFrame(s,seat);s.notice='black-break';return true;}
+  const choosing=s.choice;
+  if(choosing){
+    s.choice=null;
+    if(colors.includes(shot.first)){
+      assign(s,seat,shot.first);
+      s.visits=shot.first===choosing?1:2;
+    }else assign(s,1-seat,choosing);
+  }
+  const own=s.groups[seat],assigned=own!==null;
   const wrongFirst=!shot.free&&(assigned?shot.first!==(shot.eligibleBlack?'black':own):!colors.includes(shot.first));
   const opponentPot=assigned&&!shot.free&&shot.potted.some(p=>p.color===other(own));
   const foul=shot.first===null||scratch||wrongFirst||opponentPot;
   if(black){
-    const valid=shot.eligibleBlack&&!foul&&(s.rule==='direct'||s.rule==='indirect'&&shot.blackRail||s.rule==='7-8'&&s.lastPocket[seat]===black.pocket);
+    const valid=shot.eligibleBlack&&!foul&&(s.rule==='direct'||s.rule==='indirect'&&(shot.blackRail||shot.cueBank)||s.rule==='7-8'&&s.lastPocket[seat]===black.pocket);
     frameEnd(s,valid?seat:1-seat,valid?'black-win':'black-loss');return true;
   }
   if(!foul&&!assigned&&red!==yellow)assign(s,seat,red>yellow?'red':'yellow');
@@ -94,8 +116,13 @@ export function resolveShot(s) {
   const scored=s.groups[seat]?shot.potted.some(p=>p.color===s.groups[seat]):red+yellow>0;
   s.breakShot=false;s.shot=null;s.phase='aim';s.freeShot=false;
   if(foul){
-    const two=s.groups[0]!==null;
-    nextTurn(s,two?2:1,two);s.notice=scratch?'scratch':'foul';
+    const late=s.rule==='indirect'&&(blackReady(s,0)||blackReady(s,1));
+    const two=assigned&&!late;
+    nextTurn(s,two?2:1,two);s.notice=shot.timeout?'timeout':scratch?'scratch':'foul';
+    if(shot.breakShot&&scratch&&red!==yellow){
+      s.choice=red>yellow?'red':'yellow';
+      s.notice='choose';
+    }
     if(scratch)resetCue(s);
   }else if(scored)s.notice='pot';
   else if(s.visits>1){s.visits--;s.notice='second-visit';}
@@ -104,7 +131,8 @@ export function resolveShot(s) {
 }
 function pocketBall(s,b,p) {
   b.active=false;b.vx=b.vy=0;
-  s.shot.potted.push({id:b.id,color:b.color,pocket:p.id});event(s,'pocket',.8);
+  s.shot.potted.push({id:b.id,color:b.color,pocket:p.id});
+  event(s,'pocket',.8,{x:b.x,y:b.y,color:b.color,pocket:p.id});
 }
 function cushion(s,b) {
   let hit=false;
@@ -112,6 +140,7 @@ function cushion(s,b) {
   if(b.x>W-R){b.x=W-R;if(b.vx>0){b.vx*=-.80;hit=true;}}
   if(b.y<R){b.y=R;if(b.vy<0){b.vy*=-.80;hit=true;}}
   if(b.y>H-R){b.y=H-R;if(b.vy>0){b.vy*=-.80;hit=true;}}
+  if(hit&&b.id==='cue'&&s.shot.first===null)s.shot.cueBank=true;
   if(hit&&b.id==='cue'&&s.shot.side){
     const spin=s.shot.side*.22;
     if(b.x===R||b.x===W-R)b.vy=b.vy*.96+spin*b.vx;
