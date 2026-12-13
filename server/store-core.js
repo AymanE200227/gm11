@@ -69,25 +69,33 @@ export class StoreCore {
   publicUser(u) { return { progression: progress(u, this.isAdmin(u.id)), id: u.id, name: u.name, coins: u.coins, wins: u.wins, losses: u.losses, gamesPlayed: gamesPlayed(u), winRate: Math.round(winRate(u) * 100), badge: badgeFor(u), badgeSource: badgeSource(u), points: u.points, history: u.history, avatar: u.avatar || '', bio: u.bio || '', avatarColor: u.avatarColor || 'teal', avatarIcon: u.avatarIcon || 'UserRound', streak: u.streak || 0, blocked: u.blocked || [], isAdmin: this.isAdmin(u.id), mute: this.restricted(u.id, 'mute') }; }
   active(id) { return Object.values(this.state.rooms).find(r => r.players.includes(id) && r.status !== 'finished' && r.status !== 'cancelled' && !(r.kind==='among' && r.game?.members[r.players.indexOf(id)]?.left)); }
   summary(r) { return { id: r.id, kind: r.kind, capacity: r.capacity, count: r.players.length, status: r.status, host: this.state.users[r.players[0]]?.name, private: r.private, ...(isPalaceOnline(r.kind) ? { free: true } : {}) }; }
+  // Visible lobby/navigation polling also confirms presence in a running ship round.
+  // An explicit departure or an expired heartbeat cannot be undone by a later poll.
+  touchAmong(r, id, now = Date.now()) {
+    if (r?.kind !== 'among' || r.status !== 'playing') return;
+    const seat = r.players.indexOf(id), p = r.game.members[seat];
+    if (!p || p.left || now - p.lastSeen < 15000 || now - p.lastSeen >= 120000) return;
+    this.commit(() => {
+      const current = this.state.rooms[r.id];
+      current.game.members[seat].lastSeen = now;
+      current.deadline = amongDeadline(current.game);
+    });
+  }
   home(id) {
+    this.touchAmong(this.active(id), id);
     return { user: {...this.publicUser(this.state.users[id]),...socialMetrics(this.state.users[id],id),runnerTrack:this.state.runnerRadio?.track||'night-market',practiceBots:this.state.gameSettings?.practiceBots!==false,gamesMaintenance:this.state.gameSettings?.gamesMaintenance===true,medinaAnimations:medinaAnimations(this.state.gameSettings?.medinaAnimations),runnerCharacter:runnerSkin(this.state.users[id].runnerCharacter),blacianVoice:this.state.users[id].blacianVoice || 'first',cosmeticSettings:this.state.users[id].cosmeticSettings || {quality:'auto',finish:'soft',motion:true}}, active: this.active(id)?.id || null,
       rooms: Object.values(this.state.rooms).filter(r => r.status === 'waiting' && !r.private).map(r => this.summary(r)) };
   }
   room(id, code) {
-    const r = this.state.rooms[code];
+    let r = this.state.rooms[code];
     if (!r || !r.players.includes(id)) fail('Table introuvable');
     if(realtime[r.kind]&&r.status==='playing') {
       const seat=r.players.indexOf(id),now=Date.now();
       if(now-r.game.members[seat].seen>5000)this.commit(()=>{this.state.rooms[code].game.members[seat].seen=now;});
     }
-    if (r.kind === 'among' && r.status === 'playing' && !r.game.members[r.players.indexOf(id)].left) {
-      const p = r.game.members[r.players.indexOf(id)];
-      if (Date.now() - p.lastSeen >= 15000) this.commit(() => {
-        const current = this.state.rooms[code];
-        current.game.members[current.players.indexOf(id)].lastSeen = Date.now();
-        current.deadline = amongDeadline(current.game);
-      });
-    }
+    this.touchAmong(r, id);
+    // commit() replaces the state object; return the current deadline and snapshot.
+    r = this.state.rooms[code];
     return { ...this.summary(r), players: r.players.map(p => ({ progression: progress(this.state.users[p], this.isAdmin(p)), id: p, name: this.state.users[p].name, avatar: this.state.users[p].avatar || '', avatarColor: this.state.users[p].avatarColor || 'teal', avatarIcon: this.state.users[p].avatarIcon || 'UserRound', badge: badgeFor(this.state.users[p]) })), events: r.events || [],
       version: r.version, seat: r.players.indexOf(id), deadline: r.deadline, pot: r.pot || 0, tournament:r.tournament || null,runnerTrack:this.state.runnerRadio?.track||'night-market',
       winner: r.winner, winners: r.winners, payouts: r.payouts, reason: r.reason, game: r.game ? (realtime[r.kind]?realtime[r.kind].view(this.state.rooms[code].game):r.kind === 'among' ? viewAmong(r.game, r.players.indexOf(id)) : viewGame(r.game, r.players.indexOf(id))) : null };

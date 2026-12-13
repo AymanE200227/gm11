@@ -22,11 +22,16 @@ function win(g, team, reason) {
   g.winner = team; g.reason = reason; g.phase = 'ended';
 }
 function victory(g) {
+  if (g.winner !== null || g.draw) return;
+  // A fully abandoned round has no winning team. Refund through the existing draw path.
+  if (g.members.every(p => p.left)) {
+    g.draw = true; g.phase = 'ended'; g.reason = 'انقطع الاتصال بجميع اللاعبين'; return;
+  }
   const living = alive(g), impostors = living.filter(i => g.members[i].role === 'impostor');
   if (!impostors.length) return win(g, 'crew', 'تم كشف المخرب');
   if (impostors.length >= living.length - impostors.length) return win(g, 'impostor', 'المخرب سيطر على السفينة');
   const crew = g.members.filter(p => p.role === 'crew' && !p.left);
-  if (crew.length && crew.every(p => p.completed.length === p.tasks.length)) win(g, 'crew', 'كملتو جميع المهام');
+  if (crew.length && crew.every(p => p.tasks.length > 0 && p.tasks.every(station => p.completed.includes(station)))) win(g, 'crew', 'كملتو جميع المهام');
 }
 function meeting(g, who, body, now) {
   g.phase = 'meeting';
@@ -58,7 +63,7 @@ export function amongTick(g, now = Date.now()) {
     }
   }
   victory(g);
-  if (g.winner !== null) return;
+  if (g.winner !== null || g.draw) return;
   if (g.sabotage?.kind === 'reactor' && g.sabotage.until <= now) win(g, 'impostor', 'سالا وقت المفاعل');
   else if (now >= g.expires) { g.draw = true; g.phase = 'ended'; g.reason = 'سالا وقت الجولة'; }
   else if (g.phase === 'meeting' && (now >= g.meeting.until || (now >= g.meeting.discussUntil && alive(g).every(i => Object.hasOwn(g.meeting.votes, i))))) finishMeeting(g, now);
@@ -139,7 +144,7 @@ export function viewAmong(g, who) {
     out: g.out, turn: 0, expires: g.expires, sabotage: g.sabotage, sabotageReady: p.role === 'impostor' ? g.sabotageReady : null,
     meetingReady: g.meetingReady, notice: g.notice,
     me: { ...p, lastSeen: undefined, lastMove: undefined }, radius,
-    progress: { done: crew.reduce((n, p) => n + p.completed.length, 0), total: crew.length * 3 },
+    progress: { done: crew.reduce((n, p) => n + p.tasks.filter(station => p.completed.includes(station)).length, 0), total: crew.reduce((n, p) => n + p.tasks.length, 0) },
     members: g.members.map((m, i) => ({ seat: i, alive: m.alive, left: m.left,
       role: ended || i === who ? m.role : undefined,
       ...(i === who || ended || (m.alive && visible(p, m, radius)) ? { x: m.x, y: m.y } : {}) })),
