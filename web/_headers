@@ -4,3 +4,6 @@
 
 /palace-practice.html
   Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'self' https://app.game11.local; base-uri 'none'
+
+/pool-practice.html
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'self' https://app.game11.local; base-uri 'none'

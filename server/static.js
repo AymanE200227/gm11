@@ -22,8 +22,8 @@ export function serveStatic(req, res, root, pathname) {
     'Last-Modified': stat.mtime.toUTCString(),
     'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self'; script-src 'self'; connect-src 'self' https: http:; frame-src 'self' http://127.0.0.1:3113 https://game11-downloads.game11.workers.dev; frame-ancestors 'none'; base-uri 'none'",
   };
-  // Only this local practice document is embeddable by the game shell.
-  if(pathname==='/palace-practice.html')headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'", "frame-ancestors 'self' https://app.game11.local");
+  // Only these local practice documents are embeddable by the game shell.
+  if(['/palace-practice.html','/pool-practice.html'].includes(pathname))headers['Content-Security-Policy']=headers['Content-Security-Policy'].replace("frame-ancestors 'none'", "frame-ancestors 'self' https://app.game11.local");
   if(pathname.startsWith('/games/')) {
     headers['Access-Control-Allow-Origin']='*';
     headers['Content-Security-Policy']="default-src 'self' blob: data:; script-src 'self' blob: 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: data:; frame-ancestors 'self' https://app.game11.local https://broad-hall-8f9c.nomdutilisateur2q.workers.dev http://localhost:3111 http://localhost:3112 http://127.0.0.1:3111 http://127.0.0.1:3112; base-uri 'none'";

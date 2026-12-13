@@ -2,6 +2,7 @@ import {validRunnerCharacter,DEFAULT_RUNNER} from './runner-character-catalog.js
 import {medinaAnimations} from './medina-animation-catalog.js';
 const arcadeCdn='https://game11-downloads.game11.workers.dev';
 export const arcadeGames = {
+  'moroccan-pool':{title:'بيار اللمة',studio:'بيار القهوة · تدريب محلي',hint:'ضد الروبو ولا جوج · بلا كوينز',landscape:true,image:'/pool-cover.svg',localPath:'/pool-practice.html'},
   'palace-chess':{title:'الشطرنج',studio:'تدريب محلي · جوج فنفس الجهاز',hint:'قصر الشطرنج · بلا كوينز',landscape:false,appMode:'chess',image:'/images/palace/palace-chess-corrected-v2.png'},
   'palace-parcheesi':{title:'البارشيسي',studio:'تدريب محلي · 4 ألوان فنفس الجهاز',hint:'نسخة لودو · بلا كوينز',landscape:false,appMode:'parcheesi',image:'/images/palace/palace-parcheesi.png'},
   'palace-xo':{title:'إكس أو 4 × 4',studio:'تدريب محلي · جوج فنفس الجهاز',hint:'4 فالصف تربح · بلا كوينز',landscape:false,appMode:'xo',image:'/images/palace/palace-xo-4x4.png'},
@@ -84,12 +85,12 @@ export class Arcade {
     if(generation!==this.generation)return;
     this.selected=id;clearTimeout(this.fadeTimeout);await this.prepare();
     if(generation!==this.generation)return;
-    this.origin=g.appMode?location.origin:['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:3113':arcadeCdn;
+    this.origin=(g.appMode||g.localPath)?location.origin:['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:3113':arcadeCdn;
     clearTimeout(this.timeout);
     this.immersive=false;
     const quality=['low','high'].includes(document.body.dataset.graphicsQuality)?document.body.dataset.graphicsQuality:'auto';
     const character=validRunnerCharacter(this.getCharacter?.())?this.getCharacter():DEFAULT_RUNNER;
-    const path=g.runnerPath ?? (g.appMode ? '/palace-practice.html' : `/games/${id}/index.html`);
+    const path=g.localPath ?? g.runnerPath ?? (g.appMode ? '/palace-practice.html' : `/games/${id}/index.html`);
     const url=new URL(path,this.origin);
     if(!g.runnerPath)url.searchParams.set('quality',quality);
     if(g.appMode)url.searchParams.set('game',g.appMode);
