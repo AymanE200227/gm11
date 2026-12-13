@@ -155,3 +155,69 @@ test('Disconnect grace and match timeout settle without an active client', () =>
   const g=game();g.members.forEach(p=>p.lastSeen=g.expires);amongTick(g,g.expires);
   assert(g.draw);assert.equal(g.phase,'ended');
 });
+
+
+test('Simultaneous heartbeat expiry draws and cannot be overwritten by expired sabotage', () => {
+  const g=game();
+  g.sabotage={kind:'reactor',until:NOW+120000,fixes:[]};
+  amongTick(g,NOW+120000);
+  assert.equal(g.winner,null); assert.equal(g.draw,true);
+  assert.equal(g.phase,'ended'); assert.equal(g.out.length,4);
+  const snapshot=JSON.stringify(g);
+  amongTick(g,NOW+130000); assert.equal(JSON.stringify(g),snapshot);
+});
+test('All-player timeout refunds each entry exactly once', () => {
+  const {store:s,code,start,persistence}=fixture(); start();
+  let r=s.state.rooms[code];
+  const now=Date.now();
+  r.game.members.forEach(p=>p.lastSeen=now-120000);r.deadline=now;
+  s.tick(now);r=s.state.rooms[code];
+  assert.equal(r.status,'finished');assert.equal(r.game.draw,true);
+  assert.equal(r.game.winner,null);assert.deepEqual(r.winners,[]);
+  for(const id of r.players) {
+    assert.equal(s.state.users[id].coins,100);
+    assert.equal(s.state.users[id].history[0].result,'draw');
+  }
+  s.tick(now+1000);s.settleAmong(r);
+  const restored=new StoreCore(persistence);
+  for(const id of r.players) {
+    assert.equal(restored.state.users[id].coins,100);
+    assert.equal(restored.state.users[id].history.length,1);
+  }
+});
+test('Empty or unrelated task completion must not trigger victory', () => {
+  const g=game(), crew=g.members.filter(p=>p.role==='crew');
+  crew.forEach(p=>{p.completed=[...p.tasks];});
+  crew[0].tasks=[];crew[0].completed=[];
+  amongTick(g,NOW+1000);assert.equal(g.winner,null);
+  crew[0].tasks=[0,1,2];crew[0].completed=[0,0,99];
+  amongTick(g,NOW+2000);assert.equal(g.winner,null);
+  assert.deepEqual(viewAmong(g,1).progress,{done:7,total:9});
+  crew[0].completed=[0,1,2];
+  amongTick(g,NOW+3000);assert.equal(g.winner,'crew');
+});
+test('Lobby heartbeat preserves active ship participation and room returns persisted deadline', () => {
+  const {store:s,code,start}=fixture();start();
+  let r=s.state.rooms[code];const now=Date.now();
+  r.game.members.forEach((p,i)=>{p.lastSeen=now-20000+i*1000;});
+  r.deadline=r.game.members[0].lastSeen+120000;
+  const old=r.game.members[0].lastSeen, deadline=r.deadline;
+  s.home('u0');r=s.state.rooms[code];
+  assert(r.game.members[0].lastSeen>old);assert(r.deadline>deadline);
+  const next=s.room('u1',code);r=s.state.rooms[code];
+  assert.equal(next.deadline,r.deadline);
+  assert(r.game.members[1].lastSeen>=now);
+  assert.equal(r.status,'playing');
+});
+test('Heartbeat cannot revive a departed or expired participant', () => {
+  const {store:s,code,start}=fixture(5);start();
+  let r=s.state.rooms[code];const now=Date.now();
+  r.game.members[0].lastSeen=now-120000;
+  const expired=r.game.members[0].lastSeen;
+  s.touchAmong(r,'u0',now);
+  assert.equal(s.state.rooms[code].game.members[0].lastSeen,expired);
+  r.game.members[1].left=true;r.game.members[1].alive=false;
+  r.game.members[1].lastSeen=now-20000;
+  s.touchAmong(r,'u1',now);
+  assert.equal(s.state.rooms[code].game.members[1].lastSeen,now-20000);
+});
