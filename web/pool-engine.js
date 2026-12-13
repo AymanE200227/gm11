@@ -1,4 +1,4 @@
-// Original, local-only Moroccan cafe pool. No DOM, clock, randomness or economy.
+// Shared deterministic Moroccan cafe pool. No DOM, clock, randomness or economy.
 export const TABLE=Object.freeze({w:1000,h:500,r:12,baulk:250,pocket:24,hz:240});
 const {w:W,h:H,r:R,baulk:BAULK,pocket:P,hz:HZ}=TABLE;
 export const POCKETS=Object.freeze([[0,0],[W/2,0],[W,0],[0,H],[W/2,H],[W,H]].map(([x,y],id)=>Object.freeze({x,y,id})));
@@ -47,11 +47,12 @@ function resetCue(s) {
 }
 function event(s,type,force=1){if(s.events.length<64)s.events.push({type,force});}
 export function drainEvents(s){return s.events.splice(0);}
-export function shoot(s,angle,power) {
+export function shoot(s,angle,power,side=0,follow=0) {
+  if(!Number.isFinite(side)||!Number.isFinite(follow)||Math.abs(side)>1||Math.abs(follow)>1)return false;
   if(s.phase!=='aim'||!Number.isFinite(angle)||!Number.isFinite(power)||power<.04||power>1||!cue(s).active)return false;
   const c=cue(s);
   if(s.ballInHand&&!legalCuePosition(s,c.x,c.y))return false;
-  s.shot={actor:s.turn,breakShot:s.breakShot,free:s.freeShot,eligibleBlack:blackReady(s),first:null,potted:[],blackRail:false,ticks:0};
+  s.shot={side,follow,actor:s.turn,breakShot:s.breakShot,free:s.freeShot,eligibleBlack:blackReady(s),first:null,potted:[],blackRail:false,ticks:0};
   s.phase='rolling';s.ballInHand=false;s.freeShot=false;s.strokes++;
   const speed=power*1550;
   c.vx=Math.cos(angle)*speed;c.vy=Math.sin(angle)*speed;
@@ -111,6 +112,12 @@ function cushion(s,b) {
   if(b.x>W-R){b.x=W-R;if(b.vx>0){b.vx*=-.80;hit=true;}}
   if(b.y<R){b.y=R;if(b.vy<0){b.vy*=-.80;hit=true;}}
   if(b.y>H-R){b.y=H-R;if(b.vy>0){b.vy*=-.80;hit=true;}}
+  if(hit&&b.id==='cue'&&s.shot.side){
+    const spin=s.shot.side*.22;
+    if(b.x===R||b.x===W-R)b.vy=b.vy*.96+spin*b.vx;
+    else b.vx=b.vx*.96-spin*b.vy;
+    s.shot.side*=.48;
+  }
   if(hit){if(b.color==='black'&&s.shot.first!==null)s.shot.blackRail=true;event(s,'rail',Math.min(1,Math.hypot(b.vx,b.vy)/600));}
 }
 function step(s) {
@@ -132,7 +139,12 @@ function step(s) {
     if(approach<=0)continue;
     const impulse=approach*.96;
     a.vx-=impulse*nx;a.vy-=impulse*ny;b.vx+=impulse*nx;b.vy+=impulse*ny;
-    if(shot.first===null&&(a.id==='cue'||b.id==='cue'))shot.first=a.id==='cue'?b.color:a.color;
+    if(shot.first===null&&(a.id==='cue'||b.id==='cue')){
+      shot.first=a.id==='cue'?b.color:a.color;
+      const cueBall=a.id==='cue'?a:b;
+      const draw=(shot.follow||0)*approach*.33*(a===cueBall?1:-1);
+      cueBall.vx+=draw*nx;cueBall.vy+=draw*ny;
+    }
     if(approach>20)event(s,'contact',Math.min(1,approach/700));
   }
   let moving=false;
@@ -190,9 +202,23 @@ export function botShot(s,level='normal') {
     candidates.push({angle:Math.atan2(ghost.y-c.y,ghost.x-c.x),power:clamp((cueDist+d/(cut*.94)+(bank?400:0))/1250+.18,.26,1),score});
   }
   candidates.sort((a,b)=>a.score-b.score);
+  // Compare a bounded shortlist against the same scratch and black-ball rules.
+  if(level==='strong'&&candidates.length){
+    // At 240 Hz the impact may land just past the ideal ghost point.
+    const shortlist=candidates.slice(0,3).flatMap(move=>[0,-.002,.002,-.004,.004].map(delta=>({...move,angle:move.angle+delta})));
+    for(const move of shortlist){
+      const trial=structuredClone(s);
+      shoot(trial,move.angle,move.power);
+      advancePool(trial,HZ*20);
+      move.rank=trial.frameWinner===s.turn?0:trial.frameWinner!==null?5:
+        trial.notice==='pot'?1:trial.notice==='scratch'?4:trial.notice==='foul'?3:2;
+      if(move.rank<=1)return {angle:move.angle,power:move.power};
+    }
+    candidates[0]=shortlist.sort((a,b)=>a.rank-b.rank)[0];
+  }
   const best=candidates[0]||targets.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y)).map(b=>({angle:Math.atan2(b.y-c.y,b.x-c.x),power:.62}))[0];
   if(!best)return null;
-  const noise=level==='beginner'?.055:level==='strong'?.004:.018;
+  const noise=level==='beginner'?.055:level==='strong'?0:.018;
   const jitter=Math.sin((s.strokes+1)*17.23)*noise;
   return {angle:best.angle+jitter,power:best.power};
 }

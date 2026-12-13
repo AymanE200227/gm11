@@ -1,4 +1,8 @@
-# Moroccan café billiards — independent practice slice
+# Moroccan café billiards
+
+Integration update: free two-player online rooms use the palace lifecycle and single-frame café presets. The server accepts versioned stroke inputs, simulates them and persists the result. Browsers replay the stroke from a previous snapshot, then converge on authoritative state. Local practice retains series play. Side spin changes cushion rebound, draw/follow applies at first contact. Strong bot search runs in a module worker. See GAMEPLAY_UPGRADE_2026_12.md for measured scope.
+
+## Historical practice slice (before integration)
 
 Scope: free local hot-seat or AI practice, same-origin arcade shell, original emerald/gold artwork. No network room, coin mutation, production release or dependency change. Reference: [Rasderb rules](https://rasderb.com/rules/billard) and [browser inspection](https://agent.tinyfish.ai/runs/a995a4b8-5ee7-49c6-802b-6881438fcec6); published descriptions observed, shot execution not verified.
 

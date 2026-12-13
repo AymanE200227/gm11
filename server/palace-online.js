@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto';
+import { createPool, placeCue, shoot, advancePool, drainEvents, nextFrame } from '../web/pool-engine.js';
 import { Chess } from 'chess.js';
 import { xoFourLines } from '../web/palace-online-modes.js';
 import { legalTokens, moveToken, newParcheesi, roll } from '../web/parcheesi-rules.js';
@@ -6,6 +7,7 @@ import { legalTokens, moveToken, newParcheesi, roll } from '../web/parcheesi-rul
 const key = chess => chess.fen().split(' ').slice(0, 4).join(' ');
 const illegal = () => { throw Error('حركة ما صالحةش'); };
 export function setupPalace(g) {
+  if (g.kind === 'pool') g.pool = createPool();
   if (g.kind === 'xo4') g.board = Array(16).fill(null);
   if (g.kind === 'chess') {
     const chess = new Chess();
@@ -16,6 +18,23 @@ export function setupPalace(g) {
 }
 
 export function palaceMove(g, who, action) {
+  if (g.kind === 'pool') {
+    const { angle, power, side = 0, follow = 0, x, y } = action;
+    if (action.type !== 'strike' || who !== g.pool.turn || Math.abs(angle) > Math.PI) illegal();
+    const pool = structuredClone(g.pool);
+    const stroke = { angle, power, side, follow };
+    if (pool.ballInHand) {
+      if (!placeCue(pool, x, y)) illegal();
+      Object.assign(stroke, { x, y });
+    }
+    if (!shoot(pool, angle, power, side, follow)) illegal();
+    advancePool(pool, 240 * 20);
+    if (pool.phase === 'rolling') illegal();
+    if (pool.phase === 'frame-end') nextFrame(pool);
+    drainEvents(pool);
+    Object.assign(g, { pool, stroke, turn: pool.turn, winner: pool.matchWinner });
+    return;
+  }
   if (g.kind === 'xo4') {
     if (action.type !== 'play' || !Number.isInteger(action.cell) || g.board[action.cell] !== null) illegal();
     g.board[action.cell] = who;
@@ -60,6 +79,7 @@ export function continuePalaceAfterForfeit(g, previousTurn) {
 export function viewPalace(g, who) {
   const live = g.winner === null && !g.draw && g.turn === who && !g.out.includes(who);
   const common = { kind: g.kind, turn: g.turn, out: g.out, winner: g.winner, draw: !!g.draw };
+  if (g.kind === 'pool') return { ...common, pool:g.pool, stroke:g.stroke };
   if (g.kind === 'xo4') return { ...common, board: g.board, legalMoves: live ? g.board.flatMap((v, cell) => v === null ? [{ cell }] : []) : [] };
   if (g.kind === 'chess') {
     const chess = new Chess(g.fen);

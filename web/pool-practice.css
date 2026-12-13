@@ -3,3 +3,17 @@
 @media(max-height:550px) and (orientation:landscape){.pool{max-width:760px;padding:5px;gap:5px}.pool-heading h1{font-size:19px}.pool-heading small,.hint{display:none}.pool-settings{padding:3px}.pool-settings label{display:flex;align-items:center;min-width:100px}.pool-settings select,.pool-settings button,.head-actions button{min-height:29px;font-size:11px;padding:3px 6px}.scoreboard{gap:4px}.player{padding:3px 8px}.medal{width:24px;height:24px}.coach{min-height:35px;padding:3px 8px}.coach-icon{font-size:18px}.table-frame{width:min(100%,calc((100dvh - 190px)*1.833));min-width:min(100%,360px);justify-self:center}.controls{padding:3px}.controls button{min-height:32px;padding:4px 8px}.controls input{min-height:24px}}
 
 .coach-avatar{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 40% 20%,#5f7754,#153d2b);border:1px solid #d3ab66;box-shadow:0 2px 8px #0005}.coach-avatar svg{width:100%;height:100%;transform-origin:50% 80%}.coach[data-mood=guide] .coach-avatar svg{animation:coach-breathe 2.8s ease-in-out infinite}.coach[data-mood=watch] .coach-avatar svg{transform:rotate(-5deg)}.coach[data-mood=celebrate] .coach-avatar svg{animation:coach-celebrate .65s ease-in-out 2}.coach[data-mood=warn] .coach-avatar{border-color:#d79868}@keyframes coach-breathe{50%{transform:translateY(-1px) rotate(2deg)}}@keyframes coach-celebrate{50%{transform:translateY(-4px) rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.coach-avatar svg{animation:none!important}}@media(max-height:550px) and (orientation:landscape){.coach-avatar{width:30px;height:30px}}
+
+.spin{display:flex;align-items:center;gap:12px;font-size:13px;color:#ffe19a}.spin label{flex:1;min-width:0}.spin input{width:100%;display:block;accent-color:#eab850}.pool-settings[hidden]{display:none}.coach-icon img{border-radius:50%;object-fit:cover}
+
+.pool-settings select{width:100%;min-width:0;max-width:100%}
+.pool-settings label{grid-template-columns:minmax(0,1fr)}
+@media(max-width:620px){
+  .pool-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pool-settings #reset{grid-column:1/-1}
+  .pool-heading{justify-content:space-between}
+  .spin input{min-height:32px;margin:0}
+}
+@media(max-height:550px) and (orientation:landscape){
+  .pool-settings label{display:grid}
+}

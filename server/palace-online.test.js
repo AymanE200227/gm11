@@ -13,6 +13,24 @@ function table(kind, capacity) {
   const view=seat=>store.room('p'+seat,id);
   return {store,id,act,view,persistence};
 }
+test('Pool validates a single authoritative shot, persists it and keeps balances',()=>{
+  const {store,id,act,view,persistence}=table('pool',2);
+  const shot={type:'strike',x:190,y:250,angle:0,power:.85,side:.5,follow:-.5};
+  const before=view(0);
+  assert.throws(()=>act(1,shot));
+  for(const invalid of [{side:2},{follow:'1'},{x:500},{power:9},{angle:null}])
+    assert.throws(()=>act(0,{...shot,...invalid}));
+  act(0,{...shot,winner:0});
+  assert.throws(()=>store.action('p0',id,{...shot,version:before.version}));
+  const {game}=view(1);
+  assert.equal(game.pool.strokes,1);
+  assert.equal(game.pool.phase,'aim');
+  assert.equal(game.winner,null);
+  assert.deepEqual(new StoreCore(persistence).room('p0',id).game.pool,game.pool);
+  act(1,{type:'leave'});
+  assert.equal(view(0).winner,'p0');
+  assert.equal(store.state.users.p0.coins,0);
+});
 test('Palace XO uses sixteen room cells, version checks and wallet-neutral settlement',()=>{
   const {id,store,view,act,persistence}=table('xo4',2);
   assert.equal(view(0).game.board.length,16);
@@ -56,4 +74,20 @@ test('Parcheesi rolls on the server, skips departed seats, and never pays coins'
   act(0,{type:'leave'});act(1,{type:'leave'});
   assert.equal(view(3).winner,'p3');
   assert.deepEqual(Object.values(store.state.users).map(u=>u.coins),[0,0,0,0,0]);
+});
+
+test('pool: legal black through the physics engine settles once without stakes',()=>{
+  const {store,id,view,act}=table('pool',2);
+  const pool=store.state.rooms[id].game.pool;
+  Object.assign(pool,{breakShot:false,ballInHand:false,groups:['red','yellow']});
+  for(const ball of pool.balls)ball.active=['cue','black'].includes(ball.id);
+  Object.assign(pool.balls[0],{x:500,y:350});
+  Object.assign(pool.balls.find(b=>b.color==='black'),{x:500,y:90});
+  const shot={type:'strike',angle:-Math.PI/2,power:.5};
+  act(0,shot);
+  assert.equal(view(1).game.pool.notice,'black-win');
+  assert.equal(view(1).winner,'p0');
+  assert.equal(view(1).status,'finished');
+  assert.throws(()=>act(0,shot));
+  assert.equal(store.state.users.p0.coins,0);
 });

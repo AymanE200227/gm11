@@ -111,7 +111,8 @@ export class StoreCore {
       if (free ? capacity !== palaceOnlineModes[body.kind] : body.kind === 'among' ? !Number.isInteger(capacity) || capacity < 4 || capacity > 10 : ![2, 3, 4].includes(capacity) || (body.kind !== 'carta' && capacity !== 2)) fail('Nombre de joueurs invalide');
       if (!free && this.state.users[id].coins < 10) fail('Il faut 10 pieces');
       let code; do { code = randomInt(100000, 1000000).toString(); } while (this.state.rooms[code]);
-      this.state.rooms[code] = { id: code, kind: body.kind, capacity, players: [id], private: !!body.private,
+      if(body.kind==='pool' && !['direct','indirect','7-8'].includes(body.poolRule??'direct'))throw Error('قانون غير صالح');
+      this.state.rooms[code] = { id: code, kind: body.kind, capacity, ...(body.kind==="pool"?{poolRule:body.poolRule??"direct"}:{}), players: [id], private: !!body.private,
         status: 'waiting', version: 0, created: Date.now(), deadline: null };
       return { id: code };
     });
@@ -133,6 +134,7 @@ export class StoreCore {
         if (!free) r.players.forEach(p => { this.state.users[p].coins -= 10; });
         r.pot = free ? 0 : 10 * r.capacity; r.status = 'playing';r.started=Date.now();
         r.game = realtime[r.kind]?realtime[r.kind].create():createGame(r.kind, r.capacity);
+        if(r.kind==='pool') r.game.pool.rule=r.poolRule;
         if(realtime[r.kind])r.game.members.forEach((p,i)=>{p.seen=Date.now();if(['chase','race'].includes(r.kind)){const skin=this.state.users[r.players[i]].runnerCharacter;p.runnerCharacter=runnerSkin(skin);p.character=r.kind==='chase'&&p.role==='police'?'classic':p.runnerCharacter;}});
         r.deadline = Date.now() + (realtime[r.kind]?500:90000);
       }
@@ -233,6 +235,7 @@ export class StoreCore {
       this.settle(r, body.type === 'leave' ? 'abandon' : 'partie');
       const event = { id: r.version, who, type: body.type === 'leave' ? 'leave' : (r.game.effect || 'move'), at: Date.now(), card: body.card || null, from: body.from ?? null, to: body.to ?? null, cell: body.cell ?? null };
       if (r.status === 'finished') { event.result = true; event.winner = r.winner; event.streak = r.winner ? this.state.users[r.winner].streak : 0; }
+      if(r.kind==='parcheesi'&&body.type==='token')event.token=body.token;
       r.events = [...(r.events || []), event].slice(-12);
       return { ok: true };
     });

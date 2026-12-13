@@ -85,3 +85,31 @@ test('bot can break and choose finite bounded strokes on all presets',()=>{
     }
   }
 });
+
+test('cue spin changes rail tangent and post-contact direction without changing first contact',()=>{
+  function strike(angle,side,follow,ticks){
+    const s=createPool();
+    assert.ok(shoot(s,angle,.8,side,follow));
+    advancePool(s,ticks);
+    return s;
+  }
+  const left=strike(Math.PI/2,-1,0,55),right=strike(Math.PI/2,1,0,55);
+  assert.ok(left.balls[0].vx*right.balls[0].vx<0);
+  const draw=strike(0,0,-1,120),follow=strike(0,0,1,120);
+  assert.ok(draw.shot.first);
+  assert.equal(draw.shot.first,follow.shot.first);
+  assert.ok(draw.balls[0].x<follow.balls[0].x);
+});
+test('strong AI selection leaves the live state untouched and repeatable',()=>{
+  const s=setGroup(createPool());
+  for(const b of s.balls)if(b.color!=='white')b.active=false;
+  const red=s.balls.find(b=>b.color==='red');
+  Object.assign(red,{active:true,x:440,y:200});
+  const before=structuredClone(s);
+  const move=botShot(s,'strong');
+  assert.deepEqual(s,before);
+  assert.deepEqual(botShot(s,'strong'),move);
+  assert.ok(shoot(s,move.angle,move.power));
+  advancePool(s,20*hz);
+  assert.equal(s.notice,'pot');
+});

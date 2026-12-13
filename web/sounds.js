@@ -79,6 +79,10 @@ export class SoundBank {
     }
   }
   playGame(kind, event, userId, fallback) {
+    if(!event.result&&['chess','xo4','tictactoe','dama','parcheesi'].includes(kind)&&fallback==='card'){
+      const pitch={chess:310,xo4:720,tictactoe:720,dama:420,parcheesi:event.token===undefined?860:530}[kind];
+      return this.playClick(pitch);
+    }
     if (!['carta', 'ronda'].includes(kind)) return this.play(fallback);
     const result = event.result ? (event.winner === userId ? 'win' : event.winner ? 'lose' : 'draw') : null;
     if (kind === 'carta') {
@@ -87,7 +91,7 @@ export class SoundBank {
     const file = result === 'win' ? 'cheering' : result === 'lose' ? 'youlose' : result === 'draw' ? 'equality' : event.type === 'sweep' ? 'missa' : event.type === 'capture' ? 'darba' : event.type === 'draw' ? 'draw' : 'dispatch';
     return this.play(`recovered/ronda/${file}.mp3`);
   }
-  playClick() {
+  playClick(pitch=540) {
     if (!this.enabled || !this.context || this.context.state !== "running")
       return;
     try {
@@ -95,7 +99,7 @@ export class SoundBank {
         oscillator = this.context.createOscillator(),
         gain = this.context.createGain();
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(540, now);
+      oscillator.frequency.setValueAtTime(pitch, now);
       oscillator.frequency.exponentialRampToValueAtTime(220, now + 0.035);
       gain.gain.setValueAtTime(Math.min(this.volume * 0.15, 0.07), now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);

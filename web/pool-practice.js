@@ -15,11 +15,13 @@ let game,mode='bot',angle=0,power=.75,placing=true,frame=0,botTimer=0,lastTime=0
 const recent={};
 const botsAllowed=new URLSearchParams(location.search).get('bots')!=='0';
 if(!botsAllowed){$('mode').value='local';$('mode').options[0].disabled=true;}
-const names=()=>mode==='bot'?['نتا','الروبو']:['اللاعب 1','اللاعب 2'];
+const online=parent!==window&&new URLSearchParams(location.search).has('online');
+let snapshot=null,pending=false;
+const names=()=>snapshot?snapshot.names:mode==='bot'?['نتا','الروبو']:['اللاعب 1','اللاعب 2'];
 const labels={break:'الكاسة',pot:'دخلتي كورة · كمل',pass:'تبدلات النوبة',foul:'فوط · تبدلات النوبة',scratch:'البيضا دخلات · من ورا الخط','second-visit':'باقي نوبة وحدة','black-break':'الكحلة فالكاسة · نعاودو','black-win':'الكحلة دخلات بالقانون','black-loss':'الكحلة دخلات بالفوط'};
 const colorNames={red:'الحمر',yellow:'الصفر'};
 const ballPalettes={white:['#fff','#f2f0e5','#9eada0'],red:['#ffd3bb','#d84a3c','#671a20'],yellow:['#fff8c2','#f6ce50','#907016'],black:['#9a9a94','#292b29','#080b09']};
-const isHuman=()=>game.phase==='aim'&&(mode==='local'||game.turn===0);
+const isHuman=()=>game.phase==='aim'&&(online?(!pending&&snapshot?.seat===game.turn):(mode==='local'||game.turn===0));
 function setText(el,value){if(el.textContent!==value)el.textContent=value;}
 function rounded(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h);}
 function circle(c,x,y,r){c.beginPath();c.arc(x,y,r,0,Math.PI*2);}
@@ -89,11 +91,13 @@ function refresh(){
     setText($('name'+i),players[i]);setText($('score'+i),String(game.scores[i]));
     setText($('group'+i),group?count===0?'على الكحلة':colorNames[group]+' · '+count:'الطبلة مفتوحة');
   }
-  setText($('match'),'BO'+game.bestOf);
+  setText($('match'),online?game.rule:'BO'+game.bestOf);
+  for(const id of ['side','follow','centre'])$(id).disabled=!human;
   let status=labels[game.notice]||'الطبلة مفتوحة',instruction='';
   if(rolling){status='الكرات كيتحركو';instruction='تسنى حتى يوقفو كاملين.';}
   else if(game.phase==='match-end'){status=players[game.matchWinner]+' ربح الماتش!';instruction=labels[game.notice]+' · تقدر تبدا ماتش جديد.';}
   else if(game.phase==='frame-end'){status=players[game.frameWinner]+' ربح الجولة';instruction=labels[game.notice]+' · الرابح كيبدا الكاسة الجاية.';}
+  else if(online&&!human){status=pending?'كنسجلو الضربة…':'النوبة ديال '+players[game.turn];instruction=game.rule;}
   else if(!human){status='النوبة ديال الروبو';instruction='الروبو كيقلب على الضربة.';}
   else {
     status=players[game.turn]+' · '+status;
@@ -128,18 +132,37 @@ function playSound(events){
     osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.12);
   }
 }
-function scheduleBot(){
+let evaluator;
+function cancelBot(){
   clearTimeout(botTimer);
+  evaluator?.terminate();
+  evaluator=null;
+}
+function scheduleBot(){
+  cancelBot();
   if(document.hidden||mode!=='bot'||game.turn!==1||game.phase!=='aim')return;
   const current=session;
   botTimer=setTimeout(()=>{
     if(current!==session||document.hidden||game.phase!=='aim'||game.turn!==1)return;
-    const move=botShot(game,$('level').value);
-    if(move&&shoot(game,move.angle,move.power)){placing=false;startRoll();}
-    else setText($('instruction'),'ما قدر الروبو يضرب · بدا جولة جديدة.');
+    const play=move=>{
+      cancelBot();
+      if(current!==session||document.hidden||game.phase!=='aim'||game.turn!==1)return;
+      if(move&&shoot(game,move.angle,move.power)){placing=false;startRoll();}
+      else setText($('instruction'),'ما قدر الروبو يضرب · بدا جولة جديدة.');
+    };
+    const level=$('level').value;
+    if(level!=='strong')return play(botShot(game,level));
+    const fallback=()=>play(botShot(game,'normal'));
+    try{
+      evaluator=new Worker(new URL('./pool-bot.js',import.meta.url),{type:'module'});
+      evaluator.onmessage=e=>play(e.data);
+      evaluator.onerror=fallback;
+      evaluator.postMessage(game);
+      botTimer=setTimeout(fallback,3500);
+    }catch{fallback()}
   },650);
 }
-function finishRoll(){placing=game.ballInHand&&isHuman();refresh();draw();scheduleBot();}
+function finishRoll(){if(snapshot)game=structuredClone(snapshot.pool);placing=game.ballInHand&&isHuman();refresh();draw();scheduleBot();}
 function tick(now){
   frame=0;
   if(document.hidden||game.phase!=='rolling')return;
@@ -150,10 +173,41 @@ function tick(now){
   if(game.phase==='rolling')frame=requestAnimationFrame(tick);else finishRoll();
 }
 function startRoll(){lastTime=0;acc=0;refresh();draw();playSound(drainEvents(game));cancelAnimationFrame(frame);if(!document.hidden)frame=requestAnimationFrame(tick);}
-function fire(){if(isHuman()&&!placing&&shoot(game,angle,power))startRoll();}
+function centre(){ $('side').value=$('follow').value='0'; }
+$('centre').onclick=centre;
+function fire(){
+  if(!isHuman()||placing)return;
+  const side=Number($('side').value)/100,follow=Number($('follow').value)/100;
+  if(online){
+    const {x,y}=game.balls[0],{id,version}=snapshot;
+    pending=true;refresh();
+    parent.postMessage({type:'pool-shot',id,version,x,y,angle,power,side,follow},location.origin);
+  }else if(shoot(game,angle,power,side,follow))startRoll();
+  centre();
+}
+if(online){
+  document.querySelector('.pool-heading small').textContent='GAME11 · أونلاين';
+  document.querySelector('.pool-settings').hidden=true;
+  addEventListener('message',e=>{
+    const m=e.data;
+    if(e.origin!==location.origin||e.source!==parent||m?.type!=='pool-state')return;
+    if(snapshot&&(snapshot.id!==m.id||m.version<snapshot.version||(!m.retry&&m.version===snapshot.version)))return;
+    const previous=snapshot;
+    pending=false;snapshot=m;
+    cancelAnimationFrame(frame);
+    if(previous&&previous.version+1===m.version&&m.stroke){
+      game=structuredClone(previous.pool);
+      const {x,y,angle:a,power:p,side,follow}=m.stroke;
+      if(game.ballInHand)placeCue(game,x,y);
+      if(shoot(game,a,p,side,follow)){startRoll();return;}
+    }
+    finishRoll();
+  });
+}
 function reset(){
-  session++;clearTimeout(botTimer);cancelAnimationFrame(frame);frame=0;
-  mode=botsAllowed?$('mode').value:'local';
+  session++;cancelBot();cancelAnimationFrame(frame);frame=0;
+  centre();
+  mode=online?'online':botsAllowed?$('mode').value:'local';
   game=createPool({rule:$('rule').value,bestOf:Number($('best').value)});
   angle=0;power=.75;$('aim').value='0';$('power').value='75';placing=true;
   refresh();draw();scheduleBot();
@@ -164,7 +218,13 @@ function tablePoint(e){
   const y=(sy-p.y)/p.vertical;
   return {x:((e.clientX-b.left)*width/b.width-p.x-p.shear*y)/p.scale-pad,y:y-pad};
 }
+canvas.addEventListener('pointermove',e=>{
+  if(!isHuman()||placing||!canvas.hasPointerCapture(e.pointerId))return;
+  const p=tablePoint(e),c=game.balls[0];
+  updateAngle(Math.atan2(p.y-c.y,p.x-c.x));
+});
 canvas.addEventListener('pointerdown',e=>{
+  if(isHuman())canvas.setPointerCapture(e.pointerId);
   if(!isHuman())return;e.preventDefault();const p=tablePoint(e);
   if(game.ballInHand&&placing){
     if(placeCue(game,p.x,p.y)){draw();return;}
@@ -198,9 +258,9 @@ $('sound').addEventListener('click',async()=>{
   }catch{sound=false;setText($('sound'),'الصوت غير متاح');}
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){clearTimeout(botTimer);cancelAnimationFrame(frame);frame=0;lastTime=0;}
+  if(document.hidden){cancelBot();cancelAnimationFrame(frame);frame=0;lastTime=0;}
   else if(game.phase==='rolling')startRoll();else scheduleBot();
 });
-addEventListener('pagehide',()=>{clearTimeout(botTimer);cancelAnimationFrame(frame);audio?.close().catch(()=>{});});
+addEventListener('pagehide',()=>{cancelBot();cancelAnimationFrame(frame);audio?.close().catch(()=>{});});
 tableBackdrop();reset();
 if(parent!==window)parent.postMessage({type:'game11-arcade-ready'},location.origin);

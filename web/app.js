@@ -5,6 +5,7 @@ import {palaceRoomBoard} from './palace-room-view.js';
 import {damaPiece,xoPiece} from './palace-pieces.js';
 import { captureCards, restoreCards, captureBoardPieces, restoreBoardPieces } from './card-motion.js';
 import { antiqueCard, cardSkin, deckBack, setCardSkin, syncCosmetics } from './card-skins.js';
+import {lesson,lessons} from './game-coach.js';
 import { SoundBank, soundForEvent } from "./sounds.js";
 import { TableVoice } from "./voice.js";
 import { ChatPanel, avatar, preparePhoto } from "./social.js";
@@ -37,6 +38,7 @@ const icon = (name) =>
     "stroke-width": 1.7,
   }).outerHTML;
 const games = {
+  pool:{title:'بيار اللمة',subtitle:'بيار القهوة · بلا كوينز',players:'جوج',theme:'jade'},
   xo4:{title:'إكس أو 4 × 4',subtitle:'ربعة فالصف · بلا كوينز',players:'جوج',theme:'jade'},
   chess:{title:'الشطرنج',subtitle:'مواجهة مباشرة · بلا كوينز',players:'جوج',theme:'amber'},
   parcheesi:{title:'البارشيسي',subtitle:'4 ألوان · بلا كوينز',players:'ربعة',theme:'ruby'},
@@ -291,9 +293,9 @@ function art(kind) {
   if(kind==='arena')return `<img class="arcade-cover" src="${arcadeGames['game11-arena'].image}" alt="حلبة الأطلس">`;
   return Object.hasOwn(games,kind)?`<div class="game-cover cover-${kind}" aria-hidden="true"></div>`:'';
 }
-const palaceArcadeKey = kind => 'palace-'+(kind==='xo4'?'xo':kind);
+const palaceArcadeKey = kind => kind==='pool'?'moroccan-pool':'palace-'+(kind==='xo4'?'xo':kind);
 const palaceArcade = kind => arcadeGames[palaceArcadeKey(kind)];
-const palaceSeatLabel = (kind, i) => (kind==='xo4'?['X','O']:kind==='chess'?['ذهبي','خضر']:['الحمر','الزرق','الصفر','الخضر'])[i];
+const palaceSeatLabel = (kind, i) => kind==='pool'?String(i+1):(kind==='xo4'?['X','O']:kind==='chess'?['ذهبي','خضر']:['الحمر','الزرق','الصفر','الخضر'])[i];
 function auth() {
   return `<main class="auth"><div class="auth-art">${art("carta")}</div><h1>${authMode === "register" ? "مرحبا بيك فاللمة" : "توحشناك!"}</h1><p class="muted">هز جوج، الرونضة، الضامة وإكس أو</p><p class="welcome-coins">${icon("Coins")} 100 كوينز هدية ملي تسجّل</p><form id="auth"><label for="username">السميّة ديالك</label><input id="username" name="username" dir="ltr" autocomplete="username" minlength="3" maxlength="20" required><label for="password">كلمة السر</label><input id="password" name="password" dir="ltr" type="password" autocomplete="${authMode === "register" ? "new-password" : "current-password"}" minlength="8" maxlength="128" required><p id="auth-error" class="error" role="alert"></p><button class="primary full">${icon("LogIn")}${authMode === "register" ? "نفتح حساب" : "ندخل لحسابي"}</button></form><button class="text-button full" data-do="auth-switch">${authMode === "register" ? "عندك حساب؟ دخل من هنا" : "جديد معانا؟ فتح حساب"}</button><small class="muted">كوينز غير للعب، ماشي فلوس حقيقية</small></main>`;
 }
@@ -304,7 +306,7 @@ function stats() {
 function dashboard() {
   return royalLobby({user:home.user,active:home.active,esc,portrait,icon,art,musicEnabled:music.enabled});
 }
-const tableModes = ['ronda', 'carta', 'dama', 'tictactoe', 'xo4', 'chess', 'parcheesi', 'among', 'chase', 'race', 'arena'];
+const tableModes = ['ronda', 'pool', 'carta', 'dama', 'tictactoe', 'xo4', 'chess', 'parcheesi', 'among', 'chase', 'race', 'arena'];
 
 function gameCatalog() {
   const user = home.user;
@@ -428,6 +430,7 @@ function recoveredTable(r, g) {
   return `<section class="original-table palace-card-table original-${r.kind}" aria-label="${title(r.kind)}"><img class="palace-card-background" src="/images/palace/red-velvet-carpet.png" width="1024" height="1536" alt=""><div class="palace-card-content"><div class="original-opponents">${opponents}</div><div class="original-status">${r.kind === 'ronda' ? `الدورة ${g.round} · ${g.scores[r.seat]} / 41` : `${suits[g.suit]}${g.rest ? ' · رد بـ1 ولا دوز' : g.debt ? ` · هز ${g.debt} ولا رد بـ2` : ''}`}</div><div class="original-middle"><button class="original-stock" data-do="draw" ${r.kind !== 'carta' || !myTurn ? 'disabled' : ''} aria-label="${g.rest ? 'ندوز النوبة' : 'نهز كارطة'}">${back}<span>${g.rest ? 'ندوز' : g.remaining}</span></button><div class="table-cards">${g.table.map(c => card(c)).join('') || '<span class="table-empty">الطابلة خاوية</span>'}</div></div><div class="original-own"><span class="original-name">${g.hand.length} كارطات${r.kind === 'ronda' ? ` · ${g.captured[r.seat]} مشدودين` : ''}</span><div class="hand">${g.hand.map(c => card(c, active && g.legal.includes(c))).join('')}</div></div></div></section>`;
 }
 function board(g, r) {
+  if(r.kind==='pool')return '';
   if(isPalaceOnline(r.kind))return palaceRoomBoard(r,selected,chessPromotion,esc);
   const active = r.status === "playing";
   const winning =
@@ -481,6 +484,7 @@ function table() {
   if(['chase','race','arena'].includes(r.kind)&&g)return chaseShell(icon,r);
   if (r.kind === 'among' && g) return amongShell(icon).replace('</main>', voiceControls() + '</main>');
   const top = `<div class="table-top"><button class="icon-button" data-page="home" aria-label="الدار" title="الدار">${icon("ArrowRight")}</button><div><h2>${title(r.kind)}</h2><small>طابلة <bdi>${r.id}</bdi></small></div>${r.tournament?`<button class="icon-button" data-tournaments="${r.tournament}" aria-label="مسار البطولة" title="مسار البطولة">${icon('Trophy')}</button>`:''}<span class="pot-badge">${r.free?"بلا كوينز":`<game-coin></game-coin>${r.pot || r.capacity * 10}`}</span></div>`;
+  if(r.kind==='pool' && g && r.status==='playing')return `<main class="table-page">${top}<iframe id="online-pool" title="بيار اللمة" width="100%" height="740" data-room-id="${r.id}" src="/pool-practice.html?online=1"></iframe><button class="text-button full" data-do="leave">ننسحب من الجولة</button></main>`;
   if (r.status === "cancelled")
     return `<main class="table-page">${top}<section class="result"><h2>تسدّات الطابلة</h2><button class="primary" data-page="home">نرجع للدار</button></section></main>`;
   if (!g)
@@ -517,9 +521,15 @@ function animateEvent() {
     announcement.classList.add("show");
     setTimeout(() => announcement.classList.remove("show"), 2200);
   }
-  if (event.cell !== null)
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const target=room.kind==='chess'&&/^[a-h][1-8]$/.test(event.to)?$('[data-chess-square="'+event.to+'"] > *'):
+      room.kind==='parcheesi'&&Number.isInteger(event.token)?$('.token-'+event.who+'[data-parch-token="'+event.token+'"] > *'):
+      room.kind==='parcheesi'?$('.practice-status strong'):null;
+    target?.animate([{translate:'0 -12px',scale:'1.14'},{translate:'0 2px'},{translate:'0 0',scale:'1'}],{duration:330});
+  }
+  if (Number.isInteger(event.cell))
     $('[data-cell="' + event.cell + '"]')?.classList.add("landed");
-  if (event.to !== null)
+  if (Number.isInteger(event.to))
     $('[data-square="' + event.to + '"] .piece')?.classList.add("landed");
   if (event.result && event.winner === home.user.id)
     surface?.classList.add("celebrating");
@@ -540,7 +550,30 @@ async function playSelected() {
     );
   else await action({ type: "play", card: c });
 }
+function syncPool(retry=false){
+  const frame=$('#online-pool');
+  if(!frame||page!=='table'||room?.kind!=='pool'||frame.dataset.roomId!==room.id)return;
+  const {id,seat,version,game,players}=room;
+  frame.contentWindow.postMessage({type:'pool-state',id,seat,version,pool:game.pool,stroke:game.stroke,names:players.map(p=>p.name),retry},location.origin);
+}
+window.addEventListener('message',async e=>{
+  const frame=$('#online-pool'),m=e.data;
+  if(!frame||e.origin!==location.origin||e.source!==frame.contentWindow||m?.type!=='pool-shot'||
+     page!=='table'||room?.kind!=='pool'||m.id!==room.id||frame.dataset.roomId!==room.id)return;
+  if(m.version!==room.version)return syncPool(true);
+  const {angle,power,side,follow,x,y}=m;
+  try{await action({type:'strike',angle,power,side,follow,x,y})}
+  catch(error){notify(error.message);syncPool(true)}
+});
 function render() {
+  if(token&&home&&page==='table'&&room?.kind==='pool'&&(room.status==='playing'||room.game?.pool?.phase==='match-end')&&$('#online-pool')?.dataset.roomId===room.id){
+    if(room.status==='finished'){
+      const exit=$('.table-page [data-do="leave"]');
+      if(exit){delete exit.dataset.do;exit.dataset.game='pool';exit.textContent='نعاود نلعب'}
+      if(pendingEvent)animateEvent();
+    }
+    pendingEvent=null;syncPool();lastView=JSON.stringify({home,room,page});return;
+  }
   syncCosmetics(home?.user);
   const previousCoins = lastCoins,
     pageChanged = renderedPage !== page;
@@ -579,6 +612,9 @@ function render() {
   $("#app").classList.toggle('has-app-navigation', !!(token && home && page !== 'table'));
   $("#app").innerHTML =
     header() + content + (token && home && page !== "table" ? nav() : "");
+  if(page==='detail'&&lessons[chosen])$('.detail .match-info')?.insertAdjacentHTML('beforebegin',
+    '<button class="secondary full lesson-start" data-lesson="0"><img src="/images/blacian-portrait.png" alt="" width="34" height="34">كيفاش نلعب؟</button>');
+  $('#online-pool')?.addEventListener('load',()=>syncPool());
   const newCoin = document.querySelector('game-coin');
   if (retainedCoin && newCoin && renderedPage === page) newCoin.replaceWith(retainedCoin);
   if(page==='table' && room?.game && ['ronda','carta'].includes(room.kind))enhanceTableStock(retainedStock,cardSkin(),room.game.remaining);
@@ -790,6 +826,9 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
+  if(b.dataset.lesson!==undefined&&page==='detail'){
+    openDialog(lesson(chosen,Number(b.dataset.lesson)));return;
+  }
   run(async () => {
     if(b.hasAttribute('data-royal-more')){openDialog(`<h2>المزيد فاللمة</h2><button class="menu-row" data-page="chat">${icon('MessagesSquare')}الدردشات الخاصة</button><button class="menu-row" data-page="tables">${icon('Users')}الطابلات</button><button class="menu-row" data-page="profile">${icon('UserRound')}حسابي</button><button class="menu-row" data-do="settings">${icon('Settings')}الإعدادات</button><button class="menu-row" data-do="close">${icon('X')}نسد</button>`);return;}
     if(b.hasAttribute('data-open-cosmetics')){lounge.collectionSlot='deck';lounge.rarity='';await lounge.open('collection');return;}
@@ -840,7 +879,7 @@ document.addEventListener("click", (e) => {
       await enter(r.id);
     } else if (b.dataset.create)
       openDialog(
-        `<h2>${title(b.dataset.create)}</h2><form id="create"><input type="hidden" name="kind" value="${b.dataset.create}"><label for="capacity">${b.dataset.create === 'among' ? 'الحد الأقصى للبلايص' : 'شحال من لاعب؟'}</label><select id="capacity" name="capacity">${isPalaceOnline(b.dataset.create) ? `<option value="${palaceOnlineModes[b.dataset.create]}">${palaceOnlineModes[b.dataset.create]} لاعبين · مجاناً</option>` : b.dataset.create === 'among' ? Array.from({length:7},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===10?'selected':''}>${n} بلايص</option>`).join('') : `<option value="2">جوج · الكيس 20 كوينز</option>${b.dataset.create === "carta" ? '<option value="3">ثلاثة · الكيس 30 كوينز</option><option value="4">ربعة · الكيس 40 كوينز</option>' : ""}`}</select><label for="visibility">نوع الطابلة</label><select id="visibility" name="visibility"><option value="public">محلولة للكل</option><option value="private">خاصة · بالكود</option></select><div class="actions"><button type="button" class="secondary" data-do="close">نلغي</button><button class="primary">${isPalaceOnline(b.dataset.create)?"نفتح طابلة مجانية":"نفتح بـ10 كوينز"}</button></div></form>`,
+        `<h2>${title(b.dataset.create)}</h2><form id="create"><input type="hidden" name="kind" value="${b.dataset.create}"><label for="capacity">${b.dataset.create === 'among' ? 'الحد الأقصى للبلايص' : 'شحال من لاعب؟'}</label><select id="capacity" name="capacity">${isPalaceOnline(b.dataset.create) ? `<option value="${palaceOnlineModes[b.dataset.create]}">${palaceOnlineModes[b.dataset.create]} لاعبين · مجاناً</option>` : b.dataset.create === 'among' ? Array.from({length:7},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===10?'selected':''}>${n} بلايص</option>`).join('') : `<option value="2">جوج · الكيس 20 كوينز</option>${b.dataset.create === "carta" ? '<option value="3">ثلاثة · الكيس 30 كوينز</option><option value="4">ربعة · الكيس 40 كوينز</option>' : ""}`}</select>${b.dataset.create==='pool'?'<label for="poolRule">قانون الكحلة</label><select id="poolRule" name="poolRule"><option value="direct">ديريكت</option><option value="indirect">أندريكت</option><option value="7-8">7-8</option></select>':''}<label for="visibility">نوع الطابلة</label><select id="visibility" name="visibility"><option value="public">محلولة للكل</option><option value="private">خاصة · بالكود</option></select><div class="actions"><button type="button" class="secondary" data-do="close">نلغي</button><button class="primary">${isPalaceOnline(b.dataset.create)?"نفتح طابلة مجانية":"نفتح بـ10 كوينز"}</button></div></form>`,
       );
     else if (b.dataset.cell !== undefined)
       await action({ type: "play", cell: Number(b.dataset.cell) });
@@ -1071,7 +1110,7 @@ document.addEventListener("submit", (e) => {
       await refresh(true);
     } else if (form.id === "create") {
       const result = await api("/rooms", {
-        kind: data.kind,
+        kind: data.kind, poolRule:data.poolRule,
         capacity: Number(data.capacity),
         private: data.visibility === "private",
       });

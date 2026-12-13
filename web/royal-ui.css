@@ -259,3 +259,13 @@
 .group-chat-link > * { min-width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .group-chat-link small { color: var(--text-secondary); }
 .royal-lobby button, .app-navigation button { transition: filter 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
+
+#online-pool{display:block;border:0;width:100%;border-radius:16px;height:clamp(490px,80dvh,860px)}
+.game-coach{text-align:center;color:#fff2d1;line-height:1.8}
+.game-coach>img,.lesson-start img{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffcc62,0 0 18px #ce922744}
+.game-coach button{margin-block:6px}
+@media(prefers-reduced-motion:no-preference){
+  .game-coach img{animation:coach-greet .65s ease-out,coach-breathe 3s .7s infinite ease-in-out}
+  @keyframes coach-greet{from{transform:translateY(12px) rotate(14deg)}55%{transform:translateY(-6px) rotate(-7deg)}}
+  @keyframes coach-breathe{50%{transform:translateY(-4px) rotate(-3deg)}}
+}
