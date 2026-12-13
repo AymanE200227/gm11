@@ -4,6 +4,9 @@ const canvas=$('table'),ctx=canvas.getContext('2d');
 const {w:W,h:H,r:R,pocket:P,baulk:BAULK,hz:HZ}=TABLE;
 const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));
 const width=1100,height=600,pad=50;
+let angled=false;
+// Affine 2.5D projection, shared by drawing and inverse pointer mapping.
+const projection=()=>angled?{scale:.88,vertical:.76,shear:-.12,x:96,y:72}:{scale:1,vertical:1,shear:0,x:0,y:0};
 canvas.width=width*dpr;canvas.height=height*dpr;
 ctx.setTransform(dpr,0,0,dpr,0,0);
 const backdrop=document.createElement('canvas');backdrop.width=canvas.width;backdrop.height=canvas.height;
@@ -53,7 +56,14 @@ function guide(c){
   ctx.restore();
 }
 function draw(){
-  ctx.clearRect(0,0,width,height);ctx.drawImage(backdrop,0,0,width,height);
+  ctx.clearRect(0,0,width,height);
+  const p=projection();
+  ctx.save();ctx.transform(p.scale,0,p.shear,p.vertical,p.x,p.y);
+  if(angled){
+    ctx.fillStyle='#422819';rounded(ctx,13,27,1074,567,27);ctx.fill();
+    ctx.strokeStyle='#b18950';ctx.lineWidth=3;ctx.stroke();
+  }
+  ctx.drawImage(backdrop,0,0,width,height);
   ctx.save();ctx.translate(pad,pad);
   const cue=game.balls[0];
   if(isHuman()&&game.ballInHand&&placing){
@@ -68,7 +78,7 @@ function draw(){
     circle(ctx,b.x,b.y,R);ctx.fillStyle=grad;ctx.fill();ctx.strokeStyle='#05181188';ctx.lineWidth=.8;ctx.stroke();
     if(b.color==='black'){circle(ctx,b.x,b.y,5);ctx.fillStyle='#e6e7df';ctx.fill();ctx.fillStyle='#151815';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('8',b.x,b.y+.5);}
   }
-  ctx.restore();
+  ctx.restore();ctx.restore();
 }
 function refresh(){
   const players=names(),human=isHuman(),rolling=game.phase==='rolling';
@@ -92,7 +102,12 @@ function refresh(){
     else if(blackReady(game))instruction=game.rule==='direct'?'بقات الكحلة · أي جيب.':game.rule==='indirect'?'الكحلة خاصها تضرب الباندة قبل الجيب.':'الكحلة فنفس جيب آخر كورة من لونك.';
     else instruction='نيشن باللمس ولا السلايدر، اختار القوة وضرب.';
   }
+  const changed=$('status').textContent!==status;
   setText($('status'),status);setText($('instruction'),instruction);
+  if(changed){
+    const coach=$('status').closest('.coach');
+    coach.dataset.mood=rolling?'watch':game.phase==='match-end'||game.phase==='frame-end'?'celebrate':game.notice==='foul'||game.notice==='scratch'?'warn':'guide';
+  }
   $('aim').disabled=!human||placing;$('power').disabled=!human;$('shoot').disabled=!human||placing||!game.balls[0].active;
   $('placement').disabled=!human||!game.ballInHand;$('placement').setAttribute('aria-pressed',String(placing&&human));
   setText($('placement'),placing?'نأكد البيضا · نيشان':'نحط البيضا');
@@ -145,7 +160,9 @@ function reset(){
 }
 function tablePoint(e){
   const b=canvas.getBoundingClientRect();
-  return {x:(e.clientX-b.left)*width/b.width-pad,y:(e.clientY-b.top)*height/b.height-pad};
+  const p=projection(),sy=(e.clientY-b.top)*height/b.height;
+  const y=(sy-p.y)/p.vertical;
+  return {x:((e.clientX-b.left)*width/b.width-p.x-p.shear*y)/p.scale-pad,y:y-pad};
 }
 canvas.addEventListener('pointerdown',e=>{
   if(!isHuman())return;e.preventDefault();const p=tablePoint(e);
@@ -171,6 +188,7 @@ $('power').addEventListener('input',()=>{power=Number($('power').value)/100;refr
 $('shoot').addEventListener('click',fire);$('reset').addEventListener('click',reset);
 $('next').addEventListener('click',()=>{if(nextFrame(game)){placing=isHuman();angle=0;$('aim').value='0';refresh();draw();scheduleBot();}});
 for(const id of ['mode','rule','best'])$(id).addEventListener('change',()=>{refresh();setText($('instruction'),'الإعداد الجديد كيتطبق ملي تضغط جولة جديدة.');});
+$('view').addEventListener('click',()=>{angled=!angled;$('view').setAttribute('aria-pressed',String(angled));setText($('view'),angled?'منظور علوي':'منظور 2.5D');draw();});
 $('help').addEventListener('click',()=>{$('rules').hidden=!$('rules').hidden;$('help').setAttribute('aria-expanded',String(!$('rules').hidden));});
 $('sound').addEventListener('click',async()=>{
   try{
