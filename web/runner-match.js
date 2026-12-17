@@ -24,7 +24,7 @@ export class RunnerMatch {
     this.frame=document.createElement('iframe');this.frame.title=this.kind==='arena'?'حلبة الأطلس · جوج لعابة':'مطاردة المدينة · جوج لعابة';
     const quality=['low','high'].includes(document.body.dataset.graphicsQuality)?document.body.dataset.graphicsQuality:'auto';
     const character=room.game.members[room.seat].character||DEFAULT_RUNNER;
-    this.frame.src=this.origin+`/games/${this.kind==='arena'?'game11-arena':'subway-runner'}/index.html?online=1&mode=${this.kind}&quality=`+quality+'&character='+encodeURIComponent(character)+'&track='+encodeURIComponent(this.getSettings?.()?.runnerTrack||'night-market');
+    this.frame.src=this.origin+`/games/${this.kind==='arena'?'game11-arena':'subway-runner'}/index-648.html?online=1&mode=${this.kind}&quality=`+quality+'&character='+encodeURIComponent(character)+'&track='+encodeURIComponent(this.getSettings?.()?.runnerTrack||'night-market');
     this.frame.setAttribute('sandbox','allow-scripts allow-same-origin');this.frame.allow='autoplay; fullscreen';this.frame.referrerPolicy='no-referrer';
     document.querySelector('#chase-stage').replaceChildren(this.frame);this.frame.onload=()=>this.update(this.room);
     this.poll(this.generation);this.update(room);

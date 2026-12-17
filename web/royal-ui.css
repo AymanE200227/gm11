@@ -260,11 +260,6 @@
 .group-chat-link small { color: var(--text-secondary); }
 .royal-lobby button, .app-navigation button { transition: filter 150ms ease, box-shadow 150ms ease, background-color 150ms ease; }
 
-#online-pool{display:block;border:0;width:100%;border-radius:16px;height:clamp(490px,80dvh,860px)}
-#app>main.table-page:has(#online-pool){max-width:none;width:100%;padding-inline:0}
-@media (orientation:landscape){
-  #online-pool{height:max(320px,calc(100dvh - 90px))}
-}
 .game-coach{text-align:center;color:#fff2d1;line-height:1.8}
 .game-coach>img,.lesson-start img{border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px #ffcc62,0 0 18px #ce922744}
 .game-coach button{margin-block:6px}
@@ -272,4 +267,31 @@
   .game-coach img{animation:coach-greet .65s ease-out,coach-breathe 3s .7s infinite ease-in-out}
   @keyframes coach-greet{from{transform:translateY(12px) rotate(14deg)}55%{transform:translateY(-6px) rotate(-7deg)}}
   @keyframes coach-breathe{50%{transform:translateY(-4px) rotate(-3deg)}}
+}
+
+/* The billiards frame owns the complete HUD, including Back. */
+body.in-pool #app,body.in-pool #app>main.pool-room,body.in-pool #online-pool,
+dialog.arcade-dialog.pool-arcade[open],dialog.arcade-dialog.pool-arcade .arcade-stage,
+dialog.arcade-dialog.pool-arcade .arcade-stage iframe {
+  position:fixed!important;inset:0!important;display:block!important;
+  min-width:0!important;max-width:none!important;max-height:none!important;
+  width:100%!important;height:100%!important;margin:0!important;padding:0!important;
+  border:0!important;border-radius:0!important;transform:none!important;animation:none!important;
+  background:#031917;overflow:hidden!important;
+}
+dialog.arcade-dialog.pool-arcade>header{display:none!important}
+dialog.arcade-dialog.pool-arcade:has(.arcade-stage:not(.arcade-ready)) > header{display:flex!important;position:relative;z-index:10}
+body.in-pool #app::after,body.in-pool #app::before{display:none!important}
+body.in-pool #chat-modal .chat-compose-footer{display:none}
+body.in-pool #chat-modal .chat-heading{padding:5px 12px}
+body.in-pool #chat-modal .chat-messages{padding-block:6px;min-height:58px}
+body.in-pool #chat-modal,body.in-pool .video-call-dialog{overflow-y:auto;overscroll-behavior:contain}
+@media(orientation:portrait){
+  /* The native dialogs live outside the rotated iframe. */
+  body.in-pool dialog[open]:is(#chat-modal,#modal,.video-call-dialog){
+    position:fixed;inset:50% auto auto 50%;margin:0;
+    width:min(90dvh,600px);max-width:94dvh;
+    max-height:calc(100vw - env(safe-area-inset-right) - env(safe-area-inset-left) - 24px);
+    transform:translate(-50%,-50%) rotate(90deg);animation:none;
+  }
 }

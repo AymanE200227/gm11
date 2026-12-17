@@ -1,3 +1,4 @@
+import {poolOrientation,poolPlayer} from './pool-host.js';
 import {validRunnerCharacter,DEFAULT_RUNNER} from './runner-character-catalog.js';
 import {medinaAnimations} from './medina-animation-catalog.js';
 const arcadeCdn='https://game11-downloads.game11.workers.dev';
@@ -8,11 +9,11 @@ export const arcadeGames = {
   'palace-xo':{title:'إكس أو 4 × 4',studio:'تدريب محلي · جوج فنفس الجهاز',hint:'4 فالصف تربح · بلا كوينز',landscape:false,appMode:'xo',image:'/images/palace/palace-xo-4x4.png'},
   gladihoppers:{title:'المبارزين',studio:'Gladihoppers · Dreamon Studios',hint:'اللعبة الأصلية · تحكم باللمس',landscape:true,image:'/images/gladihoppers.png'},
   'subway-runner':{title:'ألف ليلة وليلة',studio:'مطاردة المدينة',hint:'جري فالمدينة بالليل',landscape:false,image:'/images/medina-cover-v1.webp'},
-  'game11-arena':{title:'حلبة الأطلس',studio:'Game11 Arena · تدريب',hint:'مبارزة بالسيف والترس',landscape:true,image:'/images/atlas-arena-cover-v1.webp'},
-  'sale-tram-unity':{title:'سلا · نسخة Unity',studio:'Game11 · Unity',hint:'جري فالترام · بلا كوينز',landscape:false,portrait:true,image:'/images/moroccan-rail-runner.webp',runnerPath:'/games/moroccan-rail-runner/unity-sale/index.html'},
+  'game11-arena':{title:'حلبة الأطلس',studio:'Lama marocaine Arena · تدريب',hint:'مبارزة بالسيف والترس',landscape:true,image:'/images/atlas-arena-cover-v1.webp'},
+  'sale-tram-unity':{title:'سلا · نسخة Unity',studio:'Lama marocaine · Unity',hint:'جري فالترام · بلا كوينز',landscape:false,portrait:true,image:'/images/moroccan-rail-runner.webp',runnerPath:'/games/moroccan-rail-runner/unity-sale/index.html'},
 };
 const loadingErrors={
-  local:'ما قدرناش نتّاصلو بالسيرفر المحلي ديال الألعاب. تأكد باللي Game11 خدام وعاود جرّب.',
+  local:'ما قدرناش نتّاصلو بالسيرفر المحلي ديال الألعاب. تأكد باللي Lama marocaine خدام وعاود جرّب.',
   assets:'شي ملفات ديال اللعبة ما تحمّلوش. عاود المحاولة.',
   graphics:'المتصفح ما قدرش يشغّل الرسومات ثلاثية الأبعاد.',
 };
@@ -20,10 +21,16 @@ export class Arcade {
   constructor(icon,prepare,onClose) {
     Object.assign(this,{icon,prepare,onClose});
     this.dialog=document.createElement('dialog');this.dialog.className='arcade-dialog';
-    this.dialog.game11Back=()=>this.dialog.close();document.body.append(this.dialog);
+    this.dialog.game11Back=()=>{
+      const frame=this.dialog.querySelector('.arcade-ready iframe');
+      if(frame&&this.selected==='moroccan-pool')frame.contentWindow.postMessage({type:'pool-back'},location.origin);
+      else this.dialog.close();
+    };
+    document.body.append(this.dialog);
     this.dialog.addEventListener('close',()=>{
       this.generation++;clearTimeout(this.timeout);clearTimeout(this.fadeTimeout);this.dialog.replaceChildren();
-      window.Game11Native?.setLandscape(false);screen.orientation?.unlock?.();
+      if(this.selected==='moroccan-pool')poolOrientation(false);
+      else {window.Game11Native?.setLandscape(false);screen.orientation?.unlock?.();}
       window.Game11Native?.setImmersive?.(false);
       if(document.fullscreenElement===this.dialog)document.exitFullscreen?.().catch(()=>{});
       this.onClose?.();
@@ -41,6 +48,10 @@ export class Arcade {
     addEventListener('message',e=>{
       const frame=this.dialog.querySelector('iframe');
       if(!this.dialog.open||e.source!==frame?.contentWindow||e.origin!==this.origin)return;
+      if(this.selected==='moroccan-pool'){
+        if(e.data?.type==='pool-exit')return this.dialog.close();
+        if(e.data?.type==='game11-arcade-ready')frame.contentWindow.postMessage({type:'pool-profile',player:poolPlayer(this.getUser?.())},location.origin);
+      }
       if(e.data?.type==='game11-arcade-progress' && this.selected==='sale-tram-unity'){
         const progress=this.dialog.querySelector('.arcade-loading progress');
         if(!progress || !Number.isFinite(e.data.value) || e.data.value<=progress.value)return;
@@ -90,7 +101,7 @@ export class Arcade {
     this.immersive=false;
     const quality=['low','high'].includes(document.body.dataset.graphicsQuality)?document.body.dataset.graphicsQuality:'auto';
     const character=validRunnerCharacter(this.getCharacter?.())?this.getCharacter():DEFAULT_RUNNER;
-    const path=g.localPath ?? g.runnerPath ?? (g.appMode ? '/palace-practice.html' : `/games/${id}/index.html`);
+    const path=g.localPath ?? g.runnerPath ?? (g.appMode ? '/palace-practice.html' : `/games/${id}/${["subway-runner","game11-arena"].includes(id)?"index-648.html":"index.html"}`);
     const url=new URL(path,this.origin);
     if(!g.runnerPath)url.searchParams.set('quality',quality);
     if(g.appMode)url.searchParams.set('game',g.appMode);
@@ -102,20 +113,24 @@ export class Arcade {
       url.searchParams.set('track',this.getRunnerTrack?.()||'night-market');
       for(const [key,clip] of Object.entries(medinaAnimations(this.getMedinaAnimations?.())))url.searchParams.set('anim-'+key,clip);
     }
-    this.dialog.innerHTML=`<header><button class="icon-button" data-arcade-close title="نرجع للمة" aria-label="نرجع للمة">${this.icon('ArrowRight')}</button><div><strong dir="ltr">${g.title}</strong><small>${g.studio}</small></div><button class="icon-button" data-arcade-fullscreen title="شاشة كاملة" aria-label="شاشة كاملة">${this.icon('Maximize')}</button></header><div class="arcade-stage"><iframe title="${g.title}" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe><div class="arcade-loading" role="status"><img src="${g.image||'/images/app-emblem.png'}" alt=""><strong dir="ltr">${g.title}</strong><progress aria-label="تحميل اللعبة"></progress><p>كنوجدو اللعبة…</p></div></div>`;
+    this.dialog.innerHTML=`<header><button class="icon-button" data-arcade-close title="نرجع للمة" aria-label="نرجع للمة">${this.icon('ArrowRight')}</button><div><strong dir="ltr">${g.title}</strong><small>${g.studio}</small></div><button class="icon-button" data-arcade-fullscreen title="شاشة كاملة" aria-label="شاشة كاملة">${this.icon('Maximize')}</button></header><div class="arcade-stage"><iframe title="${g.title}" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" referrerpolicy="no-referrer"></iframe><div class="arcade-loading" role="status"><img src="${g.image||'/images/lama.png'}" alt=""><strong dir="ltr">${g.title}</strong><progress aria-label="تحميل اللعبة"></progress><p>كنوجدو اللعبة…</p></div></div>`;
     if(id==='sale-tram-unity'){
       const loading=this.dialog.querySelector('.arcade-loading');
       loading.classList.add('tram-loading');
       loading.innerHTML=`
         <img src="/images/medina-cover-v1.webp" alt="">
-        <div class="tram-title"><small dir="ltr">GAME11</small><strong>ترام سلا</strong></div>
+        <div class="tram-title"><small dir="ltr">Lama marocaine</small><strong>ترام سلا</strong></div>
         <div class="tram-meter">
           <div><span>كنوجّدو السباق…</span><output dir="ltr">0%</output></div>
           <progress value="0" max="1" dir="ltr" aria-label="تحميل اللعبة"></progress>
         </div>`;
     }
     this.dialog.classList.toggle('arcade-portrait',g.portrait===true);
-    if(!this.dialog.open)this.dialog.showModal();window.Game11Native?.setLandscape(g.landscape);
+    const billiards=id==='moroccan-pool';
+    this.dialog.classList.toggle('pool-arcade',billiards);
+    if(!this.dialog.open)this.dialog.showModal();
+    if(billiards)poolOrientation(true);
+    else window.Game11Native?.setLandscape(g.landscape);
     if(g.portrait&&this.origin.startsWith('http:')){
       let reason;
       try{

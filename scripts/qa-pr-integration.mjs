@@ -17,10 +17,13 @@ if(process.env.QA_ENTRY){
   fs.mkdirSync('output/playwright',{recursive:true});
   const dir=fs.mkdtempSync(path.resolve('output/playwright/pr-'));
   console.log(dir);
-  const browser=await chromium.launch({channel:process.env.QA_BROWSER||'msedge'});
+  const lama=process.argv.includes('--lama');
+  const browser=await chromium.launch({channel:process.env.QA_BROWSER||'msedge',
+    args:lama?['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']:[]});
   try{
     const polish=process.argv.includes('--polish');
-    for(const old of polish||process.argv.includes('--pool')?[false]:[true,false]){
+    const salon=process.argv.includes('--salon');
+    for(const old of salon||lama||polish||process.argv.includes('--pool')?[false]:[true,false]){
       const root=old?dir:process.cwd();
       if(old){
         for(const folder of ['server','web']){
@@ -48,9 +51,9 @@ if(process.env.QA_ENTRY){
           if(data.token)localStorage.setItem('game11-token:'+location.origin,data.token);
           return data;
         },[route,body]);
-        const poolOnly=polish||process.argv.includes('--pool');
+        const poolOnly=salon||lama||polish||process.argv.includes('--pool');
         const errors=[];
-        for(let i=0;i<(poolOnly?2:10);i++){
+        for(let i=0;i<(salon?4:poolOnly?2:10);i++){
           const p=await browser.newPage({hasTouch:i===1,viewport:{width:412,height:890}});
           pages.push(p);
           p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
@@ -76,7 +79,9 @@ if(process.env.QA_ENTRY){
             assert.ok(Object.values(end.payouts).every(v=>v===10));
           }
         }
-        if(polish)await polishQA({pages,url,api,dir,step});
+        if(salon)await (await import('./qa-salon.mjs')).salonQA({pages,url,api,dir});
+        else if(lama)await (await import('./qa-lama.mjs')).matchQA({pages,url,api,dir});
+        else if(polish)await polishQA({pages,url,api,dir,step});
         else if(!old&&!process.argv.includes('--among'))await poolQA({pages,url,api,dir});
         assert.deepEqual(errors,[]);
       }finally{child.kill();await Promise.all(pages.map(p=>p.close()))}
@@ -84,34 +89,66 @@ if(process.env.QA_ENTRY){
   }finally{await browser.close()}
 }
 
+// Drive the real canvas in screen pixels, including clockwise portrait fallback.
+async function projected(root,x,y){
+  const box=await root.locator('.table-frame').boundingBox();
+  const [m,rotated]=await root.locator('#table').evaluate(el=>{
+    const v=new DOMMatrix(getComputedStyle(el).transform==='none'?undefined:getComputedStyle(el).transform);
+    return [[v.m11,v.m22,v.m24*el.clientHeight],matchMedia('(orientation:portrait)').matches];
+  });
+  const u=(x-500)/1100,v=(y-250)/600,k=1+m[2]*v;
+  const a=.5+u*m[0]/k,b=.5+v*m[1]/k;
+  return {x:box.x+(rotated?1-b:a)*box.width,y:box.y+(rotated?a:b)*box.height};
+}
+async function dragPath(p,points,touch=false){
+  if(touch){
+    const session=await p.context().newCDPSession(p);
+    for(const [i,point] of points.entries())
+      await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[point]});
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await session.detach();
+  }else{
+    await p.mouse.move(points[0].x,points[0].y);await p.mouse.down();
+    for(const pt of points.slice(1))await p.mouse.move(pt.x,pt.y,{steps:5});
+    await p.mouse.up();
+  }
+}
+async function pullCue(p,root=p,touch=false,cancel=false){
+  const [x,y]=(await root.locator('#table').getAttribute('data-cue')).split(',').map(Number);
+  const angle=Number(await root.locator('#table').getAttribute('data-angle'))*Math.PI/180;
+  const onStick=d=>projected(root,x-d*Math.cos(angle),y-d*Math.sin(angle));
+  const path=[await onStick(65),await onStick(162.5)];
+  if(cancel)path.push(path[0]);
+  await dragPath(p,path,touch);
+}
 async function poolQA({pages,url,api,dir}){
   const pair=pages.slice(0,2);
   for(const [i,p] of (process.argv.includes('--online')?[]:pair.entries())){
     p.setDefaultTimeout(8000);
     await p.goto(url+'/pool-practice.html');
     const click=selector=>i?p.tap(selector):p.click(selector);
+    if(!i)await p.setViewportSize({width:844,height:390});
+    await click('#settings');
     await p.selectOption('#mode','local');
-    await click('#reset');
     if(i)await click('#view');
-    await click('#placement');
-    const slider=await p.locator('#side').boundingBox();
-    await (i?p.touchscreen.tap(slider.x+slider.width*.7,slider.y+slider.height/2):p.mouse.click(slider.x+slider.width*.7,slider.y+slider.height/2));
-    assert.ok(Number(await p.inputValue('#side'))>0);
-    await click('#sound');
-    // A tilted table's bounding box is asymmetric. Project a painted point
-    // through the browser's actual layer matrix, independently of tablePoint.
-    const project=(x,y)=>p.locator('#table').evaluate((el,[x,y])=>{
-      const box=el.parentElement.getBoundingClientRect();
-      const m=new DOMMatrix(getComputedStyle(el).transform==='none'?undefined:getComputedStyle(el).transform);
-      const v=m.transformPoint(new DOMPoint((x-500)*el.clientWidth/1100,(y-250)*el.clientHeight/600));
-      return {x:box.x+box.width/2+v.x/v.w,y:box.y+box.height/2+v.y/v.w};
-    },[x,y]);
+    await click('#reset');
+    await click('#spin-open');
+    const tip=await p.locator('#tip').boundingBox();
+    const sx=tip.x+tip.width*(i?.5:.7),sy=tip.y+tip.height*(i?.7:.5);
+    await (i?p.touchscreen.tap(sx,sy):p.mouse.click(sx,sy));
+    assert.ok(parseFloat(await p.locator('#spin-open').evaluate(e=>e.style.getPropertyValue('--x')))>60);
+    await click('#spin-done');
+    const project=(x,y)=>projected(p,x,y);
+    await dragPath(p,[await project(200,250),await project(180,200)],!!i);
+    const after=(await p.getAttribute('#table','data-cue')).split(',').map(Number);
+    assert.ok(Math.hypot(after[0]-180,after[1]-200)<4);
+    await dragPath(p,[await project(...after),await project(200,250)],!!i);
     const {x,y}=await project(705,250);
     if(i){
       for(const target of [70,430]){
         const pos=await project(650,target);
         await p.touchscreen.tap(pos.x,pos.y);
-        assert.ok(Math.abs(Number(await p.inputValue('#aim'))-Math.atan2(target-250,450)*180/Math.PI)<1);
+        assert.ok(Math.abs(Number(await p.getAttribute('#table','data-angle'))-Math.atan2(target-250,450)*180/Math.PI)<1);
       }
       await p.touchscreen.tap(x,y);
     }
@@ -119,10 +156,10 @@ async function poolQA({pages,url,api,dir}){
       await p.mouse.move(x,y-18);await p.mouse.down();
       await p.mouse.move(x,y,{steps:6});await p.mouse.up();
     }
-    assert.ok(Math.abs(Number(await p.inputValue('#aim')))<1);
+    assert.ok(Math.abs(Number(await p.getAttribute('#table','data-angle')))<1);
     await p.screenshot({path:path.join(dir,'practice'+i+'.png')});
-    await click('#shoot');
-    await p.waitForSelector('#shoot:disabled');
+    await pullCue(p,p,!!i);
+    await p.waitForSelector('#table[data-phase="rolling"]');
     const times=await p.evaluate(()=>new Promise(resolve=>{
       const t=[];
       function sample(now){t.push(now);if(t.length<100)requestAnimationFrame(sample);else resolve(t.slice(1).map((v,j)=>v-t[j]).sort((a,b)=>a-b))}
@@ -133,16 +170,17 @@ async function poolQA({pages,url,api,dir}){
   }
   const [a,b]=pair;
   await b.goto(url+'/pool-practice.html');
-  await b.selectOption('#level','strong');
+  await b.tap('#settings');await b.selectOption('#level','strong');await b.tap('#reset');
   const worker=b.waitForEvent('worker',{timeout:18000});
-  await b.tap('#placement');
-  await b.tap('#shoot');
+  await pullCue(b,b,true);
+  await a.setViewportSize({width:412,height:890});
   await a.goto(url+'/');
   await a.click('[data-page="games"]');
   const kinds=await a.locator('.game-tile[data-game]').evaluateAll(items=>items.map(e=>e.dataset.game));
   assert.equal(kinds.length,12);
   for(const kind of kinds){
-    await a.click('[data-game="'+kind+'"]');
+    console.log('tutorial',kind);
+    await a.click('.game-tile[data-game="'+kind+'"]');
     await a.waitForTimeout(220);
     await a.click('[data-lesson="0"]');
     await a.click('[data-lesson="1"]');
@@ -153,7 +191,7 @@ async function poolQA({pages,url,api,dir}){
   }
   console.log('two tutorial steps:',kinds);
   assert.ok((await worker).url().endsWith('pool-bot.js'));
-  await b.waitForFunction(()=>!document.querySelector('#shoot').disabled||document.querySelector('#status').textContent.includes('ربح'),null,{timeout:30000});
+  await b.waitForFunction(()=>document.querySelector('#table').dataset.human==='true'||document.querySelector('#status').textContent.includes('ربح'),null,{timeout:30000});
   console.log('strong bot replied');
   await a.goto(url+'/');
   await a.click('[data-page="games"]');
@@ -183,9 +221,8 @@ async function poolQA({pages,url,api,dir}){
     const seconds=parseInt(await f.locator('#time').textContent(),10);
     assert.ok(seconds>0&&seconds<=90);
   }
-  assert.ok(await guest.locator('#shoot').isDisabled());
-  await host.locator('#placement').click();
-  await host.locator('#shoot').click();
+  assert.equal(await guest.locator('#table').getAttribute('data-human'),'false');
+  await pullCue(a,host);
   await Promise.all([host,guest].map(f=>f.locator('#status').filter({hasText:'كيتحركو'}).waitFor()));
   await pair[1].screenshot({path:path.join(dir,'guest.png')});
   const states=await Promise.all(pair.map((_,i)=>api(i,'rooms/'+id)));
@@ -193,8 +230,8 @@ async function poolQA({pages,url,api,dir}){
   assert.equal(states[0].game.pool.strokes,1);
   assert.equal(states[0].game.pool.rule,'indirect');
   assert.equal(states[0].game.turn,1);
-  await guest.locator('#shoot:enabled').waitFor({timeout:20000});
-  await guest.locator('#shoot').tap();
+  await guest.locator('#table[data-human=true]').waitFor({timeout:20000});
+  await pullCue(b,guest,true);
   await host.locator('#status').filter({hasText:'كيتحركو'}).waitFor();
   await a.reload();
   await a.locator('[data-room="'+id+'"]').first().click();
@@ -218,7 +255,7 @@ async function polishQA({pages,url,api,dir,step}){
     const f=p.frameLocator('.arcade-stage iframe');
     await f.locator('#table').waitFor();
     await p.locator('.arcade-loading').waitFor({state:'hidden'});
-    await f.locator('#placement').click();
+    await f.locator('#table[data-human=true]').waitFor();
     await shot(p,p===a?'pool-wide':'pool-mobile');
   }
   await a.goto(url+'/pool-practice.html');
@@ -235,44 +272,40 @@ async function polishQA({pages,url,api,dir,step}){
         function sample(){
           analyser.getFloatTimeDomainData(wave);
           for(const n of wave)window.peak=Math.max(window.peak,Math.abs(n));
-          if(performance.now()-start<250)requestAnimationFrame(sample);
+          if(performance.now()-start<4500)requestAnimationFrame(sample);
         }
         sample();
       }
       return connect.apply(this,args);
     };
   });
-  await a.click('#sound');
+  await a.click('#settings');
   await a.selectOption('#mode','local');
-  await a.click('#reset');await a.click('#placement');
-  const channel=await a.locator('#pull').boundingBox();
-  const x=channel.x+channel.width/2,y=channel.y+8;
-  for(const cancel of [true,false]){
-    await a.mouse.move(x,y);await a.mouse.down();
-    await a.mouse.move(x,y+channel.height*.72,{steps:8});
-    if(cancel)await a.mouse.move(x,y,{steps:4});
-    await a.mouse.up();
-    assert.equal(await a.isDisabled('#shoot'),!cancel);
-  }
-  await a.locator('#retry:enabled').waitFor({timeout:20000});
+  await a.click('#reset');
+  await pullCue(a,a,false,true);
+  assert.equal(await a.getAttribute('#table','data-strokes'),'0');
+  await pullCue(a);
+  await a.locator('#table[data-phase=rolling]').waitFor();
+  await a.locator('#table[data-phase=aim]').waitFor({timeout:20000});
   const peak=await a.evaluate(()=>window.peak);
   assert.ok(peak>0);console.log('Web Audio sample peak',peak);
-  await a.click('#retry');
-  assert.ok(await a.isEnabled('#shoot')&&await a.isDisabled('#retry'));
-  if(await a.getAttribute('#view','aria-pressed')==='false')await a.click('#view');
+  await a.click('#settings');await a.click('#undo');
+  assert.equal(await a.getAttribute('#table','data-strokes'),'0');
+  await a.click('#settings');await a.click('#view');await a.click('#close');
   await a.waitForTimeout(300);await shot(a,'tilted');
   console.log('Lobby, pool launch, cancel, pull, retry OK');
-  const original=await a.inputValue('#power');
-  await a.click('#help');await a.click('#learn');
+  const original=await a.getAttribute('#table','data-cue');
+  await a.click('#settings');await a.click('#help');await a.click('#learn');
   for(let i=1;i<=3;i++){
-    assert.equal(await a.textContent('#match'),i+' / 3');
+    assert.equal(await a.textContent('#round'),i+'/3');
     await shot(a,'drill-'+i);
-    await a.click('#shoot');
+    await a.keyboard.press('Space');
+    assert.equal(await a.getAttribute('#table','data-phase'),'rolling');
     await a.locator('#status').filter({hasText:'برافو'}).waitFor({timeout:15000});
     await a.click('#next');
   }
-  assert.equal(await a.inputValue('#power'),original);
-  assert.equal(await a.locator('.learning').count(),0);
+  assert.equal(await a.getAttribute('#table','data-cue'),original);
+  assert.equal(await a.getAttribute('#table','data-strokes'),'0');
   console.log('3 practice shots and restore OK');
   for(const game of ['xo','chess','parcheesi']){
     await b.goto(url+'/palace-practice.html?game='+game);

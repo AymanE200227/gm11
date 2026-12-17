@@ -29,7 +29,14 @@ export function setCardSkin(value) {
   localStorage.setItem('game11-card-skin', value);
 }
 function sprite(key, className = '') {
-  return `<svg class="antique-sprite ${className}" viewBox="${regions[key].join(' ')}" aria-hidden="true" preserveAspectRatio="${key === 'face' || key === 'back' ? 'none' : 'xMidYMid meet'}"><image href="/cards/antique/atlas.png" width="1024" height="1536"/></svg>`;
+  const [x,y,w,h] = regions[key];
+  // A viewBox alone can expose adjoining suits inside the letterbox of a wide button.
+  const fit = key === 'face' || key === 'back' ? 'none' : 'xMidYMid meet';
+  return `<svg class="antique-sprite ${className}" viewBox="0 0 ${w} ${h}" aria-hidden="true" preserveAspectRatio="${fit}"><svg width="${w}" height="${h}" overflow="hidden"><image x="-${x}" y="-${y}" href="/cards/antique/atlas.png" width="1024" height="1536"/></svg></svg>`;
+}
+export function suitEmblem(suit) {
+  if (!cardSuits.includes(suit)) throw Error('Unknown suit');
+  return sprite(suit, 'suit-emblem');
 }
 export function antiqueCard(id) {
   if (!cardIds.includes(id)) throw Error('Unknown card');

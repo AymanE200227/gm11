@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "113bd629644da47d24a7133880d0cbe06f1b089b4e3d091cfdccb5a8b759bee3",
-  "totalBytes": 551503628,
+  "version": "4ecec028db9b18714c41436cca8a8c343721ba074ac44dc81e93edabd0fd90ae",
+  "totalBytes": 554175117,
   "files": [
     {
       "path": "audio/blacian.mp3",
@@ -469,6 +469,16 @@
       "sha256": "dcbf8ca819c38e3671863201301f7f2e3525cd8a209abb275d48e4549682a517"
     },
     {
+      "path": "images/lama-seal.svg",
+      "size": 763,
+      "sha256": "1e9d52b41f1597a27b5fff8a3f36f8e07b0a421b7a4803a38ab6dd5a6a3c1a2d"
+    },
+    {
+      "path": "images/lama.png",
+      "size": 2664511,
+      "sha256": "46fb656e2ba64c465c16d168f74b1f73551ad0d6e08cecba886729937d8c885a"
+    },
+    {
       "path": "images/medina-cover-v1.webp",
       "size": 263866,
       "sha256": "cc5ebbdc81b6b67fa473e87472e736a43975894a51c12f80a156476532d7409c"
@@ -809,6 +819,11 @@
       "sha256": "98bd0ec3bdb0db8a257a4abfce82ddc04551d8b26f9378d2ef261538c84c8705"
     },
     {
+      "path": "games/subway-runner/index-648.html",
+      "size": 3396,
+      "sha256": "82c661663b911b3b4c75b86dbc86b4eec1e73c2c55a672750e569bcb8fb24652"
+    },
+    {
       "path": "games/subway-runner/index.html",
       "size": 3372,
       "sha256": "823500a3d27699b12014e424b1ae6eae555c86a28f40d6c07215c513b11a2301"
@@ -832,6 +847,11 @@
       "path": "games/game11-arena/game.js",
       "size": 632538,
       "sha256": "49cc7364fee6ef926cdfd49e4b6320b491101e800d2e2a7633968c4f8092fdb8"
+    },
+    {
+      "path": "games/game11-arena/index-648.html",
+      "size": 2819,
+      "sha256": "9f42ce77693b6a07caf7019c214a18e458ea6395ca3962c6ee04bf9a27b94a2c"
     },
     {
       "path": "games/game11-arena/index.html",

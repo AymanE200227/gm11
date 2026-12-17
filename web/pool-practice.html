@@ -4,15 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#09271f">
-<title>بيار اللمة · Game11</title>
+<title>بيار اللمة · Lama marocaine</title>
+<link rel="icon" href="/images/lama.png">
 <link rel="stylesheet" href="/pool-practice.css">
 </head>
 <body>
 <main class="pool">
-  <header class="pool-heading">
-    <div class="brand"><b dir="ltr">Game11</b><h1>بيار اللمة</h1><small>تدريب فابور</small></div>
-    <div class="head-actions"><button id="settings" aria-expanded="false">الطبلة</button><button id="sound" aria-pressed="false">الصوت طافي</button><button id="view" aria-pressed="false">منظور 2.5D</button><button id="help" aria-expanded="false" aria-controls="rules">كيفاش نلعب؟</button></div>
+  <header dir="ltr">
+    <button class="tool" id="exit" title="نخرج" aria-label="نخرج"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7M8 12h13M10 3H4v18h6"/></svg></button>
+    <div class="brand"><img src="/images/lama.png" alt=""><div>Lama<small>لمة مغربية</small></div></div>
+    <section class="player" id="player0"><span class="face" id="face0"></span><div><strong id="name0" dir="auto"></strong><small id="group0" class="sr"></small></div></section>
+    <section class="match">
+      <div><b id="score0">0</b><i>8</i><b id="score1">0</b></div>
+      <small><span id="match"></span> · <span id="round"></span></small>
+    </section>
+    <section class="player" id="player1"><span class="face" id="face1">
+      <svg id="robot" hidden aria-hidden="true" width="100%" height="100%" viewBox="0 0 80 80">
+        <defs>
+          <radialGradient id="pearl" cx=".36" cy=".17" r=".89"><stop stop-color="#fff"/><stop offset=".6" stop-color="#c8d7eb"/><stop offset=".81" stop-color="#7988b0"/><stop offset="1" stop-color="#eee6c9"/></radialGradient>
+          <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#26566c"/><stop offset=".44" stop-color="#041122"/><stop offset="1" stop-color="#0b3540"/></linearGradient>
+          <linearGradient id="fez"><stop stop-color="#770609"/><stop offset=".38" stop-color="#ff3934"/><stop offset="1" stop-color="#8f0708"/></linearGradient>
+          <radialGradient id="glint"><stop stop-color="white"/><stop offset=".62" stop-color="#4df7ff"/><stop offset="1" stop-color="#006ced"/></radialGradient>
+        </defs>
+        <path fill="url(#pearl)" d="M11 80Q12 63 40 63T69 80Z"/>
+        <rect x="3" y="34" width="74" height="20" rx="7" fill="#daa148"/>
+        <rect x="8" y="17" width="64" height="52" rx="24" fill="url(#pearl)" stroke="#132537"/>
+        <rect x="13" y="28" width="54" height="32" rx="15" fill="url(#glass)" stroke="#faf5df" stroke-width="2"/>
+        <g fill="url(#glint)"><ellipse cx="28" cy="43" rx="6" ry="8"/><ellipse cx="52" cy="43" rx="6" ry="8"/></g>
+        <path d="M35 52q5 5 10 0" stroke="#a4f7fc" fill="none" stroke-width="2"/>
+        <g transform="rotate(-9 40 20)">
+          <path fill="url(#fez)" stroke="#610709" d="M20 23 25 5Q40 0 55 5L60 23Q42 18 20 23"/>
+          <path d="m40 6 4 12-10-8h12l-10 8z" fill="none" stroke="#004d29" stroke-width="1.6"/>
+          <path d="M44 4Q63 1 64 17l-3 9h7l-3-9" fill="#231207" stroke="#1d181d" stroke-width="1.8"/>
+        </g>
+      </svg>
+    </span><div><strong id="name1" dir="auto"></strong><small id="group1" class="sr"></small></div></section>
+    <button class="tool" id="spin-open" aria-label="الإيفي" title="الإيفي"><span></span></button>
+    <button class="tool" id="messages" title="الميساجات ونصائح بلال" aria-label="الميساجات ونصائح بلال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8l-6 2 1-3.5A9 8 0 1 1 21 11ZM8 11h.1M12 11h.1M16 11h.1"/></svg><b id="badge" hidden></b></button><button class="tool" id="voice" title="مكالمة بالصوت" aria-label="مكالمة بالصوت" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H4Q2 3 3 8q3 10 13 13 5 1 5-1v-4l-5-2-2 2q-4-2-6-6l2-2ZM14 7q3 0 3 3M14 3q7 0 7 7"/></svg></button><button class="tool" id="video" title="مكالمة بالفيديو" aria-label="مكالمة بالفيديو" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v12H3ZM15 10l6-4v12l-6-4"/></svg></button><button class="tool" id="settings" title="الإعدادات والقواعد" aria-label="الإعدادات والقواعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.7 2.8 2 .9 2.6-1.1 2.1 3.6-2.2 2v3.6l2.2 2-2.1 3.6-2.6-1.1-2 .9L14 22h-4l-.7-2.8-2-.9-2.6 1.1-2.1-3.6 2.2-2v-3.6l-2.2-2 2.1-3.6 2.6 1.1 2-.9ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></button>
   </header>
+  <section id="stage" dir="ltr">
+    <div class="table-frame"><canvas id="table" width="1100" height="600" aria-label="طبلة البيار بستة جيوب" tabindex="0"></canvas></div>
+    <div id="meter" hidden><output id="pull-value"></output></div>
+    <div class="coach" hidden role="status"><img src="/images/coach-bilal.webp" alt="بلال"><span dir="rtl" id="bubble"></span></div>
+    <div class="notice"><time id="time" dir="ltr"></time><strong dir="rtl" id="status" aria-live="polite"></strong></div>
+    <section id="result" hidden dir="rtl">
+      <div class="crest" aria-hidden="true">8</div><strong id="outcome"></strong><div id="final-score" dir="ltr"></div>
+      <span id="reason"></span>
+      <button id="retry">عاود الضربة</button><button id="next" class="gold">الجولة الموالية</button>
+    </section>
+  </section>
+  <div id="veil" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="title">
+      <div class="bar"><h2 id="title"></h2><button id="close" aria-label="نسد">×</button></div>
+      <div id="options" hidden>
+        <div class="row"><button id="help" class="gold">كيفاش نلعب؟</button><button id="sound" aria-pressed="true">الصوت شاعل</button><button id="view" aria-pressed="false">منظور 2.5D</button></div>
+        <p id="instruction"></p>
+        <button id="undo">نعاود آخر ضربة</button>
   <section class="pool-settings" aria-label="إعدادات الجولة">
     <label><strong>أنماط اللعب</strong><select aria-label="طريقة اللعب" id="mode"><option value="bot">ضد الروبو</option><option value="local">جوج فنفس الجهاز</option></select></label>
     <label>مستوى الروبو<select id="level"><option value="beginner">مبتدئ</option><option value="normal" selected>عادي</option><option value="strong">قوي</option></select></label>
@@ -20,34 +67,19 @@
     <label>الجولات<select id="best"><option>1</option><option>3</option><option>5</option></select></label>
     <button id="reset" class="gold">جولة جديدة</button>
   </section>
-  <section class="scoreboard" aria-label="النتيجة">
-    <div id="player0" class="player"><span class="medal">♛</span><div><strong id="name0">نتا</strong><small id="group0">الطبلة مفتوحة</small></div><b id="score0">0</b></div>
-    <div class="match"><span id="match" dir="ltr">1</span><time id="time" dir="ltr"></time></div>
-    <div id="player1" class="player"><span class="medal">♜</span><div><strong id="name1">الروبو</strong><small id="group1">الطبلة مفتوحة</small></div><b id="score1">0</b></div>
-  </section>
-  <section class="coach" role="status" aria-live="polite"><img class="coach-avatar" src="/images/coach-bilal.webp" alt=""><button id="retry" disabled>عاود الضربة</button><div><strong id="status">الكاسة</strong><span id="instruction">حط البيضا ونيشن، ومن بعد اختار القوة.</span></div></section>
-  <div class="table-frame"><canvas id="table" width="1100" height="600" aria-label="طبلة البيار بستة جيوب" tabindex="0"></canvas></div>
-  <aside class="stroke-panel">
-    <label for="power">القوة</label>
-    <button id="pull" aria-label="جرّ لتحت وطلق باش تضرب"><span></span></button>
-    <output id="pull-value" dir="ltr">75%</output>
-    <div class="spin-wheel"><span>الإيفي</span><canvas id="tip" width="144" height="144" aria-label="بلاصة الضربة فالبيضا"></canvas></div>
-  </aside>
-  <section class="controls" aria-label="التحكم في العصا">
-    <button id="placement" aria-pressed="true">نحط البيضا</button>
-    <label for="aim">النيشان <output id="angle-value" dir="ltr">0°</output><input id="aim" type="range" min="-180" max="180" step="0.25" value="0" dir="ltr"></label>
-    <label for="power">القوة <output id="power-value" dir="ltr">75%</output><input id="power" type="range" min="4" max="100" step="1" value="75" dir="ltr"></label>
-    <button id="spin-open" aria-expanded="false">الإيفي</button>
-    <button id="shoot" class="gold">ضرب العصا</button><button id="next" class="gold" hidden>الجولة الموالية</button>
-  </section>
-  <section class="spin">
-    <label>الإيفي · يسار / يمين<input type="range" id="side" min="-100" max="100" value="0" dir="ltr"></label>
-    <label>رجّع / تبّع<input type="range" id="follow" min="-100" max="100" value="0" dir="ltr"></label>
-    <button id="centre">الوسط</button>
-  </section>
-
-  <dialog class="rules" id="rules"><button id="close-rules">نرجع للطبلة</button>
-    <h2>قواعد بيار القهوة</h2>
+      </div>
+      <div id="history" hidden>
+        <button id="chat" class="gold" hidden>دردشة الطبلة</button>
+        <p id="voice-status"></p><button id="mute" hidden>نكتم الميكرو</button><button id="listen" hidden>نسمع الصوت</button>
+        <ol id="tips"></ol>
+      </div>
+      <div id="spin" hidden>
+        <canvas id="tip" width="144" height="144" aria-label="بلاصة الضربة فالبيضا"></canvas>
+        <p>الفوق باش تبّع، التحت باش ترجّع. الجنب كيبدّل رجوع البيضا من الباندة.</p>
+        <button id="centre">الوسط</button><button class="gold" id="spin-done">واخا</button>
+      </div>
+      <div id="rules" hidden>
+        <p>جر البيضا ورا الخط باش تحطها. جر فوق الثوب باش تنيشن، شد العصا وجرها للور وطلقها. رجّعها لبلاصتها باش تلغي الضربة.</p>
     <button id="learn" class="gold">نتدرّب مع بلال · 3 ضربات</button>
     <p>7 حمر و7 صفر والكحلة. اللون اللي دخل كثر فطبلة مفتوحة هو لونك. إلا تعادلو، كتبقى الطبلة مفتوحة. الكحلة فالكاسة كتعاود الكاسة.</p>
     <p>الفوط: البيضا فالجيب، ما ضربتي حتى كورة، ضربتي اللون الغالط أولاً أو دخلتي لون الخصم. من بعد اختيار الألوان، الخصم كياخد جوج نوبات والضربة الأولى حرة. إلا دخلات البيضا، حطها ورا الخط.</p>
@@ -55,8 +87,9 @@
     <p>الإيفي كيبدل اتجاه البيضا فالباندة. رجّع ولا تبّع كيتطبق مع أول تلاقية. تفاهمو على قانون الكحلة قبل الكاسة.</p>
     <p>إلا طاحت البيضا فالكاسة مع لون كثر من الآخر، أول لون كتمسّو كيتحسب ليك. اللون اللي دخل كثر عندو كوب واحد، والآخر جوج. إلا ضربتي الكحلة اللولة ولا ما ضربتي والو، اللون الغالب للي كاسى وعندو جوج كوبات.</p>
     <p>فالأندريكت منين كيوصل شي واحد للكحلة، الفوط كيعطي غير كوب واحد. أونلاين عندك 90 ثانية. إلا فات الوقت راه فوط، وإلا سالا وقت بجوج بلا لعب كنسدّو الطبلة بالتعادل.</p>
-    <p>جرّ فوق الثوب باش تنيشن، ودقّق برويضة الماوس ولا السلايدر. جرّ مؤشر القوة لتحت (لليمين فالطبلة العمودية) وطلق باش تضرب. رجّعو للبداية باش تلغي. النقطة فوق البيضا كتخلّيها تبّع، وتحت كترجّعها.</p>
-  </dialog>
+      </div>
+    </section>
+  </div>
 </main>
 <script type="module" src="/pool-practice.js"></script>
 </body>

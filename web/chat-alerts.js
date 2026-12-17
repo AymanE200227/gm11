@@ -58,7 +58,7 @@ export class ChatAlerts {
     if (localStorage.getItem('game11-phone-notifications') === 'on') {
       const native=window.Game11Native;
       const content=localStorage.getItem('game11-notification-preview')!=='off';
-      if(native?.notifyContent)native.notifyContent(content?String(preview.title || 'Game11').slice(0,60):'Game11',content?String(preview.text || 'عندك إشعار جديد فاللمة').slice(0,180):'عندك رسالة جديدة فاللمة');
+      if(native?.notifyContent)native.notifyContent(content?String(preview.title || 'Lama marocaine').slice(0,60):'Lama marocaine',content?String(preview.text || 'عندك إشعار جديد فاللمة').slice(0,180):'عندك رسالة جديدة فاللمة');
       else native?.notifyMessage?.();
     }
   }
@@ -122,6 +122,7 @@ export class ChatAlerts {
     this.notifications.showModal();
   }
   paint() {
+    this.onPaint?.();
     for (const [selector, scope] of [
       ['.notification-bell', 'all'],
       ['[data-page="chat"]', "direct"],

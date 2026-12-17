@@ -20,6 +20,7 @@ import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private WebView web;
+    private Integer beforeBilliards;
     private PermissionRequest pendingMicrophone;
     private ValueCallback<Uri[]> photoCallback;
     private ResourceInstaller resources;
@@ -27,7 +28,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         if (android.os.Build.VERSION.SDK_INT >= 26) {
             android.app.NotificationManager manager = getSystemService(android.app.NotificationManager.class);
-            android.app.NotificationChannel channel = new android.app.NotificationChannel("game11-chat-v2", "Game11 messages", android.app.NotificationManager.IMPORTANCE_DEFAULT);
+            android.app.NotificationChannel channel = new android.app.NotificationChannel("game11-chat-v2", "Lama · لمة مغربية", android.app.NotificationManager.IMPORTANCE_DEFAULT);
             channel.setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
             channel.enableVibration(true);
             manager.createNotificationChannel(channel);
@@ -61,7 +62,7 @@ public class MainActivity extends Activity {
                 });
             }
             @JavascriptInterface public void notifyMessage() {
-                notifyContent("Game11", "عندك رسالة جديدة فاللمة");
+                notifyContent("Lama · لمة مغربية", "عندك رسالة جديدة فاللمة");
             }
             @JavascriptInterface public void notifyContent(String title, String message) {
                 runOnUiThread(() -> {
@@ -72,7 +73,7 @@ public class MainActivity extends Activity {
                     android.app.PendingIntent tap = android.app.PendingIntent.getActivity(MainActivity.this, 0, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
                     android.app.Notification.Builder notice = android.os.Build.VERSION.SDK_INT >= 26
                         ? new android.app.Notification.Builder(MainActivity.this, "game11-chat-v2") : new android.app.Notification.Builder(MainActivity.this);
-                    String safeTitle = title == null ? "Game11" : title.substring(0, Math.min(title.length(), 60));
+                    String safeTitle = title == null ? "Lama · لمة مغربية" : title.substring(0, Math.min(title.length(), 60));
                     String safeMessage = message == null ? "" : message.substring(0, Math.min(message.length(), 180));
                     notice.setSmallIcon(R.drawable.ic_launcher_foreground).setContentTitle(safeTitle)
                         .setContentText(safeMessage).setStyle(new android.app.Notification.BigTextStyle().bigText(safeMessage)).setContentIntent(tap).setAutoCancel(true)
@@ -81,9 +82,21 @@ public class MainActivity extends Activity {
                     getSystemService(android.app.NotificationManager.class).notify(11, notice.build());
                 });
             }
+            @JavascriptInterface public void setBilliards(boolean enabled) {
+                runOnUiThread(() -> {
+                    if (web == null || web.getUrl() == null || !"app.game11.local".equals(Uri.parse(web.getUrl()).getHost())) return;
+                    if (enabled && beforeBilliards == null) {
+                        beforeBilliards = getRequestedOrientation();
+                        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                    } else if (!enabled && beforeBilliards != null) {
+                        setRequestedOrientation(beforeBilliards);
+                        beforeBilliards = null;
+                    }
+                });
+            }
             @JavascriptInterface public void setLandscape(boolean enabled) {
                 runOnUiThread(() -> {
-                    if (web != null && web.getUrl() != null && "app.game11.local".equals(Uri.parse(web.getUrl()).getHost()))
+                    if (beforeBilliards == null && web != null && web.getUrl() != null && "app.game11.local".equals(Uri.parse(web.getUrl()).getHost()))
                         setRequestedOrientation(enabled ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
                 });
             }
@@ -142,7 +155,7 @@ public class MainActivity extends Activity {
                     InputStream input = relative.matches("^(audio|cards|images|models)/.*")
                         ? resources.open(relative) : getAssets().open(relative);
                     String mime = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css"
-                        : path.endsWith(".glb") ? "model/gltf-binary" : path.endsWith(".wav") ? "audio/wav" : path.endsWith(".mp3") ? "audio/mpeg" : path.endsWith(".ogg") ? "audio/ogg" : path.endsWith(".json") ? "application/json" : path.endsWith(".gif") ? "image/gif" : path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : path.endsWith(".txt") ? "text/plain" : "text/html";
+                        : path.endsWith(".svg") ? "image/svg+xml" : path.endsWith(".glb") ? "model/gltf-binary" : path.endsWith(".wav") ? "audio/wav" : path.endsWith(".mp3") ? "audio/mpeg" : path.endsWith(".ogg") ? "audio/ogg" : path.endsWith(".json") ? "application/json" : path.endsWith(".gif") ? "image/gif" : path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : path.endsWith(".txt") ? "text/plain" : "text/html";
                     return new WebResourceResponse(mime, "UTF-8", input);
                 } catch (Exception error) { return missing(); }
             }
@@ -188,8 +201,16 @@ public class MainActivity extends Activity {
         });
         setContentView(web);
         web.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            int left=insets.getSystemWindowInsetLeft(), right=insets.getSystemWindowInsetRight();
+            int top=insets.getSystemWindowInsetTop(), bottom=insets.getSystemWindowInsetBottom();
+            if (android.os.Build.VERSION.SDK_INT >= 28 && insets.getDisplayCutout() != null) {
+                android.view.DisplayCutout cutout = insets.getDisplayCutout();
+                left = Math.max(left, cutout.getSafeInsetLeft());
+                right = Math.max(right, cutout.getSafeInsetRight());
+                top = Math.max(top, cutout.getSafeInsetTop());
+                bottom = Math.max(bottom, cutout.getSafeInsetBottom());
+            }
+            view.setPadding(left, top, right, bottom);
             return insets;
         });
         web.loadUrl("https://app.game11.local/index.html");

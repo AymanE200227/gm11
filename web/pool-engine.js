@@ -147,7 +147,7 @@ function cushion(s,b) {
     else b.vx=b.vx*.96-spin*b.vy;
     s.shot.side*=.48;
   }
-  if(hit){if(b.color==='black'&&s.shot.first!==null)s.shot.blackRail=true;event(s,'rail',Math.min(1,Math.hypot(b.vx,b.vy)/600));}
+  if(hit){if(b.color==='black'&&s.shot.first!==null)s.shot.blackRail=true;event(s,'rail',Math.min(1,Math.hypot(b.vx,b.vy)/600),{x:b.x,y:b.y});}
 }
 function step(s) {
   const bs=s.balls,shot=s.shot;
@@ -174,7 +174,7 @@ function step(s) {
       const draw=(shot.follow||0)*approach*.33*(a===cueBall?1:-1);
       cueBall.vx+=draw*nx;cueBall.vy+=draw*ny;
     }
-    if(approach>20)event(s,'contact',Math.min(1,approach/700));
+    if(approach>20)event(s,'contact',Math.min(1,approach/700),{x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   }
   let moving=false;
   for(const b of bs)if(b.active){

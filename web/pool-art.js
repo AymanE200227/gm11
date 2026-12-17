@@ -1,5 +1,6 @@
 // Draw the fixed scene once. The cue, aim geometry and balls all use table units.
 import {TABLE,POCKETS} from './pool-engine.js';
+import {trace} from './pool-controls.js';
 const {w,h,r,pocket}=TABLE;
 const TAU=Math.PI*2;
 const brass=['#662807','#ffc654','#fff7b6','#b9510b','#ffcc5c','#6b320e'];
@@ -51,16 +52,37 @@ export function paintTable(c){
   const cloth=gradient(c.createRadialGradient(490,175,30,490,210,580),'#10895d','#08734f','#004830');
   c.fillStyle=cloth;c.fillRect(0,0,w,h);
   c.fillStyle=grain(c,false);c.fillRect(0,0,w,h);
-  rosette(c,500,250,97,'#e8c26a38');rosette(c,500,250,42,'#e8c26a30');
+  for(let x=25;x<w;x+=50)for(let y=25;y<h;y+=50)rosette(c,x,y,16,'#adffd818');
+  rosette(c,500,250,97,'#fdd67946');rosette(c,500,250,42,'#fdd67940');
   function rail(x,y,angle,length){
     c.save();c.translate(x,y);c.rotate(angle);
+    const inlay=gradient(c.createLinearGradient(0,-45,0,-21),...brass);
+    rect(c,30,-45,length-60,24,6,gradient(c.createLinearGradient(0,-45,0,-22),'#833312','#f18932','#99451d','#762308','#421405','#a85019'),inlay,1.3);
+    // Split the rail at each pocket. Engrave leaf-shaped arabesques in the lacquer.
+    c.save();c.beginPath();c.rect(32,-43,length-64,19);c.clip();
+    for(let k=0;k<23;k++){
+      c.strokeStyle=k%2?'#310c064f':'#ffca6845';c.lineWidth=.7;c.beginPath();
+      for(let x=30;x<=length-30;x+=4)c.lineTo(x,-44+k+1.8*Math.sin(x*.06+k*.53)+Math.cos(x*.12+k));
+      c.stroke();
+    }
+    c.restore();
+    for(const x of [48,length-48,250]){
+      c.save();c.translate(x,-33);c.strokeStyle=inlay;c.lineWidth=1.2;
+      for(const sign of [-1,1]){
+        c.beginPath();c.moveTo(sign*5,0);c.bezierCurveTo(sign*16,-11,sign*28,7,sign*49,0);
+        c.bezierCurveTo(sign*27,11,sign*24,-7,sign*5,0);c.stroke();
+      }
+      c.rotate(Math.PI/4);rect(c,-8,-8,16,16,1,'#03402c','#ffe29b',1.6);
+      disc(c,0,0,4.5,gradient(c.createRadialGradient(-1,-2,.1,0,0,5),'#fff','#39ffac','#005436'),'#f5cb68',1);
+      c.restore();
+    }
     c.beginPath();c.moveTo(18,-19);c.lineTo(length-18,-19);c.lineTo(length-31,0);c.lineTo(31,0);c.closePath();
     c.fillStyle=gradient(c.createLinearGradient(0,-19,0,0),'#04221a','#13916a','#015036','#001e17');
     c.shadowColor='#001b14';c.shadowBlur=10;c.shadowOffsetY=4;c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
     c.lineWidth=1.3;c.strokeStyle='#e2fff22f';c.stroke();
     for(let i=1;i<=3;i++){
       const u=length*i/4;
-      if(i===2)rosette(c,u,-31,10,'#ffe398');
+      if(i===2)continue;
       else{c.save();c.translate(u,-31);c.rotate(Math.PI/4);rect(c,-3,-3,6,6,1,'#ffefb4','#a55808');c.restore()}
     }
     c.restore();
@@ -68,6 +90,8 @@ export function paintTable(c){
   for(const x of [0,500]){rail(x,0,0,500);rail(x+500,h,Math.PI,500)}
   rail(0,h,-Math.PI/2,h);rail(w,0,Math.PI/2,h);
   for(const {x,y} of POCKETS){
+    c.save();c.translate(x,y);
+    c.shadowColor='#ff9f2a';c.shadowBlur=9;disc(c,0,0,pocket+7,gradient(c.createLinearGradient(0,-33,0,33),...brass),'#ffeb90',1);c.restore();
     disc(c,x,y,pocket+5,gradient(c.createLinearGradient(x,y-27,x,y+27),'#fde195','#39210a','#091c12','#eab263'));
     disc(c,x,y,pocket+1,gradient(c.createRadialGradient(x,y-8,11,x,y,27),'#020202','#0e0704','#4a2610'),'#090604',2);
   }
@@ -87,7 +111,8 @@ function sphere(color){
   disc(c,-19,-30,8,'#ffffffbf');disc(c,-5,-34,3,'#fff9');disc(c,33,-7,4,'#ffffff57');
   sprites.set(color,tile);return tile;
 }
-export function drawBalls(c,balls,tilt){
+const rolling=new WeakMap();
+export function drawBalls(c,balls,tilt,motion=true){
   for(const b of balls)if(b.active){
     const x=b.x,y=b.y;
     disc(c,x+3,y+4,r+2,gradient(c.createRadialGradient(x+3,y+4,4,x+3,y+4,r+2),'#00130eee','#00110b00'));
@@ -95,6 +120,16 @@ export function drawBalls(c,balls,tilt){
   for(const b of balls)if(b.active){
     const height=tilt?29:25;
     c.drawImage(sphere(b.color),b.x-12.5,b.y-height+11,25,height);
+    // Rotate the surface glint with distance travelled while room reflections stay fixed.
+    if(motion&&Math.hypot(b.vx,b.vy)>4){
+      const prior=rolling.get(b)||{x:b.x,y:b.y,phase:0};
+      const phase=prior.phase+Math.hypot(b.x-prior.x,b.y-prior.y)/r;
+      rolling.set(b,{x:b.x,y:b.y,phase});
+      const angle=Math.atan2(b.vy,b.vx);
+      c.save();c.translate(b.x,b.y);c.rotate(angle);
+      c.beginPath();c.ellipse(8*Math.sin(phase),0,.6+Math.abs(Math.cos(phase))*1.8,6,0,0,TAU);
+      c.fillStyle='#fff5bf5a';c.fill();c.restore();
+    }
   }
 }
 export function sinkBall(c,event,p,t){
@@ -111,16 +146,19 @@ export function drawCue(c,x,y,angle,pull){
   c.shadowBlur=6;c.shadowOffsetY=5;c.shadowColor='#000b';
   c.beginPath();c.moveTo(0,-2.6);c.lineTo(-320,-7);c.lineTo(-320,7);c.lineTo(0,2.6);c.closePath();
   c.fillStyle=gradient(c.createLinearGradient(0,-5,0,5),'#532705','#fff5c9','#ecaf61','#491706');c.fill();c.clip();c.shadowBlur=0;c.shadowOffsetY=0;
+  c.fillStyle=gradient(c.createLinearGradient(0,-7,0,7),'#4e1608','#de8142','#9d3b10','#501808');c.fillRect(-315,-7,245,14);
   for(const [at,len] of [[-315,126],[-162,21],[-9,6]])c.fillStyle='#19131e',c.fillRect(at,-8,len,16);
   c.fillStyle=gradient(c.createLinearGradient(0,-7,0,7),...brass);
   for(const at of [-290,-270,-265,-220,-211,-194,-168,-159,-150,-15])c.fillRect(at,-7,4,14);
+  for(const x of [-253,-233,-178,-130,-115,-100]){
+    c.save();c.translate(x,0);c.rotate(Math.PI/4);rect(c,-3,-3,6,6,0,'#06523b','#ffe789',1.2);c.restore();
+  }
   c.fillStyle='#79bdd1';c.fillRect(-3,-4,3,8);
   c.restore();
 }
-export function targetLine(c,hit,ghostX,ghostY){
+export function targetLine(c,hit,ghostX,ghostY,balls){
   const dx=(hit.x-ghostX)/(2*r),dy=(hit.y-ghostY)/(2*r);
-  const tx=dx>0?(w-r-hit.x)/dx:dx<0?(r-hit.x)/dx:Infinity;
-  const ty=dy>0?(h-r-hit.y)/dy:dy<0?(r-hit.y)/dy:Infinity;
-  const d=Math.min(tx,ty,200);
+  const {end}=trace(balls,hit,Math.atan2(dy,dx));
+  const d=Math.min(Math.hypot(hit.x-end.x,hit.y-end.y),160);
   c.strokeStyle='#fff9c6cf';c.lineWidth=2;c.beginPath();c.moveTo(hit.x,hit.y);c.lineTo(hit.x+d*dx,hit.y+d*dy);c.stroke();
 }

@@ -1,0 +1,144 @@
+/* Shared materials for the lobby and social screens. Keep gameplay isolated. */
+:root{
+  --lama-rim:linear-gradient(118deg,#60280a,#f9c044 9%,#ffefb6 13%,#bd641c 22%,#f9c84f 49%,#ffe79e 71%,#9e470e 83%,#ffcb53);
+  --lama-ink:linear-gradient(170deg,#0a3b2d,#021911 55%,#03100d);
+  --lama-light:inset 0 1px 0 #fff1b870,inset 0 -2px 0 #91420b66,0 3px 7px #0008;
+}
+#app > nav.app-navigation{
+  grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid #f8c25c;
+  background:linear-gradient(#164837,#032418 16%,#01140f 81%,#291708);box-shadow:0 -5px 16px #0009
+}
+#app > .app-navigation button{color:#fff1d2;gap:3px;position:relative;font-size:clamp(10px,2.8vw,12px)}
+#app > .app-navigation button svg,.royal-shortcuts button svg,.profile-stat-strip svg{color:#ffc858;stroke-width:2.3;filter:drop-shadow(0 1px 1px #320c01)}
+#app > .app-navigation button.active{
+  background:radial-gradient(ellipse at top,#13a76170,transparent 82%),linear-gradient(#0c4934,#004827);
+  box-shadow:0 0 0 1px #f7bd49,inset 0 1px #fff6b1,inset 0 -2px #cb8136,0 0 10px #ffb10f80;color:#ffed9e
+}
+#app>.app-navigation button.active:after{display:none}
+#app > .royal-lobby{background:linear-gradient(#001c158a,#011710dc 80%),url('/images/riad-terrace.webp') center/cover}
+.royal-top.royal-panel,.royal-shortcuts,.profile-layout>.royal-panel,.catalog-tools.royal-panel,.salon-history .list-row,
+#app .royal-quick-games button,.royal-spotlight>button.royal-panel,#app .games .game-tile,.lounge-content .inbox-row,.lounge-content .friend-row{
+  border:1px solid transparent;background:var(--lama-ink) padding-box,var(--lama-rim) border-box;
+  box-shadow:var(--lama-light);border-radius:15px
+}
+#app .royal-top{padding:7px 9px}
+#app .royal-top .royal-avatar{background:var(--lama-rim);padding:2px;box-shadow:0 0 10px #efa6257a}
+#app .royal-top .royal-level{color:#ffd865;font-weight:700}
+#app .royal-top .royal-xp small{font-size:10px;color:#ecdebe}
+#app .royal-top .royal-xp progress,#app .profile-xp progress{border-radius:2em;overflow:hidden;background:#03120f;outline:1px solid #bd9143}
+#app :is(.profile-xp,.royal-xp) progress::-webkit-progress-value{background:linear-gradient(#fff491,#e8a424 55%,#fbc05f)}
+#app .royal-currencies button:not(.icon-button){
+  border-radius:30px;border-color:#c89d48;background:linear-gradient(#020b07 15%,#083124);box-shadow:inset 0 1px #ffdc7959;
+  color:#fff7e2;font-variant-numeric:tabular-nums
+}
+#app .royal-currencies .royal-gem-wallet svg{padding:2px;width:22px;height:22px;background:linear-gradient(#3ed071,#006d3e);border-radius:50%;color:#fff3cb}
+#app :is(.royal-top,.profile-heading,header) .icon-button{
+  color:#ffda7b;background:var(--lama-ink);border-color:#b4853d;box-shadow:inset 0 1px #ffe39555,0 3px 4px #0005
+}
+#app .royal-hero{padding-bottom:0;border-radius:19px;box-shadow:0 0 13px #de871f45,inset 0 0 30px #401702}
+#app .royal-hero:not(.spotlight-0){
+  background:linear-gradient(#051b1300 20%,#040c08bf 86%) padding-box,url('/images/riad-terrace.webp') center/cover padding-box,var(--lama-rim) border-box
+}
+#app .royal-hero h1{color:#ffdf78;line-height:1.24;text-shadow:0 1px #ffe5a4,0 3px #924509,0 5px 4px #150700,0 0 14px #1e0901}
+#app .royal-hero-copy{padding-inline:6px}
+#app .royal-hero-copy p{color:#fff6c9;text-shadow:0 2px 3px #190900;margin-top:4px}
+#app .royal-hero .royal-play{
+  isolation:isolate;position:relative;overflow:hidden;min-height:48px;border-radius:36px;
+  background:linear-gradient(#35bb63,#048e48 36%,#00612d 56%,#079142 95%) padding-box,var(--lama-rim) border-box;
+  text-shadow:0 2px 2px #003920;box-shadow:0 3px #844310,0 0 14px #ffbe3a96,inset 0 1px 4px #fdffc6;color:#fff6d8
+}
+#app .royal-play svg{fill:#ffbf3a;stroke:#ffeb9c}
+.hero-switch{display:flex;align-items:center;justify-content:center;gap:0}
+#app .hero-switch button{display:grid;place-items:center;width:38px;min-height:34px;padding:0}
+.hero-switch button:before{content:"";width:8px;aspect-ratio:1;background:#081810;border-radius:50%;border:1px solid #eed898}
+.hero-switch button[aria-pressed=true]:before{background:#ffdc61;box-shadow:0 0 9px #ffbe24}
+#app .seals-preview{
+  display:grid;grid-template-columns:32px 1fr;gap:1px 7px;align-items:center;
+  width:min(100%,315px);min-height:64px;margin:0 0 9px;padding:6px 9px;
+  text-align:start;border:1px solid #dbac5c;border-radius:12px;overflow:hidden;
+  color:#ffe396;text-shadow:0 2px 3px #000;box-shadow:var(--lama-light);
+  background:linear-gradient(90deg,transparent,#02151522 25%,#021515fa 55%),url('/forty/cover.webp') left 25%/auto 155% no-repeat,#021515
+}
+.seals-preview span{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#103b31;border:1px solid #efc779}
+.seals-preview svg{fill:currentColor;width:15px}
+.seals-preview strong{font-size:clamp(13px,3.6vw,17px);align-self:end}
+.seals-preview small{font-size:12px;color:#fff6df;align-self:start}
+@media(orientation:landscape) and (min-width:700px) and (max-width:1050px){
+  #app .royal-hero .royal-crest{display:none}
+  #app .royal-hero h1{font-size:clamp(18px,2.5vw,25px)}
+  #app .seals-preview{min-height:54px;gap:2px;margin-bottom:0;padding:4px;background-size:cover,auto 130%,auto}
+  #app .seals-preview strong{font-size:13px}
+  #app .seals-preview small{font-size:11px}
+}
+#seals-player{width:96vw;max-width:min(1500px,calc((96dvh - 52px)*2.4));max-height:98dvh;padding:0;border:1px solid #efba55;background:#021713;border-radius:14px}
+#seals-player::backdrop{background:#000e}
+#seals-player header{position:static;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:var(--lama-ink);height:50px;color:#ffe1a2}
+#seals-player button{width:44px;height:44px}
+#seals-player video{display:block;width:100%;aspect-ratio:12/5;background:black;direction:ltr}
+#seals-player p{padding:10px}
+#seals-player a{color:#ffda82}
+.hero-pack{display:flex;align-items:center;justify-content:center;direction:ltr;height:clamp(165px,52vw,263px);width:100%;isolation:isolate}
+.hero-pack img{height:68%;border-radius:5%;box-shadow:0 3px 14px #160800;transform-origin:50% 95%;border:2px solid #ffc35b}
+.hero-pack img:nth-child(2){margin:0 -12%;z-index:1;rotate:-3deg;translate:0 -9%}
+.hero-pack img:first-child{rotate:-25deg}.hero-pack img:last-child{rotate:25deg}
+#app .royal-quick-games button,#app .games .game-tile{overflow:hidden;position:relative}
+#app .royal-quick-games button>span{background:linear-gradient(#146040,#032119);border-top:1px solid #f8be60;color:#ffedb3;text-shadow:0 1px 2px #291201}
+#app .royal-quick-games button:nth-child(odd)>span{background:linear-gradient(#83172c,#39040c)}
+#app .royal-spotlight .royal-billiards{
+  background:linear-gradient(90deg,#031e1644,#002114e3 56%,#005734) padding-box,url('/images/riad-terrace.webp') center/cover padding-box,var(--lama-rim) border-box
+}
+#app .royal-spotlight .royal-event-banner{
+  background:radial-gradient(ellipse at 70% 5%,#9d2020,#3a020e 75%) padding-box,var(--lama-rim) border-box
+}
+#app .royal-shortcuts{gap:0;padding:4px}
+#app .royal-shortcuts button{font-size:11px;min-height:48px;color:#f3e1b9}
+#app .royal-shortcuts button+button{border-inline-start:1px solid #ffd68033;border-radius:0}
+#app .catalog-filters{display:flex;gap:4px;margin-block:14px 6px}
+#app .catalog-filters button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 0;background:var(--lama-ink);box-shadow:var(--lama-light);border:1px solid #b5873c;border-radius:13px;color:#fff0cb;font-size:clamp(11px,3.1vw,15px);font-weight:bold}
+#app .catalog-filters button svg{width:19px}
+#app .catalog-filters button[aria-pressed=true],#app .profile-tabs button[aria-selected=true],.friend-tabs button[aria-pressed=true]{
+  color:#261005;background:linear-gradient(#fff4b2,#ffa91d 60%,#ffd665);box-shadow:inset 0 1px #fff,0 0 10px #fa970f70;border-radius:12px
+}
+#app .games .game-tile .tile-label{background:linear-gradient(#042e23,#021511);border-top:1px solid #cd8c39}
+#app .games .game-tile .tile-play{border-radius:50%;height:30px;width:30px;border:1px solid #cc974d;color:#ffe480;background:#583111;display:grid;place-items:center;flex:none}
+#app .games .game-tile .tile-play svg{width:15px;fill:#ffd876}
+#app .premium-profile .profile-overview .profile-persona{
+  overflow:hidden;position:relative;background:linear-gradient(#140c110d,#11060663 47%,#170b03ee 94%),url('/images/riad-terrace.webp') center/cover;
+  border:1px solid #bb8135;box-shadow:inset 0 0 12px #130901;padding:22px 10px 12px;text-shadow:0 2px 3px #000;
+}
+#app .profile-frame .profile-avatar{padding:3px;border-radius:50%;background:var(--lama-rim);box-shadow:0 0 0 2px #6c380d,0 0 17px #ffb82eab}
+#app .profile-overview .profile-identity{width:100%;text-align:center}
+#app .profile-overview .profile-rank{justify-content:center;color:#ffe79c;font-weight:700;display:block;text-align:center}
+#app .profile-overview .profile-identity h2{color:white}
+#app .profile-overview .profile-bio{color:#fff9e6}
+#app .profile-avatar>.avatar-custom{width:100%;height:100%}
+#app .profile-xp progress{height:9px}
+#app .profile-stat-strip{background:linear-gradient(#2a160c,#160a04);border-radius:12px;border:1px solid #c78939}
+#app .salon-history .list-row,.lounge-content .inbox-row,.lounge-content .friend-row{padding:9px;margin:6px 0;gap:8px}
+.salon-history .list-row>div{flex:1}
+.history-game{display:grid;align-items:center;overflow:hidden;width:53px;height:53px;border-radius:50%;border:1px solid #ffd765}
+.history-game>*{object-fit:cover;width:100%;height:100%}
+#chat-modal .chat-messages{background:linear-gradient(#002218bd,#011911e3),url('/images/emerald-frame.png') center/cover}
+#chat-modal .chat-message:not(.admin-message,.fire-message) p{background:linear-gradient(145deg,#006345,#002c23);border:1px solid #68bc89;border-radius:18px 18px 3px 18px;box-shadow:var(--lama-light);color:#fff7de}
+#chat-modal .chat-message.mine:not(.admin-message,.fire-message) p{border-radius:18px 18px 18px 3px;color:#231004;background:linear-gradient(150deg,#fff2ac,#ebae40);border-color:#ffedb7}
+.lounge-dialog .inbox-list .inbox-copy bdi{color:#ffde91}
+.lounge-dialog .inbox-list .inbox-meta .unread-count,.unread-badge{background:linear-gradient(#ff2935,#af001a);color:white;box-shadow:0 0 0 1px #ffb17a}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.quiet-effects) :is(.royal-stage,.premium-dashboard,.app-navigation,.premium-profile) button{transition:transform .16s ease,filter .16s ease}
+  body:not(.quiet-effects) :is(.royal-stage,.premium-dashboard,.app-navigation,.premium-profile) button:active{transform:scale(.959)}
+  body:not(.quiet-effects) .royal-play:after{
+    content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#fffbd777 50%,transparent 65%);pointer-events:none;
+    animation:lama-glint 1s .3s both
+  }
+  body:not(.quiet-effects) :is(.royal-jester,.hero-pack){animation:lama-raise .42s ease-out both}
+  body:not(.quiet-effects) .app-navigation .active svg{animation:lama-raise .28s ease-out both}
+  body:not(.quiet-effects) .catalog-filters button[aria-pressed=true]{animation:lama-choice .24s ease-out}
+}
+@keyframes lama-raise{from{translate:0 8px;opacity:.3}to{translate:0 0;opacity:1}}
+@keyframes lama-choice{50%{scale:1.04}}
+@keyframes lama-glint{from{transform:translateX(-95%)}to{transform:translateX(95%)}}
+@media(min-width:700px) and (orientation:landscape){
+ .hero-pack{height:clamp(190px,44vh,320px)}
+ #app .royal-hero{padding-bottom:12px}
+}
+@media(max-width:360px){#app .royal-event-banner{grid-template-columns:1fr;padding:5px;text-align:center;justify-items:center;gap:1px}#app .royal-event-icon{width:30px;height:30px}}

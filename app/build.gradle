@@ -10,8 +10,8 @@ android {
         applicationId "com.game11.hub"
         minSdk 24
         targetSdk 36
-        versionCode 40
-        versionName "6.4.7"
+        versionCode 42
+        versionName "6.4.9"
         buildConfigField "String", "RESOURCE_SERVER", '"https://broad-hall-8f9c.nomdutilisateur2q.workers.dev"'
     }
     buildFeatures { buildConfig true }

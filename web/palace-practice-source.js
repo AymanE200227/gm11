@@ -81,7 +81,7 @@ function render(){
  <div class="practice-art">${board()}</div><footer class="practice-footer">${mode==='parcheesi'?'الحمر ← الزرق ← الصفر ← الخضر':'تقدر تستعمل اللمس، الماوس أو Tab و Enter'}</footer>
  <dialog class="practice-confirm"><h2>نبداو جولة جديدة؟</h2><p>غادي يتمسح التقدم ديال هاد الجولة فقط.</p><button data-cancel>نلغي</button><button data-new class="palace-primary">نبداو</button></dialog>
  ${promotion?`<dialog open class="promotion-panel" aria-label="ترقية البيدق"><h2>شنو نختارو للبيدق؟</h2>${['q','r','b','n'].map(p=>`<button data-promote="${p}" aria-label="${{q:'وزير',r:'رخ',b:'فيل',n:'حصان'}[p]}">${chessPiece(p,chess.turn())}</button>`).join('')}<button data-cancel-promotion>نلغي</button></dialog>`:''}`;
- document.title=`${modes[mode]} · Game11`;
+ document.title=`${modes[mode]} · Lama marocaine`;
 }
 function playChess(square){
  if(promotion||chess.isGameOver())return;

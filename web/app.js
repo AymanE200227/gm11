@@ -1,12 +1,14 @@
 import './coin-view.js';
+import {salonTable} from './card-salon.js';
 import {board8,polygonStyle,palaceStage} from './palace-layout.js';
 import {isPalaceOnline,palaceOnlineModes} from './palace-online-modes.js';
 import {palaceRoomBoard} from './palace-room-view.js';
 import {damaPiece,xoPiece} from './palace-pieces.js';
 import { captureCards, restoreCards, captureBoardPieces, restoreBoardPieces } from './card-motion.js';
-import { antiqueCard, cardSkin, deckBack, setCardSkin, syncCosmetics } from './card-skins.js';
+import { antiqueCard, cardSkin, setCardSkin, suitEmblem, syncCosmetics } from './card-skins.js';
 import {lesson,lessons} from './game-coach.js';
 import { SoundBank, soundForEvent } from "./sounds.js";
+import {poolOrientation,poolPlayer} from './pool-host.js';
 import { TableVoice } from "./voice.js";
 import { ChatPanel, avatar, preparePhoto } from "./social.js";
 import { ChatAlerts } from "./chat-alerts.js";
@@ -43,7 +45,7 @@ const games = {
   chess:{title:'الشطرنج',subtitle:'مواجهة مباشرة · بلا كوينز',players:'جوج',theme:'amber'},
   parcheesi:{title:'البارشيسي',subtitle:'4 ألوان · بلا كوينز',players:'ربعة',theme:'ruby'},
   race:{title:'سباق النقط',subtitle:'جري شفاف · كل واحد وكويناتو',players:'جوج',theme:'jade'},
-  arena:{title:'حلبة الأطلس',subtitle:'Game11 Arena · مبارزة مباشرة',players:'جوج',theme:'jade'},
+  arena:{title:'حلبة الأطلس',subtitle:'Lama marocaine Arena · مبارزة مباشرة',players:'جوج',theme:'jade'},
   chase: {title:'مطاردة المدينة',subtitle:'هارب وبوليسي · 1 ضد 1',players:'جوج',theme:'jade'},
   among: {
     title: "المخرب",
@@ -159,6 +161,7 @@ arcade.canLaunch=async()=>{
   }catch(error){notify(error.message);}
   return false;
 };
+arcade.getUser=()=>home?.user;
 arcade.getCharacter=()=>home?.user.runnerCharacter;
 arcade.getBots=()=>home?.user.practiceBots;
 arcade.getRunnerTrack=()=>home?.user.runnerTrack;
@@ -200,6 +203,40 @@ const amongView = new AmongView({ icon, esc, notify, sound: name => sounds.play(
   if (roomId === id && (!room || next.version >= room.version)) { room = next; render(); }
   return next;
 } });
+function playTrailer() {
+  if (document.querySelector('#seals-player')) return;
+  const dialog = document.createElement('dialog');
+  dialog.id = 'seals-player';
+  dialog.setAttribute('aria-labelledby', 'seals-title');
+  dialog.innerHTML = `<header><strong id="seals-title">سرّ الأربعين ورقة</strong>
+    <button aria-label="سدّ الإعلان" autofocus>${icon('X')}</button></header>
+    <video controls playsinline poster="/forty/cover.webp" aria-labelledby="seals-title"></video>
+    <p role="alert" hidden>تعذّر تشغيل الإعلان. <a href="/forty/index.html">جرّب تفتحو بوحدو</a></p>`;
+  document.body.append(dialog);
+  const movie = dialog.querySelector('video');
+  const pause = () => movie.pause();
+  const onVisibility = () => { if (document.hidden) pause(); };
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('game11-native-pause', pause);
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.onclose = () => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('game11-native-pause', pause);
+    movie.onerror = null;
+    pause();
+    movie.removeAttribute('src');
+    movie.load();
+    dialog.remove();
+    musicState();
+  };
+  dialog.showModal();
+  blacianAudio.pause();
+  musicState();
+  movie.onerror = () => { dialog.querySelector('p').hidden = false; };
+  movie.src = '/forty/seals.webm';
+  // Native controls stay available if the browser requires another gesture.
+  movie.play().catch(() => { if (dialog.open) movie.focus(); });
+}
 function musicState() {
   if(token && home && page!=='table')automaticUpdate(endpoint,()=>{
     if(document.querySelector('[data-auto-update]'))return;
@@ -209,7 +246,7 @@ function musicState() {
   if (voice.stream || chat.call.voice.stream || chat.call.joining || chat.recorder?.active || chatAlerts.quickRecorder?.active) blacianAudio.pause();
   const microphone=!!(voice.stream||voice.status||chat.recorder?.active||chatAlerts.quickRecorder?.active||chat.call?.voice.stream||chat.call?.joining);
   if(runnerMatch?.frame)runnerMatch.frame.contentWindow?.postMessage({type:'game11-game-audio-duck',active:microphone},runnerMatch.origin);
-  music.update(!!token && !!home, !!arcade.dialog.open || !!runnerMatch?.frame || microphone);
+  music.update(!!token && !!home, !!arcade.dialog.open || !!runnerMatch?.frame || microphone || !!$('#seals-player')?.open);
   if(token && home && (!music.lastFetch || Date.now()-music.lastFetch>60000)) {
     music.lastFetch=Date.now();api('/radio').then(data=>music.applyDefault(data)).catch(()=>{});
   }
@@ -277,14 +314,15 @@ async function api(route, body) {
   }
 }
 function header() {
-  return `<header><button class="icon-button" data-do="settings" aria-label="الإعدادات" title="الإعدادات">${icon("Settings")}</button><button class="icon-button notification-bell" data-do="notifications" title="الإشعارات" aria-label="الإشعارات">${icon("Bell")}</button><div class="brand">${icon("Crown")}<strong>لمة مغربية</strong><small>GAME11 · نلعبو مجموعين</small></div><button class="icon-button" data-do="toggle-music" aria-label="موسيقى اللوبي" title="موسيقى اللوبي" aria-pressed="${music.enabled}">${icon(music.enabled ? "Music2" : "VolumeX")}</button></header>`;
+  return `<header><button class="icon-button" data-do="settings" aria-label="الإعدادات" title="الإعدادات">${icon("Settings")}</button><button class="icon-button notification-bell" data-do="notifications" title="الإشعارات" aria-label="الإشعارات">${icon("Bell")}</button><div class="brand">${icon("Crown")}<strong>لمة مغربية</strong><small>Lama marocaine · نلعبو مجموعين</small></div><button class="icon-button" data-do="toggle-music" aria-label="موسيقى اللوبي" title="موسيقى اللوبي" aria-pressed="${music.enabled}">${icon(music.enabled ? "Music2" : "VolumeX")}</button></header>`;
 }
 function nav() {
-  const current = page === 'games' ? 'home' : page;
+  const current = page === 'detail' ? 'games' : page;
   return `<nav class="app-navigation" aria-label="التنقل الرئيسي">${[
-    ["home", "House", "اللوبي"],
+    ["home", "House", "الرئيسية"],
+    ["games","Gamepad2","الألعاب"],
     ["tables", "Users", "الطابلات"],
-    ["chat", "MessagesSquare", "الخاصة"],
+    ["chat", "MessagesSquare", "الرسائل"],
     ["profile", "UserRound", "حسابي"],
     ["global", "Globe", "العامة"],
   ]
@@ -310,13 +348,22 @@ function stats() {
   const u = home.user;
   return `<section class="stats" aria-label="الإحصائيات"><div>${icon("Trophy")}<strong>${u.wins}</strong><small>ربحتي</small></div><div>${icon("Flag")}<strong>${u.losses}</strong><small>خسرتي</small></div><div>${icon("Star")}<strong>${u.points}</strong><small>النقاط</small></div></section>`;
 }
+let featuredGame=0, category='all';
+const categories=[
+  ['all','الكل','LayoutGrid'],
+  ['cards','الكارطة','Spade',['ronda','carta']],
+  ['board','الطابلة','Dice5',['pool','dama','chess','parcheesi','xo4','tictactoe','moroccan-pool','palace-chess','palace-parcheesi','palace-xo']],
+  ['action','الحركة','Footprints',['chase','race','arena','among','gladihoppers','game11-arena','sale-tram-unity','subway-runner']]
+];
 function dashboard() {
-  return royalLobby({user:home.user,active:home.active,esc,portrait,icon,art,musicEnabled:music.enabled});
+  return royalLobby({feature:featuredGame,user:home.user,active:home.active,esc,portrait,icon,art,musicEnabled:music.enabled});
 }
 const tableModes = ['ronda', 'pool', 'carta', 'dama', 'tictactoe', 'xo4', 'chess', 'parcheesi', 'among', 'chase', 'race', 'arena'];
 
 function gameCatalog() {
   const user = home.user;
+  const filter=categories.find(([id])=>id===category)[3];
+  const included=id=>!filter||filter.includes(id);
   return `<main class="page premium-dashboard">
     <div class="royal-page-heading"><div><h1>الألعاب</h1><p>لعب مع الصحاب ولا تدرّب فابور</p></div>
       <button class="secondary" data-page="tables">${icon('Users')} الطابلات</button>
@@ -329,9 +376,10 @@ function gameCatalog() {
     <button class="tournament-entry tournament-banner" data-tournaments="">
       <span><strong>بطولات الإقصاء</strong><small>اكتشف البطولات ${icon('ArrowLeft')}</small></span>
     </button>
+    <div class="catalog-filters" role="group" aria-label="صنف اللعبة">${categories.map(([id,label,symbol])=>`<button data-category="${id}" aria-pressed="${category===id}">${icon(symbol)}${label}</button>`).join('')}</div>
     <section aria-labelledby="paid-games-title">
       <div class="section-head"><h2 id="paid-games-title">نلعبو مع الصحاب</h2><small>طابلات مجانية وطابلات بالكوينز</small></div>
-      <div class="games">${tableModes.map(kind => {
+      <div class="games">${tableModes.filter(included).map(kind => {
         const game = games[kind];
         const count = home.rooms.filter(room => room.kind === kind).length;
         return `<button class="game-tile ${game.theme}" data-game="${kind}">${art(kind)}
@@ -339,11 +387,11 @@ function gameCatalog() {
           <span class="tile-play" aria-hidden="true">${icon('Play')}</span></div></button>`;
       }).join('')}</div>
     </section>
-    <section aria-labelledby="practice-games-title">
+    <section aria-labelledby="practice-games-title" ${category==="cards"?"hidden":""}>
       <div class="practice-heading"><img src="/images/practice-badge.png" alt="" loading="lazy" decoding="async">
         <div><h2 id="practice-games-title">تدريب فابور</h2><small>جرب وتمرن بلا كوينز</small></div>
       </div>
-      <div class="games arcade-games">${Object.keys(arcadeGames).map(id => arcade.tile(id)).join('')}</div>
+      <div class="games arcade-games">${Object.keys(arcadeGames).filter(included).map(id => arcade.tile(id)).join('')}</div>
     </section>
     ${stats()}
     <button class="hub-news" data-lounge="news"><span>${icon('Sparkles')}</span><div><strong>شنو جديد فاللمة؟</strong><small>الهدايا · المقتنيات · أخبارك</small></div>${icon('ChevronLeft')}</button>
@@ -376,11 +424,11 @@ function detail() {
   if(chosen==='race')return `<main class="detail jade"><button class="icon-button back" data-page="home" aria-label="نرجع" title="نرجع">${icon('ArrowRight')}</button><div class="detail-title">${icon('Flag')}<h1>سباق النقط</h1><p>كل واحد وكويناتو · 1 ضد 1</p></div><div class="detail-art">${art('race')}</div><p class="chase-rules">90 ثانية فنفس المسار. كل متر نقطة وكل كوين 25 نقطة. عندك 3 محاولات؛ الاصطدام كينقص محاولة، والكوينز مستقلين لكل لاعب. المنافس شفاف وتقدرو تدوزو من بعضياتكم. اللي يجمع أكثر نقط كيربح 20 كوينز؛ التعادل كيرجع الدخول.</p><div class="match-info"><span>${icon('Users')}جوج لعابة</span><span>${icon('Coins')}10 + 10</span></div><button class="primary full" data-create="race" ${home.user.coins<10||home.active?'disabled':''}>${icon('Flag')}نفتح سباق</button><button class="secondary full" data-arcade="subway-runner">${icon('Play')}تدريب مجاني</button></main>`;
   const g = games[chosen];
   if(isPalaceOnline(chosen))return `<main class="detail ${g.theme}"><button class="icon-button back" data-page="home" aria-label="نرجع">${icon('ArrowRight')}</button><div class="detail-title"><h1>${g.title}</h1><p>${g.subtitle}</p></div><div class="detail-art">${art(chosen)}</div><div class="match-info"><span>${icon('Users')} ${palaceOnlineModes[chosen]} لاعبين</span><span>بلا كوينز</span></div><button class="primary full" data-create="${chosen}" ${home.active?'disabled':''}>${icon('Users')} نفتح طابلة أونلاين</button><button class="secondary full" data-arcade="${palaceArcadeKey(chosen)}">${icon('Play')} تدريب فنفس الجهاز</button>${home.active?`<button class="menu-row" data-room="${home.active}">نكمل طابلتي</button>`:''}</main>`;
-  if(chosen==='chase'||chosen==='arena')return `<main class="detail jade"><button class="icon-button back" data-page="home" aria-label="نرجع" title="نرجع">${icon('ArrowRight')}</button><div class="detail-title">${icon(chosen==='arena'?'Swords':'Footprints')}<h1>${g.title}</h1><p>${g.subtitle}</p></div><div class="detail-art">${art(chosen)}</div>${chosen==='chase'?`<label class="runner-character-setting">الشخصية<select id="runner-character">${runnerCharacters.map(c=>`<option value="${c.id}" ${home.user.runnerCharacter===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label>`:''}<div class="match-info"><span>${icon('Users')}جوج لعابة</span><span>${icon('Coins')}10 + 10</span></div><p class="chase-rules">${chosen==='chase'?'جوج جولات فنفس المسار، وكل واحد كيلعب هارب وبوليسي. الهارب يجمع النقط وينجا 45 ثانية. البوليسي يقرب لـ1.45 متر ويشد من بعد جوج ثواني. الاصطدام كيحسم الجولة؛ أكثر نقط كيربح المبارزة.':'سيف، رمح ولا فاس وعتاد محلولين للجميع. ضرب، صد وتفادى باستعمال الطاقة. اللي يسقط الأول كييخسر؛ من بعد 90 ثانية الحياة المتبقية كتحسم. هادي Game11 Arena، والنسخة الأصلية ديال Gladihoppers باقية فالأركيد.'} الانسحاب كيتحسب خسارة.</p><button class="primary full" data-create="${chosen}" ${home.user.coins<10||home.active?'disabled':''}>${icon('Users')}نفتح ${chosen==='arena'?'مبارزة':'مطاردة'}</button><button class="secondary full" data-arcade="${chosen==='arena'?'game11-arena':'subway-runner'}">${icon('Play')}تدريب · بلا كوينز</button>${home.active?`<button class="menu-row" data-room="${home.active}">نكمل طابلتي${icon('ArrowLeft')}</button>`:''}</main>`;
+  if(chosen==='chase'||chosen==='arena')return `<main class="detail jade"><button class="icon-button back" data-page="home" aria-label="نرجع" title="نرجع">${icon('ArrowRight')}</button><div class="detail-title">${icon(chosen==='arena'?'Swords':'Footprints')}<h1>${g.title}</h1><p>${g.subtitle}</p></div><div class="detail-art">${art(chosen)}</div>${chosen==='chase'?`<label class="runner-character-setting">الشخصية<select id="runner-character">${runnerCharacters.map(c=>`<option value="${c.id}" ${home.user.runnerCharacter===c.id?'selected':''}>${c.name}</option>`).join('')}</select></label>`:''}<div class="match-info"><span>${icon('Users')}جوج لعابة</span><span>${icon('Coins')}10 + 10</span></div><p class="chase-rules">${chosen==='chase'?'جوج جولات فنفس المسار، وكل واحد كيلعب هارب وبوليسي. الهارب يجمع النقط وينجا 45 ثانية. البوليسي يقرب لـ1.45 متر ويشد من بعد جوج ثواني. الاصطدام كيحسم الجولة؛ أكثر نقط كيربح المبارزة.':'سيف، رمح ولا فاس وعتاد محلولين للجميع. ضرب، صد وتفادى باستعمال الطاقة. اللي يسقط الأول كييخسر؛ من بعد 90 ثانية الحياة المتبقية كتحسم. هادي Lama marocaine Arena، والنسخة الأصلية ديال Gladihoppers باقية فالأركيد.'} الانسحاب كيتحسب خسارة.</p><button class="primary full" data-create="${chosen}" ${home.user.coins<10||home.active?'disabled':''}>${icon('Users')}نفتح ${chosen==='arena'?'مبارزة':'مطاردة'}</button><button class="secondary full" data-arcade="${chosen==='arena'?'game11-arena':'subway-runner'}">${icon('Play')}تدريب · بلا كوينز</button>${home.active?`<button class="menu-row" data-room="${home.active}">نكمل طابلتي${icon('ArrowLeft')}</button>`:''}</main>`;
   return `<main class="detail ${g.theme}"><button class="icon-button back" data-page="home" aria-label="نرجع" title="نرجع">${icon("ArrowRight")}</button><div class="detail-title">${icon("Crown")}<h1>${g.title}</h1><p>${g.subtitle}</p></div><div class="detail-art">${art(chosen)}</div><div class="match-info"><span>${icon("Users")} ${g.players} لعابة</span><span>${icon("Coins")} 10 كوينز</span></div><button class="primary full" data-create="${chosen}" ${home.user.coins < 10 || home.active ? "disabled" : ""}>${icon("Play")}يلا نلعبو</button>${home.active ? `<button class="secondary full" data-room="${home.active}">نكمل الطابلة اللي بديت</button>` : home.user.coins < 10 ? '<p class="error">خاصك 10 كوينز باش تبدا جولة</p>' : ""}<button class="menu-row" data-page="rules">${icon("BookOpen")}قواعد اللعب${icon("ChevronLeft")}</button><button class="menu-row" data-do="settings">${icon("Settings")}الإعدادات${icon("ChevronLeft")}</button></main>`;
 }
 function history() {
-  return `<main class="page"><h1>الجولات ديالي</h1>${stats()}${home.user.history.length ? home.user.history.map((h) => `<div class="list-row"><div><strong>${title(h.kind)} · ${h.result === "win" ? "ربحتي" : h.result === "draw" ? "تعادل" : "خسرتي"}</strong><p>${new Date(h.at).toLocaleDateString("ar-MA-u-nu-latn")} · ${h.points} نقطة</p></div><strong class="${h.coins >= 0 ? "positive" : "negative"}"><bdi>${h.coins > 0 ? "+" : ""}${h.coins}</bdi> كوينز</strong></div>`).join("") : '<p class="empty">أول جولة كتسناك!</p>'}</main>`;
+  return `<main class="page salon-history"><h1>الجولات ديالي</h1>${stats()}${home.user.history.length ? home.user.history.map((h) => `<div class="list-row"><span class="history-game">${art(h.kind)}</span><div><strong>${title(h.kind)} · ${h.result === "win" ? "ربحتي" : h.result === "draw" ? "تعادل" : "خسرتي"}</strong><p>${new Date(h.at).toLocaleDateString("ar-MA-u-nu-latn")} · ${h.points} نقطة</p></div><strong class="${h.coins >= 0 ? "positive" : "negative"}"><bdi>${h.coins > 0 ? "+" : ""}${h.coins}</bdi> كوينز</strong></div>`).join("") : '<p class="empty">أول جولة كتسناك!</p>'}</main>`;
 }
 const avatarPresets = [
   ["Crown", "gold", "التاج"],
@@ -429,12 +477,9 @@ function card(c, playable = false) {
   const art = cardSkin() === 'antique' ? antiqueCard(c) : room?.kind === 'carta' ? `<img src="/cards/s_${c}.png" alt="">` : `<span class="card-art suit-${family} rank-${value}" aria-hidden="true"></span>`;
   return `<button data-card-id="${c}" class="playing-card ${playable ? "playable" : ""} ${pendingCard === c ? "selected-card" : ""}" ${playable ? `data-card="${c}"` : "disabled"} aria-label="${value} ${suits[family]}">${art}</button>`;
 }
-function recoveredTable(r, g) {
-  const active = r.status === 'playing' && !g.out.includes(r.seat);
-  const myTurn = active && g.turn === r.seat;
-  const back = deckBack();
-  const opponents = r.players.map((p, i) => i === r.seat ? '' : `<section class="original-opponent ${g.turn === i ? 'has-turn' : ''}"><span class="original-name"><bdi>${esc(p.name)}</bdi> · ${g.counts[i]}</span><div class="original-backs" aria-hidden="true">${Array.from({length:Math.min(g.counts[i], 7)}, () => back).join('')}</div></section>`).join('');
-  return `<section class="original-table palace-card-table original-${r.kind}" aria-label="${title(r.kind)}"><img class="palace-card-background" src="/images/palace/red-velvet-carpet.png" width="1024" height="1536" alt=""><div class="palace-card-content"><div class="original-opponents">${opponents}</div><div class="original-status">${r.kind === 'ronda' ? `الدورة ${g.round} · ${g.scores[r.seat]} / 41` : `${suits[g.suit]}${g.rest ? ' · رد بـ1 ولا دوز' : g.debt ? ` · هز ${g.debt} ولا رد بـ2` : ''}`}</div><div class="original-middle"><button class="original-stock" data-do="draw" ${r.kind !== 'carta' || !myTurn ? 'disabled' : ''} aria-label="${g.rest ? 'ندوز النوبة' : 'نهز كارطة'}">${back}<span>${g.rest ? 'ندوز' : g.remaining}</span></button><div class="table-cards">${g.table.map(c => card(c)).join('') || '<span class="table-empty">الطابلة خاوية</span>'}</div></div><div class="original-own"><span class="original-name">${g.hand.length} كارطات${r.kind === 'ronda' ? ` · ${g.captured[r.seat]} مشدودين` : ''}</span><div class="hand">${g.hand.map(c => card(c, active && g.legal.includes(c))).join('')}</div></div></div></section>`;
+let sortHand = false;
+function recoveredTable(r) {
+  return salonTable(r,{user:home.user, icon,portrait,esc,suits,card,title,sorted:sortHand,sound:sounds.enabled});
 }
 function board(g, r) {
   if(r.kind==='pool')return '';
@@ -473,12 +518,17 @@ function voiceControls() {
 }
 function updateVoiceUI() {
   musicState();
+  syncPoolComms();
   const controls = $("#voice-controls"),
     status = $("#voice-status");
   if (controls)
     controls.innerHTML = voice.stream
       ? `<button class="icon-button ${voice.muted ? "" : "mic-live"}" data-do="mute-mic" title="${voice.muted ? "نشعل الميكرو" : "نكتم الميكرو"}" aria-label="${voice.muted ? "نشعل الميكرو" : "نكتم الميكرو"}">${icon(voice.muted ? "MicOff" : "Mic")}</button><button class="icon-button" data-do="stop-voice" title="نخرج من المكالمة" aria-label="نخرج من المكالمة">${icon("PhoneOff")}</button><button class="icon-button" data-do="hear-voice" title="نسمع الصوت" aria-label="نسمع الصوت">${icon("Headphones")}</button>`
       : `<button class="secondary" data-do="start-voice">${icon("Mic")} ندخل بالصوت</button>`;
+  if (controls?.closest('.salon')) {
+    const mic=controls.querySelector('[data-do="start-voice"]');
+    if(mic){mic.innerHTML=icon('Phone');mic.setAttribute('aria-label','ندخل بالصوت');mic.title='ندخل بالصوت'}
+  }
   if (status) status.textContent = voice.status;
 }
 function players(r, g) {
@@ -491,16 +541,16 @@ function table() {
   if(['chase','race','arena'].includes(r.kind)&&g)return chaseShell(icon,r);
   if (r.kind === 'among' && g) return amongShell(icon).replace('</main>', voiceControls() + '</main>');
   const top = `<div class="table-top"><button class="icon-button" data-page="home" aria-label="الدار" title="الدار">${icon("ArrowRight")}</button><div><h2>${title(r.kind)}</h2><small>طابلة <bdi>${r.id}</bdi></small></div>${r.tournament?`<button class="icon-button" data-tournaments="${r.tournament}" aria-label="مسار البطولة" title="مسار البطولة">${icon('Trophy')}</button>`:''}<span class="pot-badge">${r.free?"بلا كوينز":`<game-coin></game-coin>${r.pot || r.capacity * 10}`}</span></div>`;
-  if(r.kind==='pool' && g && r.status==='playing')return `<main class="table-page">${top}<iframe id="online-pool" title="بيار اللمة" width="100%" height="740" data-room-id="${r.id}" src="/pool-practice.html?online=1"></iframe><button class="text-button full" data-do="leave">ننسحب من الجولة</button></main>`;
+  if(r.kind==='pool' && g && (r.status==='playing'||g.pool?.phase==='match-end'))return `<main class="table-page pool-room"><iframe id="online-pool" title="بيار اللمة" data-room-id="${esc(r.id)}" src="/pool-practice.html?online=1"></iframe><button hidden ${r.status==='playing'?'data-do="leave"':'data-game="pool"'}>نخرج</button></main>`;
   if (r.status === "cancelled")
     return `<main class="table-page">${top}<section class="result"><h2>تسدّات الطابلة</h2><button class="primary" data-page="home">نرجع للدار</button></section></main>`;
   if (!g)
     return `<main class="table-page ${r.kind === 'among' ? 'among-waiting' : ''}">${top}${voiceControls()}<div class="waiting">${icon("Users")}<h1>كنتسناو اللعابة</h1><p>${r.private ? "طابلة خاصة" : "طابلة محلولة"}</p><div class="code" dir="ltr">${r.id}</div><button class="secondary" data-do="copy">${icon("Copy")}ننسخ الكود</button><div class="seats">${Array.from({ length: r.capacity }, (_, i) => `<div><span class="avatar">${portrait(r.players[i])}</span><bdi>${r.players[i] ? esc(r.players[i].name) : "بلاصة خاوية"}</bdi></div>`).join("")}</div><p>${r.count}/${r.capacity} · ${r.kind === 'among' ? 'مول الطابلة كيبدا ملي يكونو 4 ولا كثر' : 'كتبدا الجولة ملي نكملو'}</p>${r.kind === 'among' && r.seat === 0 ? `<div class="host-controls"><label for="among-capacity">البلايص</label><select id="among-capacity">${Array.from({length:7},(_,i)=>i+4).map(n=>`<option value="${n}" ${n===r.capacity?'selected':''} ${n<r.count?'disabled':''}>${n}</option>`).join('')}</select><button class="primary" data-do="among-start" ${r.count<4?'disabled':''}>${icon('Play')}نبداو</button></div>` : ''}<button class="text-button" data-do="leave">نخرج من الطابلة</button></div></main>`;
-  return `<main class="table-page ${boardGame(r.kind) ? "board-table" : "card-table"}">${top}${players(r, g)}${voiceControls()}${r.status === "finished" ? `<section class="result">${icon(r.winner === home.user.id ? "Crown" : "Flag")}<h1>${r.winner === null ? "تعادل!" : r.winner === home.user.id ? "ربحتي! برافو" : "الجولة الجاية ديالك"}</h1><p>${r.free ? "جولة مجانية · الرصيد بقى كيف كان" : r.winner === null ? "رجعات ليك 10 كوينز" : r.winner === home.user.id ? `ربح صافي: ${r.pot - 10} كوينز` : "خسرتي 10 كوينز"}</p>${r.tournament ? `<button class="primary" data-tournaments="${r.tournament}">${icon("Trophy")}مسار البطولة</button>` : `<button class="primary" data-game="${r.kind}">${icon("RotateCcw")}نعاود نلعب</button>`}</section>` : ""}<div class="turn-line"><strong>${r.status === "finished" ? "سالات الجولة" : g.out.includes(r.seat) ? "خرجتي من الجولة" : g.turn === r.seat ? "النوبة ديالك" : `النوبة ديال ${esc(r.players[g.turn].name)}`}</strong><span id="clock"></span></div><div id="game-announcement" aria-live="polite"></div>${
+  return `<main class="table-page ${boardGame(r.kind) ? "board-table" : "card-table"}">${boardGame(r.kind)?top+players(r,g)+voiceControls():''}${r.status === "finished" ? `<section class="result">${icon(r.winner === home.user.id ? "Crown" : "Flag")}<h1>${r.winner === null ? "تعادل!" : r.winner === home.user.id ? "ربحتي! برافو" : "الجولة الجاية ديالك"}</h1><p>${r.free ? "جولة مجانية · الرصيد بقى كيف كان" : r.winner === null ? "رجعات ليك 10 كوينز" : r.winner === home.user.id ? `ربح صافي: ${r.pot - 10} كوينز` : "خسرتي 10 كوينز"}</p>${r.tournament ? `<button class="primary" data-tournaments="${r.tournament}">${icon("Trophy")}مسار البطولة</button>` : `<button class="primary" data-game="${r.kind}">${icon("RotateCcw")}نعاود نلعب</button>`}</section>` : ""}${boardGame(r.kind)?`<div class="turn-line"><strong>${r.status === "finished" ? "سالات الجولة" : g.out.includes(r.seat) ? "خرجتي من الجولة" : g.turn === r.seat ? "النوبة ديالك" : `النوبة ديال ${esc(r.players[g.turn].name)}`}</strong><span id="clock"></span></div><div id="game-announcement" aria-live="polite"></div>`:""}${
     boardGame(r.kind)
       ? board(g, r)
-      : recoveredTable(r, g)
-  }${r.status === "playing" && !g.out.includes(r.seat) ? '<button class="text-button full" data-do="leave">ننسحب من الجولة</button>' : ""}</main>`;
+      : recoveredTable(r)
+  }${boardGame(r.kind) && r.status === "playing" && !g.out.includes(r.seat) ? '<button class="text-button full" data-do="leave">ننسحب من الجولة</button>' : ""}</main>`;
 }
 function animateEvent() {
   if (!pendingEvent) return;
@@ -546,10 +596,10 @@ async function playSelected() {
   if (!c || !room?.game?.legal.includes(c)) return;
   if (room.kind === "carta" && c.endsWith("_7"))
     openDialog(
-      `<h2>اختار النوع</h2><div class="suits">${Object.entries(suits)
+      `<h2>اختار النوع</h2><div class="suits salon-suits">${Object.entries(suits)
         .map(
           ([s, label]) =>
-            `<button data-suit="${s}" data-choice="${c}"><img src="/cards/s_${s}_1.png" alt="">${label}</button>`,
+            `<button data-suit="${s}" data-choice="${c}">${suitEmblem(s)}${label}</button>`,
         )
         .join(
           "",
@@ -557,11 +607,39 @@ async function playSelected() {
     );
   else await action({ type: "play", card: c });
 }
+function poolWindow(){
+  const frame=$('#online-pool');
+  return page==='table'&&room?.kind==='pool'&&frame?.dataset.roomId===room.id?frame.contentWindow:null;
+}
+function syncPoolComms(){
+  const target=poolWindow();
+  if(target)target.postMessage({type:'pool-comms',id:room.id,unread:chatAlerts.unread(room.id).length,
+    canCall:room.status==='playing'&&!!navigator.mediaDevices?.getUserMedia&&!!window.RTCPeerConnection,
+    connected:!!voice.stream,muted:voice.muted,voiceStatus:voice.status},location.origin);
+}
+chatAlerts.onPaint=syncPoolComms;
+addEventListener('message',async e=>{
+  const m=e.data;
+  if(e.origin!==location.origin||!e.source||e.source!==poolWindow()||m?.id!==room.id)return;
+  try{
+    if(m.type==='pool-exit')return $('.pool-room button')?.click();
+    if(m.type==='pool-chat')return await chat.open(room.id);
+    if(room.status!=='playing')return;
+    if(m.type==='pool-video')await chat.call.open(room.id);
+    if(m.type==='pool-voice'){
+      if(voice.stream||voice.status)await voice.leave();
+      else {chat.call.close();await voice.join(room.id,home.user.id);}
+    }
+    if(m.type==='pool-mute'&&voice.stream)voice.toggleMute();
+    if(m.type==='pool-listen'&&voice.stream)voice.resumeAudio();
+  }catch(error){notify(error.message);syncPoolComms();}
+});
 function syncPool(retry=false){
   const frame=$('#online-pool');
   if(!frame||page!=='table'||room?.kind!=='pool'||frame.dataset.roomId!==room.id)return;
   const {id,seat,version,game,players}=room;
-  frame.contentWindow.postMessage({type:'pool-state',id,seat,version,deadline:room.deadline?room.deadline-roomClockOffset:null,pool:game.pool,stroke:game.stroke,names:players.map(p=>p.name),retry},location.origin);
+  syncPoolComms();
+  frame.contentWindow.postMessage({type:'pool-state',id,seat,version,profiles:players.map(poolPlayer),deadline:room.deadline?room.deadline-roomClockOffset:null,pool:game.pool,stroke:game.stroke,names:players.map(p=>p.name),retry},location.origin);
 }
 window.addEventListener('message',async e=>{
   const frame=$('#online-pool'),m=e.data;
@@ -577,6 +655,8 @@ function render() {
     if(room.status==='finished'){
       const exit=$('.table-page [data-do="leave"]');
       if(exit){delete exit.dataset.do;exit.dataset.game='pool';exit.textContent='نعاود نلعب'}
+      if(voice.stream||voice.status)voice.leave();
+      if(chat.call.dialog.open)chat.call.close();
       if(pendingEvent)animateEvent();
     }
     pendingEvent=null;syncPool();lastView=JSON.stringify({home,room,page});return;
@@ -594,7 +674,16 @@ function render() {
   runnerMatch.stop();
   if (!ship && document.body.classList.contains('ship-mode')) { screen.orientation?.unlock?.(); if (document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); }
   document.body.classList.toggle('ship-mode', ship);
-  if (window.Game11Native) window.Game11Native.setLandscape(ship || (chase&&room.kind==='arena') || !!tournaments.fullView || !!(arcade.dialog.open && arcadeGames[arcade.selected]?.landscape));
+  const salon=!!(token&&home&&page==='table'&&['ronda','carta'].includes(room?.kind)&&room.game&&room.status!=='cancelled');
+  if (!salon && $('.salon') && chat.call.dialog.open) chat.call.close();
+  document.body.classList.toggle('in-salon',salon);
+  const billiards=!!(token&&home&&page==='table'&&room?.kind==='pool'&&(room.status==='playing'||room.game?.pool?.phase==='match-end'));
+  const practicing=arcade.dialog.open&&arcade.selected==='moroccan-pool';
+  if(!billiards&&$('#online-pool'))chat.call.close();
+  const wasPool=!!$('#online-pool');
+  poolOrientation(billiards||practicing);
+  document.body.classList.toggle('in-pool',billiards);
+  if (window.Game11Native&&!billiards&&!practicing&&!wasPool) window.Game11Native.setLandscape(salon || ship || (chase&&room.kind==='arena') || !!tournaments.fullView || !!(arcade.dialog.open && arcadeGames[arcade.selected]?.landscape));
   if (ship && document.querySelector('#ship-canvas')) {
     amongView.update(room);
     lastView = JSON.stringify({ home, room, page });
@@ -614,11 +703,13 @@ function render() {
         )();
   const retainedCoin = document.querySelector('game-coin');
   const retainedStock = !pageChanged ? document.querySelector('pack-preview[stock]') : null;
+  const quickOpen=salon && !pageChanged && $('.salon-self')?.getAttribute('aria-expanded')==='true';
   const cardsBefore = page === 'table' && !pageChanged ? captureCards() : new Map();
   const piecesBefore = page === 'table' && !pageChanged ? captureBoardPieces() : new Map();
   $("#app").classList.toggle('has-app-navigation', !!(token && home && page !== 'table'));
   $("#app").innerHTML =
-    header() + content + (token && home && page !== "table" ? nav() : "");
+    (billiards || salon ? "" : header()) + content + (token && home && page !== "table" ? nav() : "");
+  if(quickOpen) $('.salon-self')?.setAttribute('aria-expanded','true');
   if(page==='detail'&&lessons[chosen])$('.detail .match-info')?.insertAdjacentHTML('beforebegin',
     '<button class="secondary full lesson-start" data-lesson="0"><img src="/images/blacian-portrait.png" alt="" width="34" height="34">كيفاش نلعب؟</button>');
   $('#online-pool')?.addEventListener('load',()=>syncPool());
@@ -626,12 +717,12 @@ function render() {
   if (retainedCoin && newCoin && renderedPage === page) newCoin.replaceWith(retainedCoin);
   if(page==='table' && room?.game && ['ronda','carta'].includes(room.kind))enhanceTableStock(retainedStock,cardSkin(),room.game.remaining);
   const tools=document.querySelector('.table-tools');
-  if(tools && room?.kind!=='among') {
+  if(tools && !salon && room?.kind!=='among') {
     const styleButton=document.createElement('button');styleButton.className='icon-button';styleButton.dataset.openCosmetics='';
     styleButton.title='مظهر الطابلة';styleButton.setAttribute('aria-label','مظهر الطابلة');styleButton.innerHTML=icon('Palette');tools.append(styleButton);
   }
   const brand = document.querySelector('.brand > svg');
-  if (brand) { const logo = document.createElement('img'); logo.src='/images/app-emblem.png'; logo.alt='Game11'; logo.className='brand-logo'; brand.replaceWith(logo); }
+  if (brand) { const logo = document.createElement('img'); logo.src='/images/lama.png'; logo.alt='Lama marocaine'; logo.className='brand-logo'; brand.replaceWith(logo); }
   const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
   if (pageChanged && !reducedMotion) {
     const app = $("#app");
@@ -809,6 +900,7 @@ function settings(section='main') {
   openDialog(settingsView(section,{icon,esc,music,sounds,user:home?.user,portrait,endpoint,version:APP_VERSION}));
 }
 async function enter(id) {
+  sortHand = false;
   await voice.leave();
   pendingCard = null;
   roomId = id;
@@ -833,10 +925,25 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b || b.disabled) return;
+  if (b.hasAttribute('data-trailer')) return playTrailer();
   if(b.dataset.lesson!==undefined&&page==='detail'){
     openDialog(lesson(chosen,Number(b.dataset.lesson)));return;
   }
   run(async () => {
+    if (b.dataset.feature !== undefined) {
+      const next=Number(b.dataset.feature);
+      if (next===featuredGame) return;
+      featuredGame=next;
+      render();
+      document.querySelector('[data-feature="'+next+'"]')?.focus({preventScroll:true});
+      return;
+    }
+    if (b.dataset.category) {
+      category=b.dataset.category;
+      render();
+      document.querySelector('[data-category="'+category+'"]')?.focus({preventScroll:true});
+      return;
+    }
     if(b.hasAttribute('data-royal-more')){openDialog(`<h2>المزيد فاللمة</h2><button class="menu-row" data-page="chat">${icon('MessagesSquare')}الدردشات الخاصة</button><button class="menu-row" data-page="tables">${icon('Users')}الطابلات</button><button class="menu-row" data-page="profile">${icon('UserRound')}حسابي</button><button class="menu-row" data-do="settings">${icon('Settings')}الإعدادات</button><button class="menu-row" data-do="close">${icon('X')}نسد</button>`);return;}
     if(b.hasAttribute('data-open-cosmetics')){lounge.collectionSlot='deck';lounge.rarity='';await lounge.open('collection');return;}
     if(b.hasAttribute('data-tournaments')){await tournaments.open(b.dataset.tournaments || null);return;}
@@ -859,7 +966,7 @@ document.addEventListener("click", (e) => {
       await lounge.open('direct');
       return;
     }
-    if(b.dataset.page === 'global'){chat.open('global');return;}
+    if(b.dataset.page === 'global'){$('#modal').close();chat.open('global');return;}
     if(b.dataset.lounge){ $('#modal').close(); await lounge.open(b.dataset.lounge);return; }
     if (b.dataset.page) {
       $('#modal').close();
@@ -958,10 +1065,31 @@ document.addEventListener("click", (e) => {
           pendingCard = null;
           render();
           break;
+        case "quick-chat": {
+          const open=b.getAttribute('aria-expanded')==='true';
+          if(open)chatAlerts.quickRecorder?.cancel();
+          b.setAttribute('aria-expanded',String(!open));
+          if(!open)$('#table-chat-preview input')?.focus();
+          break;
+        }
+        case "card-sort":
+          sortHand=!sortHand;
+          render();
+          break;
+        case "card-rules":
+          openDialog(`<h2>${title(room.kind)}</h2>${lessons[room.kind].map(line=>`<p>${line}</p>`).join('')}
+            <p>${room.kind==='ronda'?'شدّ أكبر عدد من الوراق. اللول اللي يوصل لـ41 نقطة كيربح.':'2 كتزيد جوج للسحبة، 7 كتبدّل النوع، و1 كتوقف النوبة إلا ما ردّيتيش بـ1.'}</p>
+            <button class="menu-row" data-page="global">${icon('Globe')} الدردشة العامة</button>
+            <button class="primary full" data-do="close">نرجع للطبلة</button>`);
+          break;
+        case "card-video":
+          await chat.call.open(room.id);
+          break;
         case "table-chat":
           chat.open(room.id);
           break;
         case "start-voice":
+          chat.call.close();
           await voice.join(room.id, home.user.id);
           break;
         case "mute-mic":
@@ -1176,6 +1304,11 @@ window.game11Back = () => {
     if(dialog.game11Back)dialog.game11Back();
     else if(settingsPage && settingsPage!=='main')settings('main');
     else dialog.close();
+    return true;
+  }
+  const billiards=poolWindow();
+  if(billiards){
+    billiards.postMessage({type:'pool-back'},location.origin);
     return true;
   }
   if (page !== 'home') {

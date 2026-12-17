@@ -64,12 +64,14 @@ function phaseDeadline(g) {
     g.sabotage?.kind === 'reactor' ? g.sabotage.until : Infinity);
 }
 export function amongTick(g, now = Date.now()) {
-  // Keep disconnects batched, but never apply later losses to an earlier vote or result.
-  if (g.winner !== null || g.draw) return;
-  const at = Math.min(now, phaseDeadline(g));
-  resolveTick(g, at);
-  // Only a nonterminal meeting can advance to another phase in this tick.
-  if (at < now && g.phase === 'round') resolveTick(g, Math.min(now, g.expires));
+  // Keep disconnects batched, but never apply later losses across an earlier deadline.
+  // Resolve each crossed deadline in order: a phase transition can expose another
+  // deadline (for example a reactor expiry) that must win over later heartbeats.
+  while (g.winner === null && !g.draw) {
+    const at = Math.min(now, phaseDeadline(g));
+    resolveTick(g, at);
+    if (at >= now) break;
+  }
 }
 function resolveTick(g, now) {
   for (const [i, p] of g.members.entries()) {

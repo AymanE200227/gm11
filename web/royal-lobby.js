@@ -8,7 +8,14 @@ export function levelMeter(progression, className = 'royal-xp') {
   return `<div class="${className}"><progress max="${next - start}" value="${Math.max(0, xp - start)}" aria-label="تقدم المستوى"></progress><small><bdi>${formatNumber(xp)} / ${formatNumber(next)}</bdi> نقطة ديال التجربة</small></div>`;
 }
 
-export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled}) {
+const highlights = [
+  ['القطار المغربي','جري بين القطارات فالمدينة','data-arcade="sale-tram-unity"','blacian-portrait.png'],
+  ['الرونضة','شدّ الوراق وسْبق لــ 41','data-game="ronda"'],
+  ['بيار اللمة','نيشن مزيان وسالي اللون ديالك','data-game="pool"','coach-bilal.webp'],
+  ['هز جوج','تحدّى صحابك فالكارطة المغربية','data-game="carta"'],
+];
+export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled, feature=0}) {
+  const [heading,subtitle,action,hero]=highlights[feature];
   const shortcuts = [
     ['data-lounge="collection"', 'Award', 'المقتنيات'],
     ['data-page="history"', 'History', 'الجولات'],
@@ -47,14 +54,21 @@ export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled
         </div>
       </section>
 
-      <section class="royal-hero royal-panel" aria-labelledby="royal-title">
+      <section class="royal-hero royal-panel spotlight-${feature}" aria-labelledby="royal-title">
         <span class="royal-filigree" aria-hidden="true"></span>
-        <img class="royal-jester" src="/images/blacian-portrait.png" alt="" fetchpriority="high" decoding="async">
+        ${hero?`<img class="royal-jester" src="/images/${hero}" alt="" fetchpriority="high" decoding="async">`:
+          `<div class="hero-pack" aria-hidden="true">${['espadas_1','oros_12','copas_1'].map(id=>`<img src="/cards/s_${id}.png" alt="">`).join('')}</div>`}
         <div class="royal-hero-copy">
           <span class="royal-crest" aria-hidden="true">${icon('Crown')}</span>
-          <h1 id="royal-title">القطار المغربي</h1>
-          <p>جري بين القطارات فالمدينة</p>
-          <button class="royal-play" data-arcade="sale-tram-unity">${icon('Play')} يلا نلعبو</button>
+          <h1 id="royal-title">${heading}</h1>
+          <p>${subtitle}</p>
+          <button class="royal-play" ${action}>${icon('Play')} يلا نلعبو</button>
+          <div class="hero-switch" role="group" aria-label="ألعاب مختارة">${highlights.map(([label],n)=>`<button data-feature="${n}" aria-label="${label}" aria-pressed="${n===feature}"></button>`).join('')}</div>
+          <button class="seals-preview" data-trailer aria-haspopup="dialog">
+            <span>${icon('Play')}</span>
+            <strong>سرّ الأربعين ورقة</strong>
+            <small>تفرّج فالإعلان · <bdi>00:48</bdi></small>
+          </button>
         </div>
       </section>
       ${active ? `<button class="primary royal-resume" data-room="${esc(active)}">${icon('Play')} نكمل الجولة ديالي</button>` : ''}

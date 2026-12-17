@@ -1,4 +1,4 @@
-export const APP_VERSION = "6.4.7";
+export const APP_VERSION = "6.4.9";
 let checking=false;
 export async function automaticUpdate(endpoint,onAvailable) {
   if(checking || document.hidden || localStorage.getItem('game11-auto-update')==='off')return;

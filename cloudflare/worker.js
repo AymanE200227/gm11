@@ -5,6 +5,7 @@ import { moderationRoute } from '../server/moderation.js';
 import { coinPaymentRoute } from '../server/coin-payments.js';
 import { securityRoute } from '../server/account-security.js';
 import { redirectApkDownload } from './apk-download.js';
+import { trailerResponse } from './trailer.js';
 import release from '../web/version.json';
 
 const json = (status, data) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -132,6 +133,7 @@ export default {
     let response;
     if (request.method === 'OPTIONS') response = new Response(null, { status: 204 });
     else if (url.pathname === '/downloads/game11.apk') response = redirectApkDownload(request);
+    else if (url.pathname === '/forty/seals.webm') response = await trailerResponse(request, env.ASSETS);
     else if (url.pathname === '/health' || url.pathname.startsWith('/api/')) {
       const id = env.GAME11.idFromName('game11-v1');
       response = await env.GAME11.get(id).fetch(request);

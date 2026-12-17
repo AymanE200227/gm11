@@ -42,6 +42,7 @@ function travel(node, origin, delay, dealing) {
   if (centerX(end) < clip.left || centerX(end) > clip.right || centerY(end) < clip.top || centerY(end) > clip.bottom) return;
   const dx = centerX(origin) - centerX(end), dy = centerY(origin) - centerY(end);
   const start = Math.min(1.3, origin.width / end.width);
+  const flip = dealing && node.matches('.playing-card');
   const arc = Math.min(42, Math.hypot(dx, dy) * .13);
   // Leave scroll containers intact. A copy can cross their clipping edges.
   const face = document.createElement('div');
@@ -57,8 +58,8 @@ function travel(node, origin, delay, dealing) {
   const duration = dealing ? 290 : 340;
   animate(node, [{opacity:0},{opacity:0}], duration, delay);
   animate(face, [
-    { translate: `${dx}px ${dy}px`, scale: start, rotate: '-9deg', opacity: dealing ? 0 : 1 },
-    { translate: `${dx * .47}px ${dy * .47 - arc}px`, scale: 1.1, rotate: '4deg', opacity: 1, offset: .46 },
+    { translate: `${dx}px ${dy}px`, scale: start, rotate: '-9deg', transform:flip?'perspective(600px) rotateY(88deg)':getComputedStyle(node).transform, opacity: dealing ? 0 : 1 },
+    { translate: `${dx * .47}px ${dy * .47 - arc}px`, scale: 1.1, rotate: '4deg', transform:'perspective(600px) rotateX(14deg) rotateY(-8deg)', opacity: 1, offset: .46 },
     { translate: '0px 2px', scale: .98, rotate: '0deg', offset: .87 },
     { translate: '0px 0px', scale: 1, rotate: '0deg' }
   ], duration, delay, true);
@@ -106,7 +107,7 @@ export function restoreCards(previous, event) {
   if (finished) table.querySelector('.has-turn')?.classList.remove('has-turn');
   const localTurn = !finished && (!!hand.querySelector('.playable') || !stock.disabled);
   table.classList.toggle('local-turn', localTurn);
-  if (localTurn) table.querySelector('.original-own .original-name').prepend('نوبتك  ◆  ');
+  if (localTurn && !table.classList.contains('salon')) table.querySelector('.original-own .original-name').prepend('نوبتك  ◆  ');
   const ronda = table.classList.contains('original-ronda');
   const opening = !previous.backs || (ronda && previous.status.split('·')[0] !== table.querySelector('.original-status').textContent.split('·')[0]);
   const reduced = reducedMotion.matches || document.hidden || document.body.classList.contains('quiet-effects') || document.body.dataset.cardMotion === 'false';
@@ -124,7 +125,10 @@ export function restoreCards(previous, event) {
   }
   const cards = [...hand.children];
   cards.forEach((node, i) => {
-    const angle = cards.length > 5 ? 0 : (i - (cards.length - 1) / 2) * 3;
+    const spread = cards.length>8 ? 0 : 8;
+    const f = (i - (cards.length - 1) / 2) / Math.max(1,(cards.length - 1) / 2);
+    const angle = f * spread;
+    node.style.setProperty('--curve', (spread * f * f) + '%');
     node.style.setProperty('--tilt', angle + 'deg');
   });
   if (!opening) hand.scrollLeft = previous.scroll;

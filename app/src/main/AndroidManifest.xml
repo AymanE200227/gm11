@@ -10,7 +10,7 @@
     <application
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
-        android:icon="@drawable/app_emblem"
+        android:icon="@drawable/lama"
         android:label="@string/app_name"
         android:resizeableActivity="true"
         android:supportsRtl="true"
