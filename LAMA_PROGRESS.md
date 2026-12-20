@@ -97,3 +97,9 @@ Blender fixed-camera review output/fixed.mp4 combines six ground-final clips and
 9. PARTIAL. Run arcade on 3113 then node scripts/emerald-server.mjs. Review at 34127 /games/subway-runner/index-648.html?route=kasbah&quality=high. scripts/qa-emerald.mjs with PLAYWRIGHT_PATH. Edge 405x878 output/playwright/emerald-1797800763783. Run, Jump, Sprint, Slide confirmed. Synthetic idle is first Throw pose. Runtime uses original street, horizontal movement belongs to simulation. Verify foot speed and jacket seams.
 10. NOT TESTED. 30 minute device, thermal, timing and stability matrix required.
 11. HOLD. No authorization to publish. Keep review route separate.
+
+## P0 daylight integration
+1. The review server previously changed only the athlete resolver. Kasbah still called createDawn. Local review on 34129 now builds daylightStreet for Kasbah. Standard lobby and Android remain unchanged.
+2. Blender daylight-export.py wrote 15 modules from daylight.blend to output/street/modules. Review loads 14 verified modules, retaining the gameplay coin. Keep 3113 running and launch node scripts/emerald-server.mjs. Local generated assets required.
+3. Edge 405x878 evidence output/playwright/emerald-1797801640487. Four clips passed. 27 targeted tests passed. Earlier low check emerald-1797801560996 predates final placement changes.
+4. Open issues include horizon gaps, pavement parity, vintage tram, residual car and bar props, separate opponents, slide recovery and clothing, low device budget, replay and network validation. No release.
