@@ -70,3 +70,30 @@ All evidence directories above are in output/playwright. Historical snapshots in
 - PASS 284 Node tests, dry run and diff check. Served app, arcade, cover, bundle, GLB matched disk. Pins a526e8deed3c. No deployment. UnityReview only, glTFast imported four clips and bindings on SaleTramLine, logs in output/playwright/lama-dawn-1797762701863. Unity training is still the existing pair drill plus Rodin escape player, guard and boost, not 1v3 parity.
 - Continue with the unavailable separate Catch and Run roadmap and video links when supplied, detailed tram/cloth and shadow refinement, additional clips, actual online powers, Unity group practice and mobile profiling. No approval for unrelated protected changes.
 Unity headless Play Mode kasbah-play.log reached 7.12 m, active skinned mesh, lane 1, pause and resume. UnityEditor.Search.SearchInit.IndexationOnStartup raised ArgumentOutOfRangeException separately. Smoke test passed, no Unity visual sign-off. To rerun copy unity/RabatTraining/KasbahSmoke.cs into review Editor folder and execute KasbahSmoke.Start in batch without -quit.
+
+## Visual correction
+1. Audit Kasbah GLB independently because kasbah-athlete.js loads it directly. Require anatomy, loops, fitted rig, weight and four-view review.
+2. Require six recorded actions and transition/contact checks.
+3. Review one textured Moroccan street with baked detail and LOD.
+4. Only integrate approved assets and capture portrait gameplay.
+5. Compare live frames to art direction and correct deviations.
+6. Verify physical mobile frame times and gameplay before expansion.
+Gate 1 candidate f7858ad1-a686-4c3f-8769-a2ef793c7750 from runner_emerald.png only. Independent Blender review before skinning because Kasbah uses an imported rig.
+Rig a4f9351c-1fec-4461-8dc9-0d23dedb542c. Blender 5.1 scripts/emerald-fit.py limited and normalized weights for output/runner-review/emeraldRig/review.blend and review.glb. Static flexion only. Inspect hip folds, elbow placement and joint loops before animation approval.
+Emerald v2 isolated Blender fit and six motion checks. Hyper3D rig a4f9351c-1fec-4461-8dc9-0d23dedb542c human presets 200,118,047,048,064,218. Original game assets unchanged.
+output/emerald-v2/athlete.blend and emerald.glb. 26516 quads of 31418 faces before export, zero nonmanifold edges or zero area faces. 6 actions, six-actions.mp4 decoded. Contact sheet inspected. Pending world-space foot tests, joint deformation and transition review, runtime playback and license check. No integration.
+Blender fixed-camera review output/fixed.mp4 combines six ground-final clips and blend-fix/RunToSprint.mp4. Latest master output/blend-fix/ground.blend, after.json contact metrics use median displacement on low shoe vertices, skip deliberate skid. Recheck individual feet, clipping, transitions and baked GLB parity before approval. Gate 3 isolated scripts/medina-review.py references adjacent Prepared models, license and mobile validation pending.
+
+## Advanced production checklist — local review only
+0. PARTIAL. claude/fable52-lama-evolution. Preserve protected originals. Roadmap absent at root. Video references unresolved.
+1. PARTIAL. output/blend-fix/ground.blend exported to emerald.glb via scripts/emerald-export.py. Seven actions. Blender corrective smoothing is not guaranteed in GLB. Independent contact script emerald-feet.py produced feet.json. Investigate left slide frame 39, recovery and sprint toe movement. Complete intersecting clothing, action interruption and impact transitions before more characters.
+2. PARTIAL. scripts/emerald-inventory.py generated output/blend-fix/assets.json for 148 prepared GLBs. Provisional categories only. Check licenses, pivots, vintage tram, articulated gauntlet.
+3. OPEN. output/street/daylight.blend still separate. Correct street depth, palm silhouettes, tram, inconsistent facade density and baked lighting.
+4. OPEN. Research rendering capabilities and licenses before optional GPU experiments.
+5. OPEN. Profile WebGL2 and establish adaptive quality, LOD and compression baselines.
+6. PARTIAL. 27 Kasbah/Hunt tests passed. Multiplayer jitter and full ability fairness still open.
+7. OPEN. VFX pooling, shield and catcher readability.
+8. OPEN. Synchronized footfalls, audio mix and interruption.
+9. PARTIAL. Run arcade on 3113 then node scripts/emerald-server.mjs. Review at 34127 /games/subway-runner/index-648.html?route=kasbah&quality=high. scripts/qa-emerald.mjs with PLAYWRIGHT_PATH. Edge 405x878 output/playwright/emerald-1797800763783. Run, Jump, Sprint, Slide confirmed. Synthetic idle is first Throw pose. Runtime uses original street, horizontal movement belongs to simulation. Verify foot speed and jacket seams.
+10. NOT TESTED. 30 minute device, thermal, timing and stability matrix required.
+11. HOLD. No authorization to publish. Keep review route separate.
