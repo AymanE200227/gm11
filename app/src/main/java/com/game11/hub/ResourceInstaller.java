@@ -89,7 +89,7 @@ final class ResourceInstaller {
                     long size = entry.getLong("size");
                     File file = ResourceFiles.resolve(directory, path);
                     if (!ResourceFiles.valid(file, size, sha) && !ResourceFiles.reuse(directory,path,size,sha)) {
-                        if (directory.getUsableSpace() < size + 8L * 1024 * 1024) throw new IOException("Insufficient storage");
+                        if (directory.getUsableSpace() < ResourceFiles.pendingBytes(file, size) + 8L * 1024 * 1024) throw new IOException("Insufficient storage");
                         final long before = complete;
                         URI source = path.startsWith("games/") ? new URI("https://game11-downloads.game11.workers.dev") : uri;
                         URL url = new URI(source.getScheme(), null, source.getHost(), source.getPort(), "/" + path, null, null).toURL();

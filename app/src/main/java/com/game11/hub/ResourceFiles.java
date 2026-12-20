@@ -60,19 +60,42 @@ final class ResourceFiles {
         }
         return false;
     }
+    static long pendingBytes(File file, long size) {
+        long partial = new File(file.getPath() + ".part").length();
+        return partial < size ? size - partial : size;
+    }
     static void download(URL url, File file, long size, String sha, Progress progress) throws Exception {
         if (!sha.matches("[a-f0-9]{64}") || size < 0 || size > 64L * 1024 * 1024) throw new IOException("Invalid asset metadata");
         if (!file.getParentFile().isDirectory() && !file.getParentFile().mkdirs()) throw new IOException("Cannot create resource folder");
         File part = new File(file.getPath() + ".part");
+        // A retry can follow a process exit between sync and atomic installation.
+        if (valid(part, size, sha)) {
+            if (!part.renameTo(file)) throw new IOException("Cannot install verified resource");
+            return;
+        }
+        long offset = size - pendingBytes(file, size);
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout(20000);
         connection.setReadTimeout(30000);
         connection.setRequestProperty("Accept-Encoding", "identity");
+        if (offset > 0) connection.setRequestProperty("Range", "bytes=" + offset + "-");
         try {
-            if (connection.getResponseCode() != 200) throw new IOException("Download HTTP " + connection.getResponseCode());
-            long received = 0;
-            try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(part)) {
+            int status = connection.getResponseCode();
+            if (status == 200) {
+                offset = 0; // A full response replaces the prefix.
+            } else if (status == 206 && offset > 0) {
+                String expected = "bytes " + offset + "-" + (size - 1) + "/" + size;
+                if (!expected.equals(connection.getHeaderField("Content-Range"))) {
+                    part.delete();
+                    throw new IOException("Unexpected resource range");
+                }
+            } else {
+                if (status == 416) part.delete();
+                throw new IOException("Download HTTP " + status);
+            }
+            long received = offset;
+            try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(part, offset > 0)) {
                 byte[] buffer = new byte[65536]; int n;
                 while ((n = input.read(buffer)) != -1) {
                     if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
@@ -82,12 +105,15 @@ final class ResourceFiles {
                 }
                 output.getFD().sync();
             }
-            if (!valid(part, size, sha)) throw new IOException("Resource integrity check failed");
+            if (received < size) throw new EOFException("Incomplete resource");
+            if (!valid(part, size, sha)) {
+                part.delete();
+                throw new IOException("Resource integrity check failed");
+            }
             // Atomic replacement keeps an interrupted download from becoming usable.
             if (!part.renameTo(file)) throw new IOException("Cannot install verified resource");
         } finally {
             connection.disconnect();
-            if (part.exists()) part.delete();
         }
     }
 }

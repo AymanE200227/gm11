@@ -32,6 +32,7 @@ function removeFromGame(store,room,id) {
   } else if(room.status==='playing') {
     const seat=room.players.indexOf(id);
     if(room.kind==='among') {if(room.game.members[seat].left)return;amongMove(room.game,seat,{type:'leave'});room.deadline=amongDeadline(room.game);}
+    else if(room.kind==='hunt'){if(room.game.members[seat].left)return;forfeit(room.game,seat);room.deadline=Date.now()+500;}
     else {if(room.game.out.includes(seat))return;forfeit(room.game,seat);room.deadline=Date.now()+90000;}
     room.version++;store.settle(room,'moderation');
   }
@@ -77,7 +78,7 @@ function moderateUser(store, actor, body) {
     for(const room of Object.values(store.state.rooms)) {
       if(room.voice)delete room.voice[user.id];
       if(room.signals)room.signals=room.signals.filter(s=>s.from!==user.id&&s.to!==user.id);
-      if(body.action==='gameBan'){removeFromGame(store,room,user.id);continue;}
+      if(body.action==='gameBan'||(body.action==='ban'&&room.kind==='hunt')){removeFromGame(store,room,user.id);continue;}
       if(body.action!=='ban'||!room.players.includes(user.id))continue;
       if(room.status==='waiting') {
         room.players=room.players.filter(id=>id!==user.id);room.version++;

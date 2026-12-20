@@ -19,7 +19,11 @@ test('clone: multiplier expiry never removes earned points and pause freezes sim
 test('clone: jetpack is immune to ground obstacles, expires, and lands without penetrating the floor',()=>{const s=run();s.jetpack=.6;tick(s,30,[train]);assert.equal(s.phase,'playing');assert.ok(s.y>40);tick(s,180);assert.equal(s.jetpack,0);assert.equal(s.y,0);});
 test('arcade lists the publishable Moroccan game in portrait alongside the existing games',async()=>{
   const {arcadeGames}=await import('../web/arcade.js');
-  assert.deepEqual(Object.keys(arcadeGames),['moroccan-pool','palace-chess','palace-parcheesi','palace-xo','gladihoppers','subway-runner','game11-arena','sale-tram-unity']);
+  assert.deepEqual(Object.keys(arcadeGames),['moroccan-pool','palace-chess','palace-parcheesi','palace-xo','gladihoppers','subway-runner','kasbah','rabat-dawn','atlas-duel','game11-arena','sale-tram-unity']);
+  assert.equal(arcadeGames['rabat-dawn'].route,'dawn');
+  assert.equal(arcadeGames['rabat-dawn'].entry,'/games/subway-runner/index-648.html');
+  assert.equal(arcadeGames['atlas-duel'].entry,'/games/game11-arena/index-duel.html');
+  assert.equal(arcadeGames['atlas-duel'].landscape,true);
   assert.equal(arcadeGames['moroccan-pool'].localPath,'/pool-practice.html');
   assert.equal(arcadeGames['sale-tram-unity'].portrait,true);
   assert.equal(arcadeGames['sale-tram-unity'].landscape,false);

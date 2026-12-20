@@ -9,6 +9,9 @@ export const arcadeGames = {
   'palace-xo':{title:'إكس أو 4 × 4',studio:'تدريب محلي · جوج فنفس الجهاز',hint:'4 فالصف تربح · بلا كوينز',landscape:false,appMode:'xo',image:'/images/palace/palace-xo-4x4.png'},
   gladihoppers:{title:'المبارزين',studio:'Gladihoppers · Dreamon Studios',hint:'اللعبة الأصلية · تحكم باللمس',landscape:true,image:'/images/gladihoppers.png'},
   'subway-runner':{title:'ألف ليلة وليلة',studio:'مطاردة المدينة',hint:'جري فالمدينة بالليل',landscape:false,image:'/images/medina-cover-v1.webp'},
+  'kasbah':{title:'مطاردة القصبة',studio:'تدريب · واحد ضد ثلاثة',hint:'الدرع و السرعة · 1 ضد 3',landscape:false,image:'/images/kasbah.webp',entry:'/games/subway-runner/index-648.html',route:'kasbah'},
+  'rabat-dawn':{title:'شروق الرباط',studio:'جري فمسار الترام · تدريب فابور',hint:'دُوز بين السويقات مع الشروق',landscape:false,image:'/images/rabat-dawn.webp',entry:'/games/subway-runner/index-648.html',route:'dawn'},
+  'atlas-duel':{title:'مبارزة الأطلس',studio:'مبارزة جديدة · تدريب فابور',hint:'صدّ فالوقت وردّ الضربة',landscape:true,image:'/images/atlas-arena-cover-v1.webp',entry:'/games/game11-arena/index-duel.html'},
   'game11-arena':{title:'حلبة الأطلس',studio:'Lama marocaine Arena · تدريب',hint:'مبارزة بالسيف والترس',landscape:true,image:'/images/atlas-arena-cover-v1.webp'},
   'sale-tram-unity':{title:'سلا · نسخة Unity',studio:'Lama marocaine · Unity',hint:'جري فالترام · بلا كوينز',landscape:false,portrait:true,image:'/images/moroccan-rail-runner.webp',runnerPath:'/games/moroccan-rail-runner/unity-sale/index.html'},
 };
@@ -89,8 +92,9 @@ export class Arcade {
     const message=typeof reason==='string'&&Object.hasOwn(loadingErrors,reason)?loadingErrors[reason]:'ما قدرناش نحملو اللعبة. راجع الاتصال وعاود جرّب.';
     box.hidden=false;box.innerHTML=`<p>${message}</p><button class="secondary" data-arcade-retry>${this.icon('RotateCcw')}نعاود المحاولة</button>`;
   }
-  async open(id='gladihoppers') {
-    const g=arcadeGames[id];if(!g)return;
+  async open(id='gladihoppers',training) {
+    const drill=id==='subway-runner'&&['runner','catcher'].includes(training)&&this.getBots?.()!==false;
+    const g=drill?{...arcadeGames['rabat-dawn'],studio:training==='runner'?'تدريب مجاني · نهرب':'تدريب مجاني · نطارد'}:arcadeGames[id];if(!g)return;
     const generation=++this.generation;
     if(this.canLaunch&&!(await this.canLaunch()))return;
     if(generation!==this.generation)return;
@@ -103,13 +107,16 @@ export class Arcade {
     const character=validRunnerCharacter(this.getCharacter?.())?this.getCharacter():DEFAULT_RUNNER;
     const path=g.localPath ?? g.runnerPath ?? (g.appMode ? '/palace-practice.html' : `/games/${id}/${["subway-runner","game11-arena"].includes(id)?"index-648.html":"index.html"}`);
     const url=new URL(path,this.origin);
+    if(g.entry)url.pathname=g.entry;
+    if(g.route)url.searchParams.set('route',g.route);
+    if(drill)url.searchParams.set('training',training);
     if(!g.runnerPath)url.searchParams.set('quality',quality);
     if(g.appMode)url.searchParams.set('game',g.appMode);
     if(!g.runnerPath){
       url.searchParams.set('character',character);
       url.searchParams.set('bots',this.getBots?.()===false?'0':'1');
     }
-    if(id==='subway-runner'){
+    if(id==='subway-runner'||id==='rabat-dawn'){
       url.searchParams.set('track',this.getRunnerTrack?.()||'night-market');
       for(const [key,clip] of Object.entries(medinaAnimations(this.getMedinaAnimations?.())))url.searchParams.set('anim-'+key,clip);
     }

@@ -22,8 +22,10 @@ if(process.env.QA_ENTRY){
     args:lama?['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']:[]});
   try{
     const polish=process.argv.includes('--polish');
+    const rounds=process.argv.includes('--rounds');
+    const hunt=process.argv.includes('--hunt');
     const salon=process.argv.includes('--salon');
-    for(const old of salon||lama||polish||process.argv.includes('--pool')?[false]:[true,false]){
+    for(const old of rounds||hunt||salon||lama||polish||process.argv.includes('--pool')?[false]:[true,false]){
       const root=old?dir:process.cwd();
       if(old){
         for(const folder of ['server','web']){
@@ -37,7 +39,7 @@ if(process.env.QA_ENTRY){
         fs.copyFileSync('web/pool-cover.svg',path.join(root,'web/pool-cover.svg'));
       }
       const child=fork(new URL(import.meta.url),[],{silent:true,execArgv:['--experimental-sqlite'],
-        env:{...process.env,PORT:'0',HOST:'127.0.0.1',DATA_DIR:path.join(dir,old?'old':'current'),QA_ENTRY:path.join(root,'server/index.js')}});
+        env:{...process.env,PORT:hunt?'3112':'0',HOST:'127.0.0.1',DATA_DIR:path.join(dir,old?'old':'current'),QA_ENTRY:path.join(root,'server/index.js')}});
       child.stderr.pipe(process.stderr);
       const pages=[];
       try{
@@ -51,9 +53,9 @@ if(process.env.QA_ENTRY){
           if(data.token)localStorage.setItem('game11-token:'+location.origin,data.token);
           return data;
         },[route,body]);
-        const poolOnly=salon||lama||polish||process.argv.includes('--pool');
+        const poolOnly=rounds||hunt||salon||lama||polish||process.argv.includes('--pool');
         const errors=[];
-        for(let i=0;i<(salon?4:poolOnly?2:10);i++){
+        for(let i=0;i<(hunt?(process.argv.includes("--five")?5:3):rounds||salon?4:poolOnly?2:10);i++){
           const p=await browser.newPage({hasTouch:i===1,viewport:{width:412,height:890}});
           pages.push(p);
           p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)});
@@ -79,7 +81,9 @@ if(process.env.QA_ENTRY){
             assert.ok(Object.values(end.payouts).every(v=>v===10));
           }
         }
-        if(salon)await (await import('./qa-salon.mjs')).salonQA({pages,url,api,dir});
+        if(rounds)await (await import('./qa-full-rounds.mjs')).fullRounds({api,pages,url});
+        else if(hunt)await (await import('./qa-hunt.mjs')).huntQA({pages,url,api,dir});
+        else if(salon)await (await import('./qa-salon.mjs')).salonQA({pages,url,api,dir});
         else if(lama)await (await import('./qa-lama.mjs')).matchQA({pages,url,api,dir});
         else if(polish)await polishQA({pages,url,api,dir,step});
         else if(!old&&!process.argv.includes('--among'))await poolQA({pages,url,api,dir});

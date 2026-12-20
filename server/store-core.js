@@ -9,10 +9,26 @@ import {reconcileTournaments} from './tournaments.js';
 import {createChase,createRace,advanceChase,chaseInput,chaseView} from '../web/chase-simulation.js';
 import {validRunnerCharacter,DEFAULT_RUNNER,runnerSkin} from '../web/runner-character-catalog.js';
 import {createArena,advanceArena,arenaInput,arenaView,arenaWeapons,arenaGear,arenaStyles} from '../web/arena-simulation.js';
+import {HUNT,createHunt,advanceHunt,huntInput,huntView,huntLeave,startHuntIfReady} from '../web/hunt-simulation.js';
 import {medinaAnimations} from '../web/medina-animation-catalog.js';
 import { transferRecipients } from './coin-payments.js';
 import { isPalaceOnline, palaceOnlineModes } from '../web/palace-online-modes.js';
-const realtime={chase:{create:()=>createChase(randomInt(1,0x7fffffff),randomInt(2)),advance:advanceChase,input:chaseInput,view:chaseView},race:{create:()=>createRace(randomInt(1,0x7fffffff)),advance:advanceChase,input:chaseInput,view:chaseView},arena:{create:()=>createArena(),advance:advanceArena,input:arenaInput,view:arenaView}};
+const realtime={
+  chase:{create:()=>createChase(randomInt(1,0x7fffffff),randomInt(2)),advance:advanceChase,input:chaseInput,view:chaseView},
+  race:{create:()=>createRace(randomInt(1,0x7fffffff)),advance:advanceChase,input:chaseInput,view:chaseView},
+  arena:{create:()=>createArena(),advance:advanceArena,input:arenaInput,view:arenaView},
+  hunt:{create:n=>createHunt(randomInt(1,0x7fffffff),Date.now(),false,n),advance:advanceHunt,input:huntInput,view:huntView}
+};
+
+function advanceRealtime(r,now){
+  const g=r.game;
+  if(g.startedAt===null&&now-(r.started||r.created)>120000){
+    g.draw=true;g.reason='loading-timeout';
+    if(r.kind==='hunt')g.phase='finished';
+    return;
+  }
+  realtime[r.kind].advance(g,now);
+}
 
 const fail = message => { throw Error(message); };
 export class StoreCore {
@@ -68,7 +84,7 @@ export class StoreCore {
     return session.user;
   }
   publicUser(u) { return { progression: progress(u, this.isAdmin(u.id)), id: u.id, name: u.name, coins: u.coins, wins: u.wins, losses: u.losses, gamesPlayed: gamesPlayed(u), winRate: Math.round(winRate(u) * 100), badge: badgeFor(u), badgeSource: badgeSource(u), points: u.points, history: u.history, avatar: u.avatar || '', bio: u.bio || '', avatarColor: u.avatarColor || 'teal', avatarIcon: u.avatarIcon || 'UserRound', streak: u.streak || 0, blocked: u.blocked || [], isAdmin: this.isAdmin(u.id), mute: this.restricted(u.id, 'mute') }; }
-  active(id) { return Object.values(this.state.rooms).find(r => r.players.includes(id) && r.status !== 'finished' && r.status !== 'cancelled' && !(r.kind==='among' && r.game?.members[r.players.indexOf(id)]?.left)); }
+  active(id) { return Object.values(this.state.rooms).find(r => r.players.includes(id) && r.status !== 'finished' && r.status !== 'cancelled' && !(['among','hunt'].includes(r.kind) && r.game?.members[r.players.indexOf(id)]?.left)); }
   summary(r) { return { id: r.id, kind: r.kind, capacity: r.capacity, count: r.players.length, status: r.status, host: this.state.users[r.players[0]]?.name, private: r.private, ...(isPalaceOnline(r.kind) ? { free: true } : {}) }; }
   // Visible lobby/navigation polling also confirms presence in a running ship round.
   // An explicit departure or an expired heartbeat cannot be undone by a later poll.
@@ -92,7 +108,16 @@ export class StoreCore {
     if (!r || !r.players.includes(id)) fail('Table introuvable');
     if(realtime[r.kind]&&r.status==='playing') {
       const seat=r.players.indexOf(id),now=Date.now();
-      if(now-r.game.members[seat].seen>5000)this.commit(()=>{this.state.rooms[code].game.members[seat].seen=now;});
+      if(now-r.game.members[seat].seen>5000&&!r.game.members[seat].left)this.commit(()=>{
+        const current=this.state.rooms[code];
+        // Never resurrect an expired Hunt seat with the first late heartbeat.
+        if(current.kind==='hunt'){
+          advanceRealtime(current,now);
+          this.settle(current,current.game.reason);
+          if(current.status!=='playing'||current.game.members[seat].left)return;
+        }
+        current.game.members[seat].seen=now;
+      });
     }
     this.touchAmong(r, id);
     // commit() replaces the state object; return the current deadline and snapshot.
@@ -107,9 +132,9 @@ export class StoreCore {
       if (this.restricted(id, 'gameBan')) fail('اللعب موقوف لهاد الحساب. تواصل مع الدعم.');
       if (this.active(id)) fail('Vous avez deja une table');
       const free = isPalaceOnline(body.kind);
-      if (!free && !['carta', 'ronda', 'dama', 'tictactoe', 'among','chase','race','arena'].includes(body.kind)) fail('Jeu inconnu');
+      if (!free && !['carta', 'ronda', 'dama', 'tictactoe', 'among','chase','race','arena','hunt'].includes(body.kind)) fail('Jeu inconnu');
       const capacity = Number(body.capacity);
-      if (free ? capacity !== palaceOnlineModes[body.kind] : body.kind === 'among' ? !Number.isInteger(capacity) || capacity < 4 || capacity > 10 : ![2, 3, 4].includes(capacity) || (body.kind !== 'carta' && capacity !== 2)) fail('Nombre de joueurs invalide');
+      if (free ? capacity !== palaceOnlineModes[body.kind] : body.kind === 'among' ? !Number.isInteger(capacity) || capacity < 4 || capacity > 10 : body.kind === 'hunt' ? !Number.isInteger(capacity) || capacity < HUNT.minCapacity || capacity > HUNT.maxCapacity : ![2, 3, 4].includes(capacity) || (body.kind !== 'carta' && capacity !== 2)) fail('Nombre de joueurs invalide');
       if (!free && this.state.users[id].coins < 10) fail('Il faut 10 pieces');
       let code; do { code = randomInt(100000, 1000000).toString(); } while (this.state.rooms[code]);
       if(body.kind==='pool' && !['direct','indirect','7-8'].includes(body.poolRule??'direct'))throw Error('قانون غير صالح');
@@ -134,9 +159,15 @@ export class StoreCore {
         if (!free && r.players.some(p => this.state.users[p].coins < 10)) fail('Solde insuffisant');
         if (!free) r.players.forEach(p => { this.state.users[p].coins -= 10; });
         r.pot = free ? 0 : 10 * r.capacity; r.status = 'playing';r.started=Date.now();
-        r.game = realtime[r.kind]?realtime[r.kind].create():createGame(r.kind, r.capacity);
+        r.game = realtime[r.kind]?realtime[r.kind].create(r.capacity):createGame(r.kind, r.capacity);
         if(r.kind==='pool') r.game.pool.rule=r.poolRule;
-        if(realtime[r.kind])r.game.members.forEach((p,i)=>{p.seen=Date.now();if(['chase','race'].includes(r.kind)){const skin=this.state.users[r.players[i]].runnerCharacter;p.runnerCharacter=runnerSkin(skin);p.character=r.kind==='chase'&&p.role==='police'?'classic':p.runnerCharacter;}});
+        if(realtime[r.kind])r.game.members.forEach((p,i)=>{
+          p.seen=Date.now();
+          if(['chase','race','hunt'].includes(r.kind)){
+            p.runnerCharacter=runnerSkin(this.state.users[r.players[i]].runnerCharacter);
+            p.character=['catcher','police'].includes(p.role)?'classic':p.runnerCharacter;
+          }
+        });
         r.deadline = Date.now() + (realtime[r.kind]?500:90000);
       }
       return { id: code };
@@ -144,6 +175,7 @@ export class StoreCore {
   }
   settle(r, reason) {
     if (r.kind === 'among') return this.settleAmong(r);
+    if (r.kind === 'hunt') return this.settleSharedPot(r, r.game.winners.map(i => r.players[i]));
     if (r.status !== 'playing' || (r.game.winner === null && !r.game.draw)) return;
     r.status = 'finished'; r.reason = reason; r.deadline = null;
     r.winner = r.game.winner === null ? null : r.players[r.game.winner];
@@ -162,9 +194,12 @@ export class StoreCore {
     });
   }
   settleAmong(r) {
+    return this.settleSharedPot(r, r.players.filter((id, i) => r.game.members[i].role === r.game.winner && !r.game.members[i].left));
+  }
+  settleSharedPot(r, winners) {
     if (r.status !== 'playing' || (r.game.winner === null && !r.game.draw)) return;
     r.status = 'finished'; r.reason = r.game.reason; r.deadline = null;
-    r.winners = r.game.draw ? [] : r.players.filter((id, i) => r.game.members[i].role === r.game.winner && !r.game.members[i].left);
+    r.winners = r.game.draw ? [] : winners;
     r.winner = r.winners[0] || null; r.payouts = {};
     // Integer shares preserve every coin, with remainder coins assigned in seat order.
     const recipients = r.game.draw || !r.winners.length ? r.players : r.winners;
@@ -184,7 +219,7 @@ export class StoreCore {
       if (this.restricted(id, 'gameBan')) fail('اللعب موقوف لهاد الحساب. تواصل مع الدعم.');
       const r = this.state.rooms[code];
       if (!r || !r.players.includes(id)) fail('Table introuvable');
-      if (!['among','chase','race','arena'].includes(r.kind) && body.version !== r.version) fail('La partie a change. Reessayez.');
+      if (!['among','chase','race','arena','hunt'].includes(r.kind) && body.version !== r.version) fail('La partie a change. Reessayez.');
       if (r.kind === 'among' && r.status === 'waiting' && ['start', 'capacity'].includes(body.type)) {
         if(body.type==='start'&&this.state.gameSettings?.gamesMaintenance)fail('الألعاب موقوفة مؤقتاً للصيانة');
         if (r.players[0] !== id) fail('غير مول الطابلة يقدر يبدا ولا يبدل البلايص');
@@ -208,17 +243,23 @@ export class StoreCore {
       if (r.status !== 'playing') fail('Partie terminee');
       if(realtime[r.kind]) {
         const now=Date.now(),who=r.players.indexOf(id),g=r.game;
-        realtime[r.kind].advance(g,now);
+        advanceRealtime(r,now);
         if(g.winner!==null||g.draw){this.settle(r,g.reason);return {ok:true};}
-        if(body.type==='leave'){g.winner=1-who;g.reason='abandon';}
+        if(body.type==='leave'){if(r.kind==='hunt')huntLeave(g,who,now);else{g.winner=1-who;g.reason='abandon';}}
         else if(body.type==='ready') {
           if(r.kind==='arena'&&!g.ready[who]){if(!Object.hasOwn(arenaWeapons,body.weapon)||!Object.hasOwn(arenaGear,body.gear)||body.style!==undefined&&!Object.hasOwn(arenaStyles,body.style))fail('Invalid arena loadout');g.members[who].weapon=body.weapon;g.members[who].gear=body.gear;g.members[who].style=body.style||'atlas';}
           g.ready[who]=true;g.members[who].seen=now;
-          if(g.ready.every(Boolean)&&g.startedAt===null)g.startedAt=now+3500;
+          if(r.kind==='hunt')startHuntIfReady(g,now);
+          else if(g.ready.every(Boolean)&&g.startedAt===null)g.startedAt=now+3500;
         } else if(body.type==='input')realtime[r.kind].input(g,who,body.command,body.seq,now);
         else if(body.type==='inputs'){
           if(!Array.isArray(body.inputs)||body.inputs.length<1||body.inputs.length>4)fail('Invalid input batch');
-          for(const input of body.inputs){if(!input||typeof input!=='object')fail('Invalid input batch');realtime[r.kind].input(g,who,input.command,input.seq,now);}
+          for(const input of body.inputs){
+            if(!input||typeof input!=='object')fail('Invalid input batch');
+            realtime[r.kind].input(g,who,input.command,input.seq,now);
+            // A final grab settles immediately. Trailing gestures cannot undo it.
+            if(r.kind==='hunt'&&g.phase==='finished')break;
+          }
         }
         else fail('Invalid chase action');
         r.version++;r.deadline=now+500;this.settle(r,g.reason);return {ok:true};
@@ -249,14 +290,12 @@ export class StoreCore {
       for (const r of Object.values(this.state.rooms)) {
         if (r.status === 'playing' && r.deadline <= now) {
           if(realtime[r.kind]) {
-            const g=r.game;realtime[r.kind].advance(g,now);
-            if(g.winner===null&&!g.draw) {
-              if(g.startedAt===null&&now-(r.started||r.created)>120000){g.draw=true;g.reason='loading-timeout';}
-              else if(g.startedAt!==null) {
-                const missing=g.members.map(p=>now-p.seen>20000);
-                if(missing.every(Boolean)){g.draw=true;g.reason='disconnect';}
-                else if(missing.some(Boolean)){g.winner=missing[0]?1:0;g.reason='disconnect';}
-              }
+            const g=r.game;advanceRealtime(r,now);
+            if(g.winner===null&&!g.draw&&g.startedAt!==null&&r.kind!=='hunt') {
+              // Hunt resolves its own N-seat disconnect grace inside advanceHunt.
+              const missing=g.members.map(p=>now-p.seen>20000);
+              if(missing.every(Boolean)){g.draw=true;g.reason='disconnect';}
+              else if(missing.some(Boolean)){g.winner=missing[0]?1:0;g.reason='disconnect';}
             }
             r.version++;r.deadline=now+500;this.settle(r,g.reason);
           }

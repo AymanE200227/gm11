@@ -64,11 +64,13 @@ function phaseDeadline(g) {
     g.sabotage?.kind === 'reactor' ? g.sabotage.until : Infinity);
 }
 export function amongTick(g, now = Date.now()) {
-  // Keep disconnects batched, but never apply later losses across an earlier deadline.
-  // Resolve each crossed deadline in order: a phase transition can expose another
-  // deadline (for example a reactor expiry) that must win over later heartbeats.
   while (g.winner === null && !g.draw) {
-    const at = Math.min(now, phaseDeadline(g));
+    // Preserve the full-table abandonment refund within a phase. If anyone
+    // remains connected, process losses chronologically, batching only ties.
+    // A late server wakeup must not change parity or the eligible winning team.
+    const horizon = Math.min(now, phaseDeadline(g));
+    const abandoned = g.members.every(p => p.left || horizon - p.lastSeen >= 120000);
+    const at = abandoned ? horizon : Math.min(horizon, amongDeadline(g));
     resolveTick(g, at);
     if (at >= now) break;
   }
@@ -158,14 +160,16 @@ export function viewAmong(g, who) {
   const radius = !p.alive ? 30 : g.sabotage?.kind === 'lights' && p.role === 'crew' ? 2 : 5;
   const crew = g.members.filter(p => p.role === 'crew' && !p.left);
   return { kind: 'among', phase: g.phase, winner: g.winner, draw: g.draw, reason: g.reason,
-    out: g.out, turn: 0, expires: g.expires, sabotage: g.sabotage, sabotageReady: p.role === 'impostor' ? g.sabotageReady : null,
+    out: g.out, turn: 0, expires: g.expires,
+    sabotage: g.sabotage ? { kind: g.sabotage.kind, until: g.sabotage.until } : null,
+    sabotageReady: p.role === 'impostor' ? g.sabotageReady : null,
     meetingReady: g.meetingReady, notice: g.notice,
     me: { ...p, lastSeen: undefined, lastMove: undefined }, radius,
     progress: { done: crew.reduce((n, p) => n + p.tasks.filter(station => p.completed.includes(station)).length, 0), total: crew.reduce((n, p) => n + p.tasks.length, 0) },
     members: g.members.map((m, i) => ({ seat: i, alive: m.alive, left: m.left,
       role: ended || i === who ? m.role : undefined,
-      ...(i === who || ended || (m.alive && visible(p, m, radius)) ? { x: m.x, y: m.y } : {}) })),
-    bodies: g.bodies.filter(b => visible(p, b, radius)),
+      ...(i === who || ended || (!p.left && m.alive && visible(p, m, radius)) ? { x: m.x, y: m.y } : {}) })),
+    bodies: p.left && !ended ? [] : g.bodies.filter(b => visible(p, b, radius)),
     meeting: g.meeting ? { caller: g.meeting.caller, body: g.meeting.body, discussUntil: g.meeting.discussUntil,
       until: g.meeting.until, voted: Object.keys(g.meeting.votes).map(Number), myVote: g.meeting.votes[who] } : null };
 }

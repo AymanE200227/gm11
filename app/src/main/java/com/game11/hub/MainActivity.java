@@ -154,9 +154,9 @@ public class MainActivity extends Activity {
                     String relative = path.substring(1);
                     InputStream input = relative.matches("^(audio|cards|images|models)/.*")
                         ? resources.open(relative) : getAssets().open(relative);
-                    String mime = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css"
+                    String mime = path.endsWith(".webm") ? "video/webm" : path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css"
                         : path.endsWith(".svg") ? "image/svg+xml" : path.endsWith(".glb") ? "model/gltf-binary" : path.endsWith(".wav") ? "audio/wav" : path.endsWith(".mp3") ? "audio/mpeg" : path.endsWith(".ogg") ? "audio/ogg" : path.endsWith(".json") ? "application/json" : path.endsWith(".gif") ? "image/gif" : path.endsWith(".png") ? "image/png" : path.endsWith(".webp") ? "image/webp" : path.endsWith(".txt") ? "text/plain" : "text/html";
-                    return new WebResourceResponse(mime, "UTF-8", input);
+                    return new WebResourceResponse(mime, mime.equals("video/webm") ? null : "UTF-8", input);
                 } catch (Exception error) { return missing(); }
             }
             private WebResourceResponse missing() {
@@ -246,7 +246,13 @@ public class MainActivity extends Activity {
         if (web != null) { web.evaluateJavascript("window.dispatchEvent(new Event('game11-native-pause'))", null); web.onPause(); }
         super.onPause();
     }
-    @Override protected void onResume() { super.onResume(); if (web != null) web.onResume(); }
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) {
+            web.onResume();
+            web.evaluateJavascript("window.dispatchEvent(new Event('game11-native-resume'))", null);
+        }
+    }
     @Override protected void onDestroy() {
         if (resources != null) resources.stop();
         if (pendingMicrophone != null) { pendingMicrophone.deny(); pendingMicrophone = null; }

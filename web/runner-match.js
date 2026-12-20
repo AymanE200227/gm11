@@ -1,8 +1,8 @@
 import {DEFAULT_RUNNER} from './runner-character-catalog.js';
 import {arenaCommands} from './arena-simulation.js';
 export function chaseShell(icon,room) {
-  const title={arena:'حلبة الأطلس',race:'سباق النقط',chase:'مطاردة المدينة'}[room.kind];
-  return `<main class="chase-page ${room.kind==='arena'?'arena-page':''}"><div class="table-top"><button class="icon-button" data-page="home" aria-label="نرجع" title="نرجع">${icon('ArrowRight')}</button><div><h2>${title}</h2><small dir="ltr">${room.id} · 1 vs 1</small></div><span class="pot-badge"><game-coin></game-coin>${room.pot}</span><button class="icon-button" data-do="leave" title="ننسحب" aria-label="ننسحب">${icon('LogOut')}</button></div><div id="chase-stage"></div><div class="chase-footer"><button class="secondary" data-do="table-chat">${icon('MessagesSquare')}دردشة الطابلة</button><button class="secondary" data-game="${room.kind}" id="chase-rematch" hidden>${icon('RotateCcw')}جولة جديدة</button><span id="chase-connection" role="status"></span></div></main>`;
+  const title={hunt:'مطاردة الفرقة',arena:'حلبة الأطلس',race:'سباق النقط',chase:'مطاردة المدينة'}[room.kind];
+  return `<main class="chase-page ${room.kind==='arena'?'arena-page':''}"><div class="table-top"><button class="icon-button" data-page="home" aria-label="نرجع" title="نرجع">${icon('ArrowRight')}</button><div><h2>${title}</h2><small dir="ltr">${room.id} · 1 vs ${room.kind==='hunt'?room.players.length-1:1}</small></div><span class="pot-badge"><game-coin></game-coin>${room.pot}</span><button class="icon-button" data-do="leave" title="ننسحب" aria-label="ننسحب">${icon('LogOut')}</button></div><div id="chase-stage"></div><div class="chase-footer"><button class="secondary" data-do="table-chat">${icon('MessagesSquare')}دردشة الطابلة</button><button class="secondary" data-game="${room.kind}" id="chase-rematch" hidden>${icon('RotateCcw')}جولة جديدة</button><span id="chase-connection" role="status"></span></div></main>`;
 }
 export class RunnerMatch {
   constructor({api,onRoom,notify}) {
@@ -10,18 +10,21 @@ export class RunnerMatch {
     addEventListener('message',e=>{
       if(!this.frame||e.source!==this.frame.contentWindow||e.origin!==this.origin)return;
       if(e.data?.type===`game11-${this.kind}-ready`)this.ready(e.data);
-      if(e.data?.type===`game11-${this.kind}-input`&&(this.kind==='arena'?arenaCommands:['left','right','jump','slide','catch']).includes(e.data.command)&&Number.isSafeInteger(e.data.seq)) {
+      if(e.data?.type===`game11-${this.kind}-input`&&(this.kind==='arena'?arenaCommands:this.kind==='hunt'?['left','right','jump','slide','catch','shoot']:['left','right','jump','slide','catch']).includes(e.data.command)&&Number.isSafeInteger(e.data.seq)) {
         if(this.queue.length>=8)return;
         this.queue.push({type:'input',command:e.data.command,seq:e.data.seq});if(!this.flushTimer)this.flushTimer=setTimeout(()=>{this.flushTimer=null;this.flush();},8);
       }
-      if(e.data?.type==='game11-arcade-ready')this.update(this.room);
+      if(e.data?.type==='game11-arcade-ready'){
+        this.update(this.room);
+        if(this.kind==='hunt'&&document.activeElement===document.body)this.frame.focus({preventScroll:true});
+      }
       if(e.data?.type==='game11-arcade-error')this.notify('ما قدرناش نشغلو الرسومات. تقدر تنسحب ولا تعاود تفتح الجولة.');
     });
   }
   mount(room) {
     this.stop();this.room=room;this.id=room.id;this.kind=room.kind;
     this.origin=['localhost','127.0.0.1'].includes(location.hostname)?'http://127.0.0.1:3113':'https://game11-downloads.game11.workers.dev';
-    this.frame=document.createElement('iframe');this.frame.title=this.kind==='arena'?'حلبة الأطلس · جوج لعابة':'مطاردة المدينة · جوج لعابة';
+    this.frame=document.createElement('iframe');this.frame.title=this.kind==='hunt'?'مطاردة الفرقة':this.kind==='arena'?'حلبة الأطلس · جوج لعابة':'مطاردة المدينة · جوج لعابة';
     const quality=['low','high'].includes(document.body.dataset.graphicsQuality)?document.body.dataset.graphicsQuality:'auto';
     const character=room.game.members[room.seat].character||DEFAULT_RUNNER;
     this.frame.src=this.origin+`/games/${this.kind==='arena'?'game11-arena':'subway-runner'}/index-648.html?online=1&mode=${this.kind}&quality=`+quality+'&character='+encodeURIComponent(character)+'&track='+encodeURIComponent(this.getSettings?.()?.runnerTrack||'night-market');
@@ -30,14 +33,24 @@ export class RunnerMatch {
     this.poll(this.generation);this.update(room);
   }
   update(room) {
-    if(!room||room.id!==this.id||this.room?.game.serverNow>room.game.serverNow)return;this.room=room;
+    if(!room||room.id!==this.id||room.version<this.room.version||
+       (room.version===this.room.version&&room.game.serverNow<this.room.game.serverNow))return false;
+    this.room=room;
     this.frame?.contentWindow?.postMessage({type:`game11-${this.kind}-state`,room},this.origin);
     const rematch=document.querySelector('#chase-rematch');if(rematch)rematch.hidden=room.status!=='finished';
+    const leave=document.querySelector('.chase-page [data-do="leave"]');
+    if(leave)leave.hidden=room.status==='finished';
+    return true;
   }
   async ready(data={}){
     if(this.readySent||!this.id||this.room.status!=='playing')return;
-    this.readySent=true;
-    try{await this.api(`/rooms/${this.id}/action`,{type:'ready',...(this.kind==='arena'?{weapon:data.weapon,gear:data.gear,style:data.style}:{})});}catch(e){this.readySent=false;this.notify(e.message);}
+    const generation=this.generation;this.readySent=true;clearTimeout(this.readyTimer);
+    try{await this.api(`/rooms/${this.id}/action`,{type:'ready',...(this.kind==='arena'?{weapon:data.weapon,gear:data.gear,style:data.style}:{})});}catch(e){
+      if(generation!==this.generation)return;
+      this.readySent=false;this.notify(e.message);
+      clearTimeout(this.readyTimer);
+      this.readyTimer=setTimeout(()=>this.ready(data),1500);
+    }
   }
   async flush() {
     if(this.sendingGeneration===this.generation||!this.id)return;const id=this.id,generation=this.generation;this.sendingGeneration=generation;
@@ -52,12 +65,12 @@ export class RunnerMatch {
       if(!document.hidden) {
         const sent=performance.now(),room=await this.api(`/rooms/${this.id}`);if(generation!==this.generation)return;
         room.transport={rtt:performance.now()-sent};
-        this.update(room);this.onRoom(room);
+        if(this.update(room))this.onRoom(room);
         const status=document.querySelector('#chase-connection');if(status)status.textContent='';
-        if(room.status==='finished')return;
+        if(this.room.status==='finished')return;
       }
     }catch {const status=document.querySelector('#chase-connection');if(status)status.textContent='كنرجعو الاتصال…';}
     if(generation===this.generation)this.timer=setTimeout(()=>this.poll(generation),150);
   }
-  stop(){this.generation++;clearTimeout(this.timer);clearTimeout(this.flushTimer);this.flushTimer=null;this.frame?.remove();this.frame=null;this.id=null;this.queue=[];this.readySent=false;}
+  stop(){this.generation++;clearTimeout(this.timer);clearTimeout(this.readyTimer);clearTimeout(this.flushTimer);this.flushTimer=null;this.frame?.remove();this.frame=null;this.id=null;this.queue=[];this.readySent=false;}
 }

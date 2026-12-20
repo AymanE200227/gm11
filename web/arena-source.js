@@ -7,11 +7,13 @@ import {createArena,advanceArena,arenaInput,arenaBot,arenaWeapons,arenaGear,aren
 import {GameAudio} from './game-audio-source.js';
 import {GameEffects} from './game-effects-source.js';
 import {arenaPose} from './arena-animation.js';
+import {createArenaContactLayer} from './arena-contact.js';
 import {GameClock} from './game-clock.js';
 import {HeldInput} from './held-input.js';
 const $=s=>document.querySelector(s),params=new URL(location.href).searchParams,online=params.get('online')==='1',low=params.get('quality')==='low',bots=params.get('bots')!=='0';
 const audio=new GameAudio(),menu=$('#menu'),start=$('#start'),held=new Map(),keys=new Map();
 const heldInput=new HeldInput();
+const applyContactLayer=createArenaContactLayer(low,matchMedia('(prefers-reduced-motion: reduce)'));
 let scene,camera,renderer,effects,frame=0,last=0,state='loading',game=null,seat=0,sequence=0,origin=null,authority=null,receivedAt=0,serverNow=0,pending=[],lastEvent=0,hudAt=0,pauseAt=0,lastCommand=null;
 const fighters=[],debris=[],physics=new CANNON.World({gravity:new CANNON.Vec3(0,-12,0)});physics.addBody(new CANNON.Body({mass:0,shape:new CANNON.Plane(),quaternion:new CANNON.Quaternion().setFromEuler(-Math.PI/2,0,0)}));
 const shapes={left:ArrowLeft,right:ArrowRight,jump:ArrowUp,attack:Swords,block:Shield,dodge:MoveRight};
@@ -107,6 +109,7 @@ function tick(t){frame=0;if(document.hidden)return;const dt=Math.max(0,Math.min(
     if(t>hudAt){hudAt=t+100;$('#clock').textContent=Math.max(0,Math.ceil((ARENA.duration-game.elapsed)/1000));for(const [i,p] of game.members.entries()){const el=$(`[data-seat="${i}"]`);el.querySelector('.health').value=p.hp;el.querySelector('.stamina').value=p.stamina;el.querySelector('strong').textContent=online?authority?.players[i]?.name||`المبارز ${i+1}`:i?'روبو التدريب':'نتا';}for(const b of document.querySelectorAll('[data-command]')){const p=game.members[seat];b.disabled=game.phase!=='running'||b.dataset.command==='attack'&&(p.stamina<18||game.elapsed-p.attackAt<arenaWeapons[p.weapon].cooldown)||b.dataset.command==='dodge'&&(p.stamina<28||game.elapsed-p.dodgeAt<1100);}}
   }
   const visual=game||createArena(0);if(!game){visual.members[0].style=$('#fighter-style').value;visual.members[1].style='sahara';}fighters.forEach((f,i)=>f.update(visual.members[i],visual,dt));effects.update(dt);physics.step(1/60,dt,3);for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.life-=dt;d.mesh.position.copy(d.body.position);d.mesh.quaternion.copy(d.body.quaternion);if(d.life<=0){physics.removeBody(d.body);scene.remove(d.mesh);d.mesh.geometry.dispose();d.mesh.material.dispose();debris.splice(i,1);}}
+  applyContactLayer(scene,fighters,game,authority?.game);
   if(game){const [a,b]=game.members,center=(a.x+b.x)/2,width=Math.abs(a.x-b.x)+3.4,portrait=camera.aspect<1;
     const distance=Math.max(portrait?8.5:6.8,width/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*camera.aspect));
     camera.position.x=THREE.MathUtils.damp(camera.position.x,center,6,dt);camera.position.z=THREE.MathUtils.damp(camera.position.z,distance,5,dt);camera.lookAt(camera.position.x,1.25,0);

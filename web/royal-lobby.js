@@ -13,9 +13,10 @@ const highlights = [
   ['الرونضة','شدّ الوراق وسْبق لــ 41','data-game="ronda"'],
   ['بيار اللمة','نيشن مزيان وسالي اللون ديالك','data-game="pool"','coach-bilal.webp'],
   ['هز جوج','تحدّى صحابك فالكارطة المغربية','data-game="carta"'],
+  ['مطاردة الفرقة','مطارد واحد ضد واحد حتى لربعة','data-game="hunt"','medina-cover-v1.webp','hunt.webm'],
 ];
 export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled, feature=0}) {
-  const [heading,subtitle,action,hero]=highlights[feature];
+  const [heading,subtitle,action,hero,preview]=highlights[feature];
   const shortcuts = [
     ['data-lounge="collection"', 'Award', 'المقتنيات'],
     ['data-page="history"', 'History', 'الجولات'],
@@ -56,7 +57,10 @@ export function royalLobby({user, active, esc, portrait, icon, art, musicEnabled
 
       <section class="royal-hero royal-panel spotlight-${feature}" aria-labelledby="royal-title">
         <span class="royal-filigree" aria-hidden="true"></span>
-        ${hero?`<img class="royal-jester" src="/images/${hero}" alt="" fetchpriority="high" decoding="async">`:
+        ${preview?`<div class="royal-preview">
+          <video muted playsinline loop preload="none" poster="/images/${hero}" data-preview="/previews/${preview}" aria-hidden="true"></video>
+          <button type="button" data-preview-control aria-label="نشغّل اللقطة" hidden>▶</button>
+        </div>`:hero?`<img class="royal-jester" src="/images/${hero}" alt="" fetchpriority="high" decoding="async">`:
           `<div class="hero-pack" aria-hidden="true">${['espadas_1','oros_12','copas_1'].map(id=>`<img src="/cards/s_${id}.png" alt="">`).join('')}</div>`}
         <div class="royal-hero-copy">
           <span class="royal-crest" aria-hidden="true">${icon('Crown')}</span>

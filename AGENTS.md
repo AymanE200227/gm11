@@ -1,5 +1,20 @@
 # Game11 — persistent project instructions
 
+## Permanent LAMA rule — preserve local Claude work
+
+Read [LAMA_PRESERVATION.md](LAMA_PRESERVATION.md) before any project edit.
+
+Local Claude modifications, including uncommitted and untracked files, have
+absolute priority over older GitHub versions. Before extending a system, ask why
+Claude designed it that way, inspect the local implementation and preserve its
+behavior. Never modify, remove, replace or revert Claude's logic. Integrate
+additively through existing interfaces. If a requirement would conflict, explain
+the conflict and ask the user before changing that logic. Preserve local data,
+assets and recovery copies. Do not use a remote checkout to restore this tree.
+Verify visible results in the actual localhost route and browser, including
+signed-out and signed-in states. Use LAMA_Astra.md as master and LAMA_Skills.md
+as technical catalog when available. Explicit current user instructions prevail.
+
 Last source audit: 2026-10-26. Applies to this project root and its descendants;
 read any applicable nested instructions before editing a nested checkout.
 Follow the current user's instructions and preserve valid existing project rules.

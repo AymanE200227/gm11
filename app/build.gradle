@@ -39,7 +39,7 @@ def syncWebAssets = tasks.register("syncWebAssets", Sync) {
         exclude "character-ik-source.js", "arena-animation.js"
         exclude "runner-auto-rig-source.js", "game-clock.js", "held-input.js"
         exclude "runner-medina-simulation.js", "runner-practice-records.js", "runner-powerup-visuals-source.js", "runner-medina-details-source.js"
-        exclude "runner-surfaces.js"
+        exclude "runner-surfaces.js", "hunt-simulation.js", "hunt-presentation.js"
         exclude "subway-clone-*.js", "subway-medina-districts.js"
         exclude "palace-practice-source.js"
     }

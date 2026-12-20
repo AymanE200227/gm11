@@ -29,12 +29,32 @@ export async function salonQA({pages,url,api,dir}){
   await p.goto(url+'/');
   await p.waitForSelector('.royal-lobby');
   await shot('home');
+  assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/previews/'))),false);
+  const box=await p.locator('.royal-hero').boundingBox();
+  await p.mouse.move(box.x+box.width*.72,box.y+80);
+  await p.mouse.down();
+  await p.mouse.move(box.x+box.width*.3,box.y+80,{steps:6});
+  await p.mouse.up();
+  await p.waitForFunction(()=>document.querySelector('[data-preview]')?.currentTime>.2);
+  await shot('hunt');
+  await p.locator('[data-preview-control]').tap();
+  assert.ok(await p.locator('[data-preview]').evaluate(el=>el.paused));
+  await p.locator('[data-preview-control]').tap();
+  await p.waitForFunction(()=>!document.querySelector('[data-preview]').paused);
+  await p.evaluate(()=>window.dispatchEvent(new Event('game11-native-pause')));
+  assert.ok(await p.locator('[data-preview]').evaluate(el=>el.paused));
+  await p.evaluate(()=>window.dispatchEvent(new Event('game11-native-resume')));
+  await p.waitForFunction(()=>!document.querySelector('[data-preview]').paused);
+  await p.emulateMedia({reducedMotion:'reduce'});
+  await p.waitForFunction(()=>document.querySelector('[data-preview]').paused);
   await p.locator('[data-feature="1"]').tap();
+  await p.emulateMedia({reducedMotion:'no-preference'});
+  console.log('Hunt preview lazy load, swipe, play/pause, native events and reduced motion OK');
   await shot('cards');
   await p.locator('.royal-avatar').tap();
   await shot('profile');
   await p.locator('.app-navigation [data-page=games]').tap();
-  for(const [key,n] of [['cards',2],['board',6],['action',4],['all',12]]){
+  for(const [key,n] of [['cards',2],['board',6],['action',5],['all',13]]){
     await p.locator('[data-category="'+key+'"]').tap();
     assert.equal(await p.locator('.games [data-game]').count(),n);
   }

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "4ecec028db9b18714c41436cca8a8c343721ba074ac44dc81e93edabd0fd90ae",
-  "totalBytes": 554175117,
+  "version": "a526e8deed3cf29b768daa29dfd6617f3a524528903d54d5a675ac422adbc55d",
+  "totalBytes": 556635637,
   "files": [
     {
       "path": "audio/blacian.mp3",
@@ -469,6 +469,11 @@
       "sha256": "dcbf8ca819c38e3671863201301f7f2e3525cd8a209abb275d48e4549682a517"
     },
     {
+      "path": "images/kasbah.webp",
+      "size": 108088,
+      "sha256": "bcc8121b7810ec9bdaebf10d22b4640cd6ff8c4e749e5322a05189d1a82cb447"
+    },
+    {
       "path": "images/lama-seal.svg",
       "size": 763,
       "sha256": "1e9d52b41f1597a27b5fff8a3f36f8e07b0a421b7a4803a38ab6dd5a6a3c1a2d"
@@ -552,6 +557,11 @@
       "path": "images/practice-badge.png",
       "size": 2008270,
       "sha256": "95c76ff58b01abe34d01dd08a1908575b44cb596db2d07afb0c389690037544f"
+    },
+    {
+      "path": "images/rabat-dawn.webp",
+      "size": 72954,
+      "sha256": "c73475e47997cf0096901c8bd6f9771807dba05bfcf2b1a57250807cb8861318"
     },
     {
       "path": "images/recovered/carta-table.png",
@@ -719,6 +729,11 @@
       "sha256": "cdb736603efd3610c3be5a939632c759f7287aec8c78e6ba5a26d431140d507a"
     },
     {
+      "path": "games/subway-runner/assets/kasbah.glb",
+      "size": 1582260,
+      "sha256": "a5ae01e2fef4a888833358716a959cde5d86eda8577e49124731938f0a02dc7d"
+    },
+    {
       "path": "games/subway-runner/assets/loading-cover.png",
       "size": 953152,
       "sha256": "3c08c5b905fb9c7c5d47a8731be3a06c49b41383c99d70b3901534e0d0a95525"
@@ -815,8 +830,8 @@
     },
     {
       "path": "games/subway-runner/game.js",
-      "size": 870310,
-      "sha256": "98bd0ec3bdb0db8a257a4abfce82ddc04551d8b26f9378d2ef261538c84c8705"
+      "size": 919390,
+      "sha256": "a87deb1a21d9ac23227605ab8c1881f9bd64a21498f3a224ab78ac88520ca2ec"
     },
     {
       "path": "games/subway-runner/index-648.html",
@@ -839,19 +854,29 @@
       "sha256": "b751be9f2415441a03a134565880e6def3130b99f6cb305047dc800525032a02"
     },
     {
+      "path": "games/game11-arena/duel.js",
+      "size": 642590,
+      "sha256": "3517437a3e903912a6adaa39bccf70ec635fbc4260fa72fcef6642660e4ce97a"
+    },
+    {
       "path": "games/game11-arena/game.css",
       "size": 3996,
       "sha256": "7f683c094a147426fc9818d6fb340fbb7d5ed72ec95a9fefe50464c975709a3a"
     },
     {
       "path": "games/game11-arena/game.js",
-      "size": 632538,
-      "sha256": "49cc7364fee6ef926cdfd49e4b6320b491101e800d2e2a7633968c4f8092fdb8"
+      "size": 635206,
+      "sha256": "2761f96e421feea900ec761ba789d9408a6ec72096afeddc920df922140e5a5a"
     },
     {
       "path": "games/game11-arena/index-648.html",
       "size": 2819,
       "sha256": "9f42ce77693b6a07caf7019c214a18e458ea6395ca3962c6ee04bf9a27b94a2c"
+    },
+    {
+      "path": "games/game11-arena/index-duel.html",
+      "size": 2880,
+      "sha256": "d032e33a3b212f8544203cd6518d9ea2cb6d79f76fe56d3b6d91b484dd973a6b"
     },
     {
       "path": "games/game11-arena/index.html",

@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { isBoard, setupBoard, boardMove, boardMoves } from './boards.js';
 import {chaseView} from '../web/chase-simulation.js';
+import {advanceHunt,huntLeave,huntView} from '../web/hunt-simulation.js';
 import {arenaView} from '../web/arena-simulation.js';
 import { isPalaceOnline } from '../web/palace-online-modes.js';
 import { continuePalaceAfterForfeit, palaceMove, setupPalace, viewPalace } from './palace-online.js';
@@ -167,6 +168,12 @@ export function move(g, who, action) {
   }
 }
 export function forfeit(g, who) {
+  if(g.kind==='hunt'){
+    const now=Date.now();
+    advanceHunt(g,now);
+    huntLeave(g,who,now);
+    return;
+  }
   if(['chase','race','arena'].includes(g.kind)){if(g.winner===null&&!g.draw){g.winner=1-who;g.reason='abandon';g.out.push(who);}return;}
   assert(!g.out.includes(who), 'Vous avez deja quitte');
   g.out.push(who);
@@ -179,6 +186,7 @@ export function forfeit(g, who) {
   if (isPalaceOnline(g.kind)) continuePalaceAfterForfeit(g, previousTurn);
 }
 export function viewGame(g, who) {
+  if(g.kind==='hunt')return huntView(g);
   if(['chase','race'].includes(g.kind))return chaseView(g);
   if(g.kind==='arena')return arenaView(g);
   if(isPalaceOnline(g.kind))return viewPalace(g, who);
