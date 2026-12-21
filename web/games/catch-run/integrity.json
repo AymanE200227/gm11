@@ -91,9 +91,9 @@
     "bytes": 222224,
     "hash": "68e90e1f6dd095765571ae912b1e1c6e976cda088f7dde3e0a926dba7ca96d06"
   },
-  "catch.f03240e5756141b7.js": {
-    "bytes": 956589,
-    "hash": "f03240e5756141b74832bcedbd712e2f9a9c3c237940cab4375d0c6e7103a674"
+  "catch.53345d69fc702a7f.js": {
+    "bytes": 959436,
+    "hash": "53345d69fc702a7fb562d2cd4045a596bb032c01771be9b98f3dc25299ab9a14"
   },
   "game.css": {
     "bytes": 2039,
@@ -118,6 +118,46 @@
   "assets/night-market.mp3": {
     "bytes": 11326464,
     "hash": "15a9b23ffd187d56e9af1522adb49cd26279c38b8f593ce8cd6bc8ac41a18805"
+  },
+  "catch-options.css": {
+    "bytes": 492,
+    "hash": "cc2a82cf1b6e045b76fa8c9d088b03fa9823fde641945502365bc1f0edc7962c"
+  },
+  "assets/sfx/step.wav": {
+    "bytes": 15404,
+    "hash": "6e9df882ecb3ae424e7155c48e5014817d988bde831f7dcb9d02c5b4f4d70e1e"
+  },
+  "assets/sfx/jump.wav": {
+    "bytes": 28844,
+    "hash": "72a5aa56d8738562ad892e29d103d2961d407cafb011c7b85f15a01e42dc8922"
+  },
+  "assets/sfx/slide.wav": {
+    "bytes": 55724,
+    "hash": "6829b09b57452177294a189491e3e7f77a9ff5d9a825888866a060901bd6da02"
+  },
+  "assets/sfx/shield.wav": {
+    "bytes": 52844,
+    "hash": "f698220d8a09fded6520ddadf9f9dd0d66522a79380143174cb835f6ea57fb5f"
+  },
+  "assets/sfx/boost.wav": {
+    "bytes": 52844,
+    "hash": "74be6b040f0dddebed4ccea997a1654b5d376d4d668fc2302fa5dcba06cc19aa"
+  },
+  "assets/sfx/attack.wav": {
+    "bytes": 28844,
+    "hash": "86e7a6b44734b31f99099fef3d614aa50c15a87a90f49f78f03dd1e9b41dcdd6"
+  },
+  "assets/sfx/hit.wav": {
+    "bytes": 29804,
+    "hash": "b7b1ce2e206b01ef7d7d986e2896d415bf5cbd93a4fb40cc4f290c1cfd3ee54d"
+  },
+  "assets/sfx/shoot.wav": {
+    "bytes": 28844,
+    "hash": "7fa4c7e65a22477c502c61375b652b3b42a395c87f86e97afd8c8696f34f90cf"
+  },
+  "assets/sfx/escape.wav": {
+    "bytes": 34604,
+    "hash": "6a0d2b253b40a1298acd3f2777c1f5dc0617e257accf542aae0206ba29e01d01"
   },
   "assets/cover.webp": {
     "bytes": 195426,
@@ -149,10 +189,10 @@
   },
   "daylight.json": {
     "bytes": 11631,
-    "hash": "3e0ae746a8dcc59df9a767acc195f6e0fd8542583a0d482689899760852d6cfe"
+    "hash": "42d0ab7d31b408d9f5893f366dbe23fa0a381c338cf1aa749950af137f1ae667"
   },
   "index.html": {
-    "bytes": 3391,
-    "hash": "2a161bf02b3f02c4905abc713baec5fa2a0ad0e748324845517b70635351ef7d"
+    "bytes": 3670,
+    "hash": "2ce10e288620e101c3248a6903fba8e1621f1d2301b9e1a35ece93d54bcc5bb8"
   }
 }

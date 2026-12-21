@@ -115,7 +115,7 @@ export class Arcade {
     if(g.entry)url.pathname=g.entry;
     if(g.route)url.searchParams.set('route',g.route);
     if(drill)url.searchParams.set('training',training);
-    if(!g.runnerPath)url.searchParams.set('quality',quality);
+    if(!g.runnerPath&&id!=='catch-run')url.searchParams.set('quality',quality);
     if(g.appMode)url.searchParams.set('game',g.appMode);
     if(!g.runnerPath){
       url.searchParams.set('character',character);

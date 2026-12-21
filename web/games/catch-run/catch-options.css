@@ -1,0 +1,20 @@
+.catch-quality {
+  display: grid;
+  gap: .35rem;
+  width: min(84%, 22rem);
+  margin: .65rem auto;
+  color: #ffedbf;
+  text-align: right;
+  direction: rtl;
+}
+.catch-quality select {
+  min-height: 44px;
+  padding: .45rem .75rem;
+  color: #fff4d4;
+  background: #102e36;
+  border: 1px solid #bd9044;
+  border-radius: .8rem;
+  font: inherit;
+}
+.catch-quality select:focus-visible { outline: 2px solid #9df3ee; outline-offset: 3px; }
+#overlay[data-paused="true"] .catch-quality { display: none; }

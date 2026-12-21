@@ -11,6 +11,8 @@
 /gladi-controls-source.js
 /pack-preview-source.js
 /games/**
+!/games/catch-run/
+!/games/catch-run/**
 /arena-source.js
 /game-audio-source.js
 /game-effects-source.js

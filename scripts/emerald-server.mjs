@@ -24,7 +24,9 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
    contents:readFileSync(path,'utf8').replace('const mesh=new THREE.InstancedMesh', 'n.material.metalness=.23;n.material.emissive.setHex(0x9b5105);const mesh=new THREE.InstancedMesh'),loader:'js'
  }));
  b.onLoad({filter:/hunt-presentation[.]js$/},({path})=>({
-   contents:"import {coil} from '../scripts/riad-effects.js';\n"+readFileSync(path,'utf8')
+   contents:(packaging?"import {cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {coil} from '../scripts/riad-effects.js';\n"+readFileSync(path,'utf8')
+    .replace("audio.tone(210,.21,'triangle',800)",packaging?"cueCatchSound(audio,'shoot',210,.21,'triangle',800)":"audio.tone(210,.21,'triangle',800)")
+    .replace("audio.tone(370,.16,'triangle',110)",packaging?"cueCatchSound(audio,'escape',370,.16,'triangle',110)":"audio.tone(370,.16,'triangle',110)")
     .replace('0x0aa980,emissive:0x04523d','0x861635,emissive:0x340914')
     .replace('root.add(tip,tether);','coil(tether,tip);root.add(tip,tether);')
     .replace("hand??=actors[0].root.getObjectByName('RightHand');","hand=actors[0].root.getObjectByName('RightHand');")
@@ -33,7 +35,9 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
     .replace('marker.visible=actor.root.visible;', 'marker.visible=actor.root.visible&&i!==1;marker.material.transparent=true;marker.material.opacity=.32;'),loader:'js'
  }));
  b.onLoad({filter:/kasbah-view[.]js$/},({path})=>({
-   contents:"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
+   contents:(packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
+    .replace('let prev=-1;',packaging?'let prev=-1;const abilityEffects=createCatchAbilityEffects(scene);':'let prev=-1;')
+    .replace('ui.hidden=pause.hidden=!active;',packaging?'ui.hidden=pause.hidden=!active;if(g?.members[role]&&actors[role])abilityEffects(g,g.members[role],actors[role].root,active);':'ui.hidden=pause.hidden=!active;')
     .replace('const t=paving()', 'const t=riadPaving()')
     .replace('PlaneGeometry(8,128)', 'PlaneGeometry(7.2,128)')
     .replace('  @media(max-height:520px)', `  @media (max-aspect-ratio:3/4) and (min-height:521px){
@@ -55,7 +59,15 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  for(const marker of ['else update(dt);','render();schedule();\n}'])
   if(code.split(marker).length!==2)throw Error('Runner frame adapter needs review: '+marker);
  if(code.split(anchor).length!==2)throw Error('Review adapter needs updated actor call');
- return {contents:"import {daylightStreet} from '../scripts/daylight-world.js';\n"+code
+ const packaged=packaging?code
+  .replace("audio.loadSample('coin','assets/coin-pickup.mp3');","audio.loadSample('coin','assets/coin-pickup.mp3');prepareCatchSound(audio);")
+  .replace("audio.tone(kind==='shield'?470:210,.27,'sine',1120);","cueCatchSound(audio,kind,kind==='shield'?470:210,.27,'sine',1120);")
+  .replace(/const quality=\['low','high'\][^\n]+/, 'const quality=catchQuality(requestedQuality);')
+  .replace("if(state==='playing'&&quality!=='high'&&slowFrames>60){","if(false){")
+  .replace(/pixelRatio=Math\.min\(devicePixelRatio\|\|1,[^\n]+/, 'pixelRatio=Math.min(devicePixelRatio||1,quality===\'high\'?2:1.35);')
+  .replace('sun.shadow.mapSize.set(1024,1024);','sun.shadow.mapSize.setScalar(quality===\'high\'?1024:512);')
+  .replace("state=online?'waiting':'ready';","state=online?'waiting':'ready';mountCatchQuality(quality);"):code;
+ return {contents:(packaging?"import {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
  .replace("const online=params.get('online')==='1'",packaging?"const online=false":"const online=params.get('online')==='1'")
  .replace("else update(dt);","else {if(kasbah)environment.profiler?.begin();update(dt);}")
  .replace("render();schedule();\n}","render();if(kasbah)environment.profiler?.end();schedule();\n}")
@@ -80,7 +92,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  });
  b.onResolve({filter:/kasbah-athlete\.js$/},args=>args.importer.endsWith('runner-source.js')?{path:resolve('scripts/emerald-actor.js')}:null);
  }}]});
-if(packaging){pack(result.outputFiles[0].contents,layout,people);process.exitCode=0;}
+if(packaging){pack(result.outputFiles[0].contents,layout,people,{install:!process.argv.includes('--stage-only')});process.exitCode=0;}
 else {
 layout.bundle=hash(result.outputFiles[0].contents);
 createServer(async(req,res)=>{

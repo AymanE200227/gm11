@@ -45,7 +45,7 @@ export async function daylightStreet(scene,quality,renderer){
   const texture=propsMaterials[key]=new CanvasTexture(tile);
   texture.colorSpace=SRGBColorSpace;texture.anisotropy=low?1:4;
  }
- const street=assemble(scene,models,layout,d,low);
+ const street=assemble(scene,models,layout,d,low,quality);
  let last=0,index=0;
  return {propsMaterials,props:street.props,profiler:new URLSearchParams(location.search).has("profile")?profile(renderer,d):null,details:{update(){},dispose(){
    scene.background?.dispose?.();

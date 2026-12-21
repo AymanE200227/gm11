@@ -1,14 +1,17 @@
 import * as T from 'three';
 import {sky} from './riad-road.js';
+import {createStreetLighting} from './catch-lighting.js';
 import {HAZARDS} from '../web/chase-simulation.js';
 
 // The reference puts the first full facade at 2.5 m and repeats 5 m bays.
-export function assemble(scene,models,layout,d,low){
+export function assemble(scene,models,layout,d,low,quality){
  sky(scene);
  const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshStandardMaterial({color:0xb1917a}));
  ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;scene.add(ground);
  const batches=new Map(),matrix=new T.Matrix4(),cursor=new T.Object3D();
  const pi=Math.PI,bay=5,bayCount=18,span=bayCount*bay;
+ const wrap=z=>z-span*Math.ceil((z-15)/span);
+ const lanterns=[];
  d.placements=[];
  // One shared radial texture for soft ground contact even without a dynamic shadow map.
  const tex=document.createElement('canvas');tex.width=tex.height=64;
@@ -84,6 +87,9 @@ export function assemble(scene,models,layout,d,low){
    const shop=style===1||style===4;
    const hasRelief=style===0&&models['teal-door-facade'];
    add('limewash-wall',shop?side*6.9:hasRelief?side*5.93:front,0,z,yaw,h,tint,(bay+.012)/wall[0]*wall[1]/h);
+   // A masonry return behind each front closes the depth step between bays.
+   // It shares the facade material and stays entirely outside the sidewalk.
+   add('limewash-wall',side*6.49,0,z+bay/2,side>0?0:pi,h,0xc8ab93,2.19/wall[0]*wall[1]/h);
 
    if(shop){
     const shopSize=layout.assets['medina-shopfront'].dimensions;
@@ -101,6 +107,7 @@ export function assemble(scene,models,layout,d,low){
     if(style!==0)add('rug',side*5.42,.53,z-1.68,yaw,2.08,style===2?0xff9c7b:0xffffff);
    }
    add('lantern',side*5.03,2.68,z+1.72,yaw,.75);
+   lanterns.push({x:side*5.03,z:z+1.72,color:new T.Color([0xffc477,0xf8ad71,0xffd58c][i%3])});
    if(i%3===0)add('flag',side*5.29,h-.28,z+.8,yaw,2.1);
    const pz=z-2.8;
    add('zellige_pot',side*4.37,.151,pz,0,.80);
@@ -131,12 +138,13 @@ export function assemble(scene,models,layout,d,low){
   groups.push({id,batch,items});
  }
  const visible=low?40:52;
+ const updateLights=createStreetLighting(scene,lanterns,wrap,quality==='high');
  function update(distance,cameraZ=5){
   for(const {batch,items,id} of groups){
    let count=0;
    const limit=id==='sidewalk'?54:id==='limewash-wall'?61:id==='bougainvillea'?(low?19:28):['zellige_pot','lantern','rug','souk-cart','iron-balcony','shutter-window'].includes(id)?(low?15:26):visible;
    for(const item of items){
-    let z=item.z+distance;z-=span*Math.ceil((z-15)/span);
+    const z=wrap(item.z+distance);
     // Center-based culling hid the nearest walls and curb while their forward
     // ends were still inside the camera view. Cull only beyond the whole bounds.
     if(z+item.near< -limit||z+item.far>cameraZ+.25)continue;
@@ -146,6 +154,7 @@ export function assemble(scene,models,layout,d,low){
    batch.count=count;batch.instanceMatrix.needsUpdate=true;
    if(batch.instanceColor)batch.instanceColor.needsUpdate=true;
   }
+  updateLights(distance,cameraZ);
  }
  update(0);
  return {update,props(base){
