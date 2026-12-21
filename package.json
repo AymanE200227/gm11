@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build:catch-run": "node scripts/emerald-server.mjs --pack",
     "build:palace": "esbuild web/palace-practice-source.js --bundle --minify --format=esm --outfile=web/palace-practice.js",
     "build:assets": "node scripts/asset-manifest.mjs",
     "build:coin": "npm run build:graphics",

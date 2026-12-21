@@ -21,6 +21,8 @@ import { CommunityPanel } from "./moderation.js";
 import { Lounge } from './lounge.js';
 import {Tournaments} from './tournaments.js';
 import {Arcade,arcadeGames} from './arcade.js';
+import {gameFocus} from './game-focus.js';
+addEventListener('pagehide',event=>{if(!event.persisted)gameFocus.dispose()});
 import {mountWelcome} from './lama-welcome.js';
 import {mountSpotlight} from './spotlight.js';
 import {royalLobby, formatNumber, levelMeter} from './royal-lobby.js';
@@ -357,7 +359,7 @@ const categories=[
   ['all','الكل','LayoutGrid'],
   ['cards','الكارطة','Spade',['ronda','carta']],
   ['board','الطابلة','Dice5',['pool','dama','chess','parcheesi','xo4','tictactoe','moroccan-pool','palace-chess','palace-parcheesi','palace-xo']],
-  ['action','الحركة','Footprints',['chase','hunt','race','arena','among','gladihoppers','game11-arena','atlas-duel','sale-tram-unity','subway-runner','rabat-dawn','kasbah']]
+  ['action','الحركة','Footprints',['catch-run','chase','hunt','race','arena','among','gladihoppers','game11-arena','atlas-duel','sale-tram-unity','subway-runner','rabat-dawn','kasbah']]
 ];
 function dashboard() {
   return royalLobby({feature:featuredGame,user:home.user,active:home.active,esc,portrait,icon,art,musicEnabled:music.enabled});
@@ -367,7 +369,7 @@ const tableModes = ['ronda', 'pool', 'carta', 'dama', 'tictactoe', 'xo4', 'chess
 function gameCatalog() {
   const user = home.user;
   const filter=categories.find(([id])=>id===category)[3];
-  const included=id=>!filter||filter.includes(id);
+  const included=id=>(id!=='catch-run'||home.user.practiceBots!==false)&&(!filter||filter.includes(id));
   return `<main class="page premium-dashboard">
     <div class="royal-page-heading"><div><h1>الألعاب</h1><p>لعب مع الصحاب ولا تدرّب فابور</p></div>
       <button class="secondary" data-page="tables">${icon('Users')} الطابلات</button>
@@ -1342,6 +1344,13 @@ $("#toast").hidden = true;
 render();
 refresh(true);
 setInterval(() => {
+  if(gameFocus.exclusive&&!roomId){
+    // Retain account updates, chat notifications and server-side maintenance.
+    if(!busy&&!document.hidden&&Date.now()-(gameFocus.lastSync||0)>5000){
+      gameFocus.lastSync=Date.now();refresh();
+    }
+    return;
+  }
   // The iframe bridge already polls the same room every 150 ms during play.
   if (!busy && !document.hidden && !(runnerMatch.id && runnerMatch.id===roomId && room?.status==='playing')) refresh();
   updateClock();

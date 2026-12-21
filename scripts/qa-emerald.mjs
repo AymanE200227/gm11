@@ -12,7 +12,7 @@ p.on('pageerror',e=>errors.push(e.message));
 p.on('console',e=>{if(/unavailable|error/i.test(e.text()))console.log(e.text().slice(0,180))});
 p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
 try{
-await p.goto('http://127.0.0.1:34129/games/subway-runner/index-648.html?route=kasbah&quality='+(process.env.REVIEW_QUALITY||'high'));
+await p.goto('http://127.0.0.1:34130/games/subway-runner/index-648.html?route=kasbah&quality='+(process.env.REVIEW_QUALITY||'high'));
 await p.waitForFunction(()=>window.game11RunnerState?.().state==='ready');
 await p.tap('#start');
 await p.waitForFunction(()=>window.game11RunnerState().distance>6);
@@ -29,7 +29,7 @@ for(const [name,key] of [['run',null],['jump','[data-input=jump]'],['boost','#ka
 }
 const world=await p.evaluate(()=>window.daylightReport);
 writeFileSync(dir+'/world.json',JSON.stringify(world,null,2));
-assert.ok(world.loaded['modules/hassan-tower.glb']&&world.loaded['modules/rabat-tram.glb']);
+assert.ok(world.loaded['modules/hassan-tower-lod.glb']&&(world.loaded['modules/tram.glb']||world.loaded['modules/tram-lod.glb']));
 assert.deepEqual(world.missing,[]);
 assert.deepEqual(errors,[]);
 }finally{writeFileSync(dir+'/report.json',JSON.stringify({states,errors}));await c.close();await b.close()}

@@ -1,0 +1,750 @@
+{
+  "sidewalk": {
+    "path": "modules/sidewalk.cb1724e3e37524fb.glb",
+    "node": "sidewalk",
+    "hash": "cb1724e3e37524fb292f4be413d7c032627ef3333a83dc79aad0dfef2b67b67b",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      1.909434114736688,
+      0.15298464830355307,
+      7.24399995803833
+    ],
+    "pivot": [
+      -0.002499997615814209,
+      -0.00010079113461804179,
+      0
+    ],
+    "triangles": 630,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "tram": {
+    "path": "modules/tram.7ebce03e94503117.glb",
+    "node": "tram",
+    "hash": "7ebce03e945031175b5f4eef68e9139822f2e58b5c43bbb9c13d206ee03113ed",
+    "reference": "environment/tram.png",
+    "referenceHash": "799ec374a4b880290ec8c55bb25bd1817d6b773b40d6768459f59d204e53f6f0",
+    "referenceSource": "recorded",
+    "generation": "8855df55-4c90-4d9e-836d-6920700f406b",
+    "dimensions": [
+      0.41505261198348786,
+      0.8241610611424067,
+      1.8909940123558044
+    ],
+    "pivot": [
+      -0.00005050003528594971,
+      -0.41124250416682256,
+      -0.0009500086307525635
+    ],
+    "triangles": 21724,
+    "lod": "base",
+    "collider": {
+      "train": [
+        1.72,
+        3.2,
+        7
+      ],
+      "bus": [
+        1.85,
+        2.8,
+        5.6
+      ]
+    },
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "tram-lod": {
+    "path": "modules/tram-lod.ccc5e9ad846a3487.glb",
+    "node": "tram",
+    "hash": "ccc5e9ad846a3487e833694b060e3732b70a74afd58b68cece75e2eb3171bc79",
+    "reference": "environment/tram.png",
+    "referenceHash": "799ec374a4b880290ec8c55bb25bd1817d6b773b40d6768459f59d204e53f6f0",
+    "referenceSource": "recorded",
+    "generation": "8855df55-4c90-4d9e-836d-6920700f406b",
+    "dimensions": [
+      0.41170061983252937,
+      0.8236897070276096,
+      1.8904420137405396
+    ],
+    "pivot": [
+      0.000675499439239502,
+      -0.4110768327647127,
+      -0.0006740093231201172
+    ],
+    "triangles": 3509,
+    "lod": "reduced",
+    "collider": {
+      "train": [
+        1.72,
+        3.2,
+        7
+      ],
+      "bus": [
+        1.85,
+        2.8,
+        5.6
+      ]
+    },
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "date-palm": {
+    "path": "modules/date-palm.8687037ccc8d96c5.glb",
+    "node": "date-palm",
+    "hash": "8687037ccc8d96c54273353a941c4faeb981bc3efd2ad3b790c093fc89620e25",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      2.7909327102588994,
+      5.140556049300358,
+      2.902005243078647
+    ],
+    "pivot": [
+      -0.22866642475128174,
+      -0.0025436400901526213,
+      -0.2949708104133606
+    ],
+    "triangles": 1579,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "flag": {
+    "path": "modules/flag.3655d7ddbd11d85e.glb",
+    "node": "flag",
+    "hash": "3655d7ddbd11d85eb0bc59bc1050abfd4f4edc30a2d16720bf4bd3844673d5ac",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      1.4498580443279552,
+      3.0999999046325684,
+      0.21835382488149563
+    ],
+    "pivot": [
+      -0.0015736818313598633,
+      0,
+      3.725290298461914e-9
+    ],
+    "triangles": 813,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "limewash-wall": {
+    "path": "modules/limewash-wall.1e6275cc28101a8b.glb",
+    "node": "limewash-wall",
+    "hash": "1e6275cc28101a8b76e13b1544b0140fc28da895b45d9e76d1742e4e8f7efeb8",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      7.25,
+      6.8499633777886295,
+      0.17966246528519547
+    ],
+    "pivot": [
+      0,
+      0.0000182634219698663,
+      0.08999991416931152
+    ],
+    "triangles": 60,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "arched-door": {
+    "path": "modules/arched-door.28bd4b358a7b76ab.glb",
+    "node": "arched-door",
+    "hash": "28bd4b358a7b76ab4510b9457d40afba8b8f41467c94d887dd9eb274c6db1e81",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      1.6900085253111155,
+      3.042999744415283,
+      0.4591384849509922
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 1143,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "medina-shopfront-lod": {
+    "path": "modules/medina-shopfront-lod.2dcc739d3691140a.glb",
+    "node": "medina-shopfront",
+    "hash": "2dcc739d3691140aea93372b5ea2c693fee037b8be2572dfd87e3ff10127df15",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      7.25002075508421,
+      7.539000034332275,
+      1.7964571754529377
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 7039,
+    "lod": "reduced",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "shutter-window": {
+    "path": "modules/shutter-window.6a6c97909e500f44.glb",
+    "node": "shutter-window",
+    "hash": "6a6c97909e500f4499ea32d081ce16e8a736a0abd4c449780f650014403f989a",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      2.749799966812134,
+      2.6860209215905018,
+      0.5978446291564574
+    ],
+    "pivot": [
+      0,
+      -0.000010644854393948577,
+      0.2990000247955322
+    ],
+    "triangles": 1376,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "iron-balcony": {
+    "path": "modules/iron-balcony.083faa421bc8aff4.glb",
+    "node": "iron-balcony",
+    "hash": "083faa421bc8aff471b0539d1bb1da25deb22ae9f8c25ddc7130971fff6a0f4c",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      3.569999933242798,
+      1.6500640580145323,
+      0.8498183989774415
+    ],
+    "pivot": [
+      0,
+      0.00004824652831736387,
+      0.4249999523162842
+    ],
+    "triangles": 1970,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "striped-awning": {
+    "path": "modules/striped-awning.61bdae2d64d95e62.glb",
+    "node": "striped-awning",
+    "hash": "61bdae2d64d95e629178c686f2aa9ba91bfadf4dfeff758c34435b0ab6291a03",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      4.710000038146973,
+      1.1240638538257794,
+      1.4295159880175676
+    ],
+    "pivot": [
+      0,
+      0.0038219072393318454,
+      0.7146642208099365
+    ],
+    "triangles": 1288,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "souk-cart": {
+    "path": "modules/souk-cart.111654fb6601c918.glb",
+    "node": "souk-cart",
+    "hash": "111654fb6601c9184bcb3f2e5820a858779d43279657c04017ac6e564464f2a2",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      1.3599841986372796,
+      1.9000000953674316,
+      1.1403363712117653
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 2931,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "zellige_pot": {
+    "path": "modules/zellige_pot.8f06cf9cfcddd983.glb",
+    "node": "zellige_pot",
+    "hash": "8f06cf9cfcddd9830b6657c88bd3731e1b66ff93715d6b0f06e0333cd1a01a38",
+    "reference": "environment/zellige_pot.png",
+    "referenceHash": "646010361cca604a4cbf35e0a1de00c7d58a8518ea3f317e0d1594ff8bc873ce",
+    "referenceSource": "recorded",
+    "generation": "55fd22a3-c747-43b3-b5d2-0fec5693d3ef",
+    "dimensions": [
+      1.5820737000525582,
+      1.8928619027137756,
+      1.5832290465308527
+    ],
+    "pivot": [
+      -0.003793001174926758,
+      -0.9454429745674133,
+      0.00008699297904968262
+    ],
+    "triangles": 2584,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "bougainvillea-lod": {
+    "path": "modules/bougainvillea-lod.1266894f919d895f.glb",
+    "node": "bougainvillea",
+    "hash": "1266894f919d895f4ab08f85073eaafd23cc9f492f4d62f4940bbc9274e5dfc9",
+    "reference": "environment/bougainvillea.png",
+    "referenceHash": "5359e836b517c84cd7812453c64a41157277a941caa2db76210e09da06fbae27",
+    "referenceSource": "recorded",
+    "generation": "6d46cca6-9e53-42aa-9ec1-2e91a595948d",
+    "dimensions": [
+      1.4993268935179862,
+      1.7938600182533264,
+      1.3841414484542025
+    ],
+    "pivot": [
+      -0.02319049835205078,
+      -0.9031850099563599,
+      0.031275004148483276
+    ],
+    "triangles": 4695,
+    "lod": "reduced",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "rug": {
+    "path": "modules/rug.61038f06ffc27826.glb",
+    "node": "rug",
+    "hash": "61038f06ffc2782635b49f5ab61eb25a059bc1b89d5c914c2d835067e38e8610",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      0.8263954334228182,
+      1.5499999523162842,
+      0.09574266498270086
+    ],
+    "pivot": [
+      -0.000012218952178955078,
+      0,
+      -0.00023324787616729736
+    ],
+    "triangles": 1508,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "carpet_barrier": {
+    "path": "modules/carpet_barrier.7fd2c0e73b72f6de.glb",
+    "node": "carpet_barrier",
+    "hash": "7fd2c0e73b72f6de9c8d24d6ce3455dca9d15be9c537631b0d80f1aba7204d28",
+    "reference": "gameplay/carpet_barrier.png",
+    "referenceHash": "2405d9eb669d2405eb78efff038217a51679a2873b42863641c09b33fdac8413",
+    "referenceSource": "recorded",
+    "generation": "3363a926-d210-42e1-8e69-3228cb3e38e9",
+    "dimensions": [
+      1.8992429971694946,
+      1.178832486234113,
+      0.326674200630124
+    ],
+    "pivot": [
+      0.00006747245788574219,
+      -0.5922242477347476,
+      0.0006860345602035522
+    ],
+    "triangles": 4936,
+    "lod": "base",
+    "collider": {
+      "crate": [
+        1.75,
+        0.85,
+        0.7
+      ]
+    },
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "carpet_barrier-lod": {
+    "path": "modules/carpet_barrier-lod.1b6822a0b5c0a96c.glb",
+    "node": "carpet_barrier",
+    "hash": "1b6822a0b5c0a96c2948a7b9f7796a724c48dfac29d6f888efa9c919c7e9f88b",
+    "reference": "gameplay/carpet_barrier.png",
+    "referenceHash": "2405d9eb669d2405eb78efff038217a51679a2873b42863641c09b33fdac8413",
+    "referenceSource": "recorded",
+    "generation": "3363a926-d210-42e1-8e69-3228cb3e38e9",
+    "dimensions": [
+      1.885945975780487,
+      1.1786370950051215,
+      0.31955235625883555
+    ],
+    "pivot": [
+      -0.0007970035076141357,
+      -0.5919745602760745,
+      0.0014515295624732971
+    ],
+    "triangles": 796,
+    "lod": "reduced",
+    "collider": {
+      "crate": [
+        1.75,
+        0.85,
+        0.7
+      ]
+    },
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 1
+    },
+    "license": "pending release review"
+  },
+  "lantern": {
+    "path": "modules/lantern.8ef08b1527a37221.glb",
+    "node": "lantern",
+    "hash": "8ef08b1527a3722162b0a4d46d35507b03180dadc02f51b0379f50cfd773115c",
+    "reference": null,
+    "referenceHash": null,
+    "referenceSource": null,
+    "generation": null,
+    "dimensions": [
+      0.23896505008772106,
+      0.49934110045433044,
+      0.20708475643403107
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 961,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
+  "emerald": {
+    "path": "assets/emerald.cb160cc886908100.glb",
+    "node": "emerald",
+    "hash": "cb160cc8869081000780fcad4b60798936de487349176f788d4ae603172a5e29",
+    "reference": "characters/runner_emerald.png",
+    "referenceHash": "772d05881f5b69c0471525ca8005aeda4342dc33cabe06383da041eac6395b15",
+    "referenceSource": "visual target only",
+    "generation": "f7858ad1-a686-4c3f-8769-a2ef793c7750",
+    "rig": "a4f9351c-1fec-4461-8dc9-0d23dedb542c",
+    "dimensions": [
+      1.1985408663749695,
+      1.8930078148841858,
+      0.5104641318321228
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 58592,
+    "lod": "base",
+    "collider": "shared Hunt seat",
+    "clips": [
+      "Jump",
+      "Recovery",
+      "Run",
+      "RunToSprint",
+      "Slide",
+      "Sprint",
+      "Throw"
+    ],
+    "joints": 52,
+    "maxWeightError": 1.341104507446289e-7,
+    "errors": 0,
+    "warnings": 1,
+    "license": "pending release review"
+  },
+  "guard": {
+    "path": "assets/guard.36396586e5d5601a.glb",
+    "node": "guard",
+    "hash": "36396586e5d5601ac63026f24935d975d1100df7bed2f09ecfe2b85fcef9fa75",
+    "reference": "characters/catcher_burgundy.png",
+    "referenceHash": "cdd7cd362807370bcc1b4a69d1067e38a5d474c10bb782d38fb1b2e8a3278df7",
+    "referenceSource": "recorded",
+    "generation": "89d7866d-d080-4a89-9143-b67c816960b4",
+    "rig": "0b2c85a9-df4f-458b-a4a2-56b41f47fcc4",
+    "dimensions": [
+      1.183995008468628,
+      1.8982409834861755,
+      0.41682612895965576
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 46302,
+    "lod": "base",
+    "collider": "shared Hunt seat",
+    "clips": [
+      "human_000003",
+      "human_000047",
+      "human_000048",
+      "human_000064",
+      "human_000093",
+      "human_000118",
+      "human_000200",
+      "human_000218"
+    ],
+    "joints": 52,
+    "maxWeightError": 5.21540641784668e-8,
+    "errors": 0,
+    "warnings": 1,
+    "license": "pending release review"
+  },
+  "blue": {
+    "path": "assets/blue.92b1039fede1b5c9.glb",
+    "node": "blue",
+    "hash": "92b1039fede1b5c9c6ea50a6b9b2a7867740a0e35476bbd5c6ca607a6409e208",
+    "reference": "characters/runner_blue.png",
+    "referenceHash": "4d0bd934a14a79a5ae2fd6bed0208edd7040aaa2a00b35413c65dcd8717decd8",
+    "referenceSource": "recorded",
+    "generation": "a44936f4-a259-4c15-b6d9-3b57b8f57859",
+    "rig": "cda42f87-ba26-4472-9ca7-5c5f14ff96bd",
+    "dimensions": [
+      1.1552090048789978,
+      1.8893159627914429,
+      0.46563611924648285
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 25706,
+    "lod": "base",
+    "collider": "shared Hunt seat",
+    "clips": [
+      "human_000003",
+      "human_000047",
+      "human_000048",
+      "human_000064",
+      "human_000093",
+      "human_000118",
+      "human_000200",
+      "human_000218"
+    ],
+    "joints": 52,
+    "maxWeightError": 5.21540641784668e-8,
+    "errors": 0,
+    "warnings": 1,
+    "license": "pending release review"
+  },
+  "yellow": {
+    "path": "assets/yellow.962ec15438937f6c.glb",
+    "node": "yellow",
+    "hash": "962ec15438937f6c3c640fd53ebf94885d8a7a57c6df560d3dc18a836415df15",
+    "reference": "characters/runner_yellow.png",
+    "referenceHash": "841a1cc80c5c3494c49773473330442011e4ee1487f0b45ee3ceb1889725985a",
+    "referenceSource": "recorded",
+    "generation": "9c23f917-907e-4c8f-9f97-2619a4d6831d",
+    "rig": "e07efe97-98c7-4722-9e9f-93f9211b2e62",
+    "dimensions": [
+      1.0098640322685242,
+      1.8965280055999756,
+      0.40058504045009613
+    ],
+    "pivot": [
+      0,
+      0,
+      0
+    ],
+    "triangles": 28161,
+    "lod": "base",
+    "collider": "shared Hunt seat",
+    "clips": [
+      "human_000003",
+      "human_000047",
+      "human_000048",
+      "human_000064",
+      "human_000093",
+      "human_000118",
+      "human_000200",
+      "human_000218"
+    ],
+    "joints": 52,
+    "maxWeightError": 4.842877388000488e-8,
+    "errors": 0,
+    "warnings": 1,
+    "license": "pending release review"
+  },
+  "building_facade-plane": {
+    "path": "assets/building_facade.webp",
+    "node": "front",
+    "hash": "cfe057adeef959a323f9eb895f7a2e858755d8de8f7deb3e44eb6b89c7fea061",
+    "reference": "environment/building_facade.png",
+    "referenceHash": "2afb37a18e0d710d43021364a222af5b152b02f312df2b9bf04932c064b91fdd",
+    "generation": null,
+    "dimensions": [
+      7.25,
+      7.3,
+      0
+    ],
+    "triangles": 2,
+    "collider": null,
+    "lod": "flat relief",
+    "license": "supplied reference, release review pending"
+  },
+  "turquoise_door-plane": {
+    "path": "assets/turquoise_door.webp",
+    "node": "doorway",
+    "hash": "888b31b7e48e6cdbf518bf3c6fa9c8bdfe6cccd628ac43efd58361566870bf73",
+    "reference": "environment/turquoise_door.png",
+    "referenceHash": "6e8cb5db48545064033d0e677941dbc073329d10c2b0264ac599f3d75f02a8b6",
+    "generation": null,
+    "dimensions": [
+      2.2,
+      3.05,
+      0
+    ],
+    "triangles": 2,
+    "collider": null,
+    "lod": "flat relief",
+    "license": "supplied reference, release review pending"
+  },
+  "hassan_tower-plane": {
+    "path": "assets/hassan_tower.webp",
+    "node": "Hassan Tower • distant relief",
+    "hash": "862d24d0e3507c54ec6bf9fe10bdeb2e9a64fa3f6379bdd99c245fdd39aa8164",
+    "reference": "environment/hassan_tower.png",
+    "referenceHash": "e0b8f5871883fc32d5761d9eb00b734746dd341f2191bd64f761f556dc43dd9c",
+    "generation": null,
+    "dimensions": [
+      7.7,
+      12.1,
+      0
+    ],
+    "triangles": 2,
+    "collider": null,
+    "lod": "flat relief",
+    "license": "supplied reference, release review pending"
+  },
+  "date_palm-plane": {
+    "path": "assets/date_palm.webp",
+    "node": "skyline",
+    "hash": "8591cdb12638bc1e5e8d56c9c4ef45eb8f7fca6d739936ff5f84b58a2426abb2",
+    "reference": "environment/date_palm.png",
+    "referenceHash": "53ff6933cda3ce7b4a3c60d132c82e945253bc66ff38c40530ae617c0c2fdecf",
+    "generation": null,
+    "dimensions": [
+      6,
+      7.8,
+      0
+    ],
+    "triangles": 2,
+    "collider": null,
+    "lod": "flat relief",
+    "license": "supplied reference, release review pending"
+  },
+  "coin": {
+    "path": "assets/coin-ten.glb",
+    "hash": "77b5e607cd6a6c64e9305cd08995a0dc66006075c5b55bf56ec6320283519ad3",
+    "source": "web/games/subway-runner/assets/coin-ten.glb",
+    "node": "coin-ten",
+    "triangles": 1129,
+    "collider": "shared simulation",
+    "lod": "reduced"
+  }
+}

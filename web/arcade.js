@@ -1,8 +1,10 @@
 import {poolOrientation,poolPlayer} from './pool-host.js';
+import {gameFocus} from './game-focus.js';
 import {validRunnerCharacter,DEFAULT_RUNNER} from './runner-character-catalog.js';
 import {medinaAnimations} from './medina-animation-catalog.js';
 const arcadeCdn='https://game11-downloads.game11.workers.dev';
 export const arcadeGames = {
+  'catch-run':{title:'شدّ وهرب',studio:'Catch & Run · تدريب ١ ضد ٣',hint:'نهرب أو نطارد · ضد الروبو',landscape:false,portrait:true,image:'/images/catch-run.webp',localPath:'/games/catch-run/index.html',route:'kasbah'},
   'moroccan-pool':{title:'بيار اللمة',studio:'بيار القهوة · تدريب محلي',hint:'ضد الروبو ولا جوج · بلا كوينز',landscape:true,image:'/pool-cover.svg',localPath:'/pool-practice.html'},
   'palace-chess':{title:'الشطرنج',studio:'تدريب محلي · جوج فنفس الجهاز',hint:'قصر الشطرنج · بلا كوينز',landscape:false,appMode:'chess',image:'/images/palace/palace-chess-corrected-v2.png'},
   'palace-parcheesi':{title:'البارشيسي',studio:'تدريب محلي · 4 ألوان فنفس الجهاز',hint:'نسخة لودو · بلا كوينز',landscape:false,appMode:'parcheesi',image:'/images/palace/palace-parcheesi.png'},
@@ -31,6 +33,7 @@ export class Arcade {
     };
     document.body.append(this.dialog);
     this.dialog.addEventListener('close',()=>{
+      gameFocus.resume();
       this.generation++;clearTimeout(this.timeout);clearTimeout(this.fadeTimeout);this.dialog.replaceChildren();
       if(this.selected==='moroccan-pool')poolOrientation(false);
       else {window.Game11Native?.setLandscape(false);screen.orientation?.unlock?.();}
@@ -85,6 +88,7 @@ export class Arcade {
     this.timeout=setTimeout(()=>this.fail(),120000);
   }
   fail(reason) {
+    gameFocus.resume();
     this.dialog.querySelector('iframe')?.remove();
     clearTimeout(this.timeout);clearTimeout(this.fadeTimeout);
     this.dialog.querySelector('.arcade-stage')?.classList.remove('arcade-ready');
@@ -93,6 +97,7 @@ export class Arcade {
     box.hidden=false;box.innerHTML=`<p>${message}</p><button class="secondary" data-arcade-retry>${this.icon('RotateCcw')}نعاود المحاولة</button>`;
   }
   async open(id='gladihoppers',training) {
+    if(id==='catch-run'&&this.getBots?.()===false)return;
     const drill=id==='subway-runner'&&['runner','catcher'].includes(training)&&this.getBots?.()!==false;
     const g=drill?{...arcadeGames['rabat-dawn'],studio:training==='runner'?'تدريب مجاني · نهرب':'تدريب مجاني · نطارد'}:arcadeGames[id];if(!g)return;
     const generation=++this.generation;
@@ -136,6 +141,8 @@ export class Arcade {
     const billiards=id==='moroccan-pool';
     this.dialog.classList.toggle('pool-arcade',billiards);
     if(!this.dialog.open)this.dialog.showModal();
+    if(id==='catch-run')gameFocus.enter(this.dialog);
+    else gameFocus.resume();
     if(billiards)poolOrientation(true);
     else window.Game11Native?.setLandscape(g.landscape);
     if(g.portrait&&this.origin.startsWith('http:')){

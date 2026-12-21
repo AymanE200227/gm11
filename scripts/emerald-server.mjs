@@ -1,45 +1,95 @@
 import {build} from 'esbuild';
+import {pack,target} from './catch-pack.mjs';
+import {existsSync,mkdirSync} from 'node:fs';
+const packaging=process.argv.includes('--pack');
+if(packaging)mkdirSync('output/catch',{recursive:true});
 import {createServer} from 'node:http';
 import {readFileSync,createReadStream} from 'node:fs';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 const hash=b=>createHash('sha256').update(b).digest('hex');
-const layout=JSON.parse(readFileSync('output/street/modules/layout.json'));
+const packed=packaging&&!existsSync('output/riad/manifest.json');
+const layout=JSON.parse(readFileSync(packed?target+'/daylight.json':'output/street/modules/layout.json'));
 layout.commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-layout.emerald=hash(readFileSync('output/blend-fix/emerald.glb'));
+if(!packed)layout.emerald=hash(readFileSync('output/blend-fix/emerald.glb'));
+if(!packed)layout.assets=JSON.parse(readFileSync('output/riad/manifest.json'));
+const people={emerald:'output/blend-fix/emerald.glb',guard:'output/riad/guard-runtime.glb',blue:'output/riad/blue-runtime.glb',yellow:'output/riad/yellow-runtime.glb'};
+if(packed)for(const k of Object.keys(people))people[k]=target+'/'+layout.paths[k];
+layout.people=Object.fromEntries(Object.entries(people).map(([k,p])=>[k,hash(readFileSync(p))]));
 const dir='/games/subway-runner/';
-const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write:false,format:'iife',
+const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write:false,minify:packaging,treeShaking:true,format:'iife',
  plugins:[{name:'review',setup(b){
+ b.onLoad({filter:/runner-coins-source[.]js$/},({path})=>({
+   contents:readFileSync(path,'utf8').replace('const mesh=new THREE.InstancedMesh', 'n.material.metalness=.23;n.material.emissive.setHex(0x9b5105);const mesh=new THREE.InstancedMesh'),loader:'js'
+ }));
+ b.onLoad({filter:/hunt-presentation[.]js$/},({path})=>({
+   contents:"import {coil} from '../scripts/riad-effects.js';\n"+readFileSync(path,'utf8')
+    .replace('0x0aa980,emissive:0x04523d','0x861635,emissive:0x340914')
+    .replace('root.add(tip,tether);','coil(tether,tip);root.add(tip,tether);')
+    .replace("hand??=actors[0].root.getObjectByName('RightHand');","hand=actors[0].root.getObjectByName('RightHand');")
+    .replace('else wrist.set(catcher.x+.3,catcher.y+1,reference);','else throw Error("Missing catcher wrist");')
+    .replace('tip.position.copy(target);','tip.position.copy(target);const d=window.daylightReport;if(d){const base=up.clone().multiplyScalar(-.5*tether.scale.y).applyQuaternion(tether.quaternion).add(tether.position);d.spring={bone:hand.name,error:base.distanceTo(wrist),length:tether.scale.y,returning:!!pose?.returning};d.maxError=Math.max(d.maxError||0,d.spring.error);d.retracted||=!!pose?.returning;}')
+    .replace('marker.visible=actor.root.visible;', 'marker.visible=actor.root.visible&&i!==1;marker.material.transparent=true;marker.material.opacity=.32;'),loader:'js'
+ }));
+ b.onLoad({filter:/kasbah-view[.]js$/},({path})=>({
+   contents:"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
+    .replace('const t=paving()', 'const t=riadPaving()')
+     .replace("label.textContent=role?'◆ الهارب':'◆ المطارد';", "label.textContent=role?'الهارب':'المطارد';")
+    .replace('field.visible=false;', 'shield(field);field.visible=false;')
+    .replace('%4/4','%8/8'),loader:'js'
+ }));
  b.onLoad({filter:/runner-source[.]js$/},({path})=>{
- const code=readFileSync(path,'utf8'), anchor='a.update(dt,{throwWeight:';
+ const code=readFileSync(path,'utf8').replaceAll('\r\n','\n'), anchor='a.update(dt,{throwWeight:';
+ for(const marker of ['else update(dt);','render();schedule();\n}'])
+  if(code.split(marker).length!==2)throw Error('Runner frame adapter needs review: '+marker);
  if(code.split(anchor).length!==2)throw Error('Review adapter needs updated actor call');
  return {contents:"import {daylightStreet} from '../scripts/daylight-world.js';\n"+code
+ .replace("const online=params.get('online')==='1'",packaging?"const online=false":"const online=params.get('online')==='1'")
+ .replace("else update(dt);","else {if(kasbah)environment.profiler?.begin();update(dt);}")
+ .replace("render();schedule();\n}","render();if(kasbah)environment.profiler?.end();schedule();\n}")
+ .replace("const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';",packaging?"const kasbah=true;":"const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';")
+ .replace('const seed=crypto.getRandomValues','const seed=kasbah&&params.has("seed")?Number(params.get("seed"))>>>0:crypto.getRandomValues')
+ .replace('portrait?64:58','portrait?54:58')
+ .replace('id<=own.lastCoin||z< -100','id<=own.lastCoin||z< (kasbah?-52:-100)')
+ .replace("resize();resizeObserver=", "resize();if(kasbah)await renderer.compileAsync(scene,camera);resizeObserver=")
+ .replace('cameraX=kasbah?own.x*.7+own.lane*.34','cameraX=kasbah?own.x*.7+own.lane*.34-(portrait&&seat===1?.285:0)')
+ .replace('cameraY=kasbah?2.74','cameraY=kasbah?3.17')
+ .replace('portrait?6.45:6.6','portrait?(seat===1?4.72:5.48):6.6')
+ .replace('kasbah?2.18+followY','kasbah?(portrait&&seat===1?.46:1.03)+followY')
+ .replace('model.visible=!(adventure(simulation)', 'model.visible=(!kasbah||z>=-57)&&!(adventure(simulation)')
+ .replace('if(!a.root.visible)return;', 'if(!a.root.visible&&!(kasbah&&i===0))return;')
+ .replace('renderer?.render(scene,camera);','renderer?.render(scene,camera);if(kasbah&&state==="playing")window.riadCapture?.(renderer.domElement,simulation.elapsed);')
+ .replace('simulation.startedAt=performance.now();simulation.ready=', 'if(kasbah){const lead=simulation.members[humanSeat].gap||0;actors.forEach((actor,i)=>{const p=simulation.members[i];actor.root.position.set(p.x,p.y+actor.floor,lead-(p.gap||0));actor.root.rotation.z=0;});camera.position.set(simulation.members[humanSeat].x*.7+simulation.members[humanSeat].lane*.34-(camera.aspect<.8&&humanSeat===1?.285:0),3.17,camera.aspect<.8&&humanSeat===1?4.72:5.48);camera.lookAt(camera.position.x,camera.aspect<.8&&humanSeat===1?.46:1.03,-7);camera.fov=camera.aspect<.8?54:58;camera.updateProjectionMatrix();}simulation.startedAt=performance.now();simulation.ready=')
  .replace('dawn?createDawn(', 'kasbah?daylightStreet(scene,quality,renderer):dawn?createDawn(')
  .replace('propsFactory=createChaseProps(environment.propsMaterials);','propsFactory=createChaseProps(environment.propsMaterials);if(kasbah)propsFactory=environment.props(propsFactory);')
  .replace("console.warn('Kasbah model unavailable',e);return createCourier(id)","throw e")
- .replace(anchor,'a.update(dt,{boosted:p.boost>simulation.elapsed,throwWeight:'),loader:'js'};
+ .replace(anchor,'a.update(dt,{boosted:p.boost>simulation.elapsed,stumbling:p.stumbleUntil>simulation.elapsed,throwWeight:'),loader:'js'};
  });
  b.onResolve({filter:/kasbah-athlete\.js$/},args=>args.importer.endsWith('runner-source.js')?{path:resolve('scripts/emerald-actor.js')}:null);
  }}]});
+if(packaging){pack(result.outputFiles[0].contents,layout,people);process.exitCode=0;}
+else {
 layout.bundle=hash(result.outputFiles[0].contents);
 createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  const u=new URL(req.url,'http://localhost');
  if(!u.pathname.startsWith(dir)){res.writeHead(404).end();return}
  if(u.pathname===dir+'daylight.json'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(layout));return}
- const id=u.pathname.slice(dir.length).match(/^modules\/([a-z0-9-]+)\.glb$/)?.[1];
+ const id=u.pathname.slice(dir.length).match(/^modules\/([a-z0-9_-]+)\.glb$/)?.[1];
  if(id&&Object.hasOwn(layout.assets,id)){
-   createReadStream('output/street/modules/'+id+'.glb').on('error',()=>res.writeHead(404).end()).pipe(res);return
+   createReadStream('output/riad/'+id+'-web.glb').on('error',()=>res.writeHead(404).end()).pipe(res);return
  }
  if(u.pathname===dir+'game.js'){res.setHeader('Content-Type','application/javascript');res.end(result.outputFiles[0].contents);return}
- if(u.pathname===dir+'assets/emerald.glb'){
+ const person=u.pathname.slice(dir.length).match(/^assets\/([a-z]+)\.glb$/)?.[1];
+ if(Object.hasOwn(people,person)){
  res.setHeader('Content-Type','model/gltf-binary');
- createReadStream('output/blend-fix/emerald.glb').on('error',()=>res.destroy()).pipe(res);return}
+ createReadStream(people[person]).on('error',()=>res.destroy()).pipe(res);return}
  try{
  const upstream=await fetch('http://127.0.0.1:3113'+u.pathname+u.search,{redirect:'error'});
  res.writeHead(upstream.status,{'content-type':upstream.headers.get('content-type')||'application/octet-stream'});
  res.end(Buffer.from(await upstream.arrayBuffer()));
  }catch{res.writeHead(502).end()}
-}).listen(34129,'127.0.0.1',()=>console.log('Review ready'));
+}).listen(Number(process.env.RIAD_PORT||34130),'127.0.0.1',()=>console.log('Review ready'));
+}
 

@@ -1,0 +1,150 @@
+{
+  "assets/emerald.cb160cc886908100.glb": {
+    "bytes": 7100188,
+    "hash": "cb160cc8869081000780fcad4b60798936de487349176f788d4ae603172a5e29"
+  },
+  "assets/guard.36396586e5d5601a.glb": {
+    "bytes": 3588044,
+    "hash": "36396586e5d5601ac63026f24935d975d1100df7bed2f09ecfe2b85fcef9fa75"
+  },
+  "assets/blue.92b1039fede1b5c9.glb": {
+    "bytes": 2963408,
+    "hash": "92b1039fede1b5c9c6ea50a6b9b2a7867740a0e35476bbd5c6ca607a6409e208"
+  },
+  "assets/yellow.962ec15438937f6c.glb": {
+    "bytes": 3162324,
+    "hash": "962ec15438937f6c3c640fd53ebf94885d8a7a57c6df560d3dc18a836415df15"
+  },
+  "modules/sidewalk.cb1724e3e37524fb.glb": {
+    "bytes": 12300,
+    "hash": "cb1724e3e37524fb292f4be413d7c032627ef3333a83dc79aad0dfef2b67b67b"
+  },
+  "modules/tram.7ebce03e94503117.glb": {
+    "bytes": 555032,
+    "hash": "7ebce03e945031175b5f4eef68e9139822f2e58b5c43bbb9c13d206ee03113ed"
+  },
+  "modules/tram-lod.ccc5e9ad846a3487.glb": {
+    "bytes": 96012,
+    "hash": "ccc5e9ad846a3487e833694b060e3732b70a74afd58b68cece75e2eb3171bc79"
+  },
+  "modules/date-palm.8687037ccc8d96c5.glb": {
+    "bytes": 135300,
+    "hash": "8687037ccc8d96c54273353a941c4faeb981bc3efd2ad3b790c093fc89620e25"
+  },
+  "modules/flag.3655d7ddbd11d85e.glb": {
+    "bytes": 36608,
+    "hash": "3655d7ddbd11d85eb0bc59bc1050abfd4f4edc30a2d16720bf4bd3844673d5ac"
+  },
+  "modules/limewash-wall.1e6275cc28101a8b.glb": {
+    "bytes": 5404,
+    "hash": "1e6275cc28101a8b76e13b1544b0140fc28da895b45d9e76d1742e4e8f7efeb8"
+  },
+  "modules/arched-door.28bd4b358a7b76ab.glb": {
+    "bytes": 32052,
+    "hash": "28bd4b358a7b76ab4510b9457d40afba8b8f41467c94d887dd9eb274c6db1e81"
+  },
+  "modules/medina-shopfront-lod.2dcc739d3691140a.glb": {
+    "bytes": 147444,
+    "hash": "2dcc739d3691140aea93372b5ea2c693fee037b8be2572dfd87e3ff10127df15"
+  },
+  "modules/shutter-window.6a6c97909e500f44.glb": {
+    "bytes": 32748,
+    "hash": "6a6c97909e500f4499ea32d081ce16e8a736a0abd4c449780f650014403f989a"
+  },
+  "modules/iron-balcony.083faa421bc8aff4.glb": {
+    "bytes": 23452,
+    "hash": "083faa421bc8aff471b0539d1bb1da25deb22ae9f8c25ddc7130971fff6a0f4c"
+  },
+  "modules/striped-awning.61bdae2d64d95e62.glb": {
+    "bytes": 20320,
+    "hash": "61bdae2d64d95e629178c686f2aa9ba91bfadf4dfeff758c34435b0ab6291a03"
+  },
+  "modules/souk-cart.111654fb6601c918.glb": {
+    "bytes": 191788,
+    "hash": "111654fb6601c9184bcb3f2e5820a858779d43279657c04017ac6e564464f2a2"
+  },
+  "modules/zellige_pot.8f06cf9cfcddd983.glb": {
+    "bytes": 133236,
+    "hash": "8f06cf9cfcddd9830b6657c88bd3731e1b66ff93715d6b0f06e0333cd1a01a38"
+  },
+  "modules/bougainvillea-lod.1266894f919d895f.glb": {
+    "bytes": 133480,
+    "hash": "1266894f919d895f4ab08f85073eaafd23cc9f492f4d62f4940bbc9274e5dfc9"
+  },
+  "modules/rug.61038f06ffc27826.glb": {
+    "bytes": 91420,
+    "hash": "61038f06ffc2782635b49f5ab61eb25a059bc1b89d5c914c2d835067e38e8610"
+  },
+  "modules/carpet_barrier.7fd2c0e73b72f6de.glb": {
+    "bytes": 379712,
+    "hash": "7fd2c0e73b72f6de9c8d24d6ce3455dca9d15be9c537631b0d80f1aba7204d28"
+  },
+  "modules/carpet_barrier-lod.1b6822a0b5c0a96c.glb": {
+    "bytes": 50556,
+    "hash": "1b6822a0b5c0a96c2948a7b9f7796a724c48dfac29d6f888efa9c919c7e9f88b"
+  },
+  "modules/lantern.8ef08b1527a37221.glb": {
+    "bytes": 31508,
+    "hash": "8ef08b1527a3722162b0a4d46d35507b03180dadc02f51b0379f50cfd773115c"
+  },
+  "catch.85ab37332cb740b5.js": {
+    "bytes": 955770,
+    "hash": "85ab37332cb740b5895ad895b7f98a990f579553d50e4407de12230268db1241"
+  },
+  "game.css": {
+    "bytes": 2039,
+    "hash": "b62eabc31963e04175e19bcfb9d223244fc18b3090c13ce098037365a91e1cc5"
+  },
+  "chase.css": {
+    "bytes": 2693,
+    "hash": "67fc903c888ed9c79850e27055774435049da616e76df156caafac50382e6e49"
+  },
+  "medina.css": {
+    "bytes": 2586,
+    "hash": "088a0b752e3e15a2560645c93ef68d766f259620950d732d822d5e5a3e1eca8c"
+  },
+  "assets/vehicle-materials-v1.webp": {
+    "bytes": 423588,
+    "hash": "3f48fc5565096065b7331e77f9d8faeefe702e88dde67d4763f2495ee043f2d1"
+  },
+  "assets/coin-pickup.mp3": {
+    "bytes": 162168,
+    "hash": "8ccd03d56639ac78798b6b9f7adddc1e89e7ec397fc5368809f09fa8c5bc1821"
+  },
+  "assets/night-market.mp3": {
+    "bytes": 11326464,
+    "hash": "15a9b23ffd187d56e9af1522adb49cd26279c38b8f593ce8cd6bc8ac41a18805"
+  },
+  "assets/cover.webp": {
+    "bytes": 195426,
+    "hash": "0107f6355660e2612a24a1248e9eec09cbb9d94ade8520f80fdf3b81e258c47f"
+  },
+  "assets/coin-ten.glb": {
+    "bytes": 179048,
+    "hash": "77b5e607cd6a6c64e9305cd08995a0dc66006075c5b55bf56ec6320283519ad3"
+  },
+  "assets/building_facade.webp": {
+    "bytes": 26270,
+    "hash": "cfe057adeef959a323f9eb895f7a2e858755d8de8f7deb3e44eb6b89c7fea061"
+  },
+  "assets/hassan_tower.webp": {
+    "bytes": 26294,
+    "hash": "862d24d0e3507c54ec6bf9fe10bdeb2e9a64fa3f6379bdd99c245fdd39aa8164"
+  },
+  "assets/turquoise_door.webp": {
+    "bytes": 30400,
+    "hash": "888b31b7e48e6cdbf518bf3c6fa9c8bdfe6cccd628ac43efd58361566870bf73"
+  },
+  "assets/date_palm.webp": {
+    "bytes": 29122,
+    "hash": "8591cdb12638bc1e5e8d56c9c4ef45eb8f7fca6d739936ff5f84b58a2426abb2"
+  },
+  "daylight.json": {
+    "bytes": 10871,
+    "hash": "7079d385e20a02ab622d9035b788fb0a3576d775acb33551771e5fca4326ccb4"
+  },
+  "index.html": {
+    "bytes": 3391,
+    "hash": "da4ce7c726fadee26252c6d5a081fa28f9cfc1cb2bef6a61959430cba5b345a4"
+  }
+}

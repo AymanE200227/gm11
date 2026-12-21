@@ -103,3 +103,12 @@ button:active:not(:disabled){filter:brightness(1.12)}
 @media(min-width:720px){.premium-dashboard .games{grid-template-columns:repeat(3,minmax(0,1fr))}.premium-dashboard .game-tile{height:255px;min-height:255px}.premium-dashboard .arcade-games{grid-template-columns:repeat(2,minmax(0,1fr))}.tournament-entry.tournament-banner{min-height:190px}.tournament-banner strong{font-size:29px}.tournament-banner>span{padding-inline-start:20px}.detail-art{height:320px}.hub-wallet .gem-pocket{padding-inline:24px}}
 @media(max-width:360px){#app>header{padding-inline:10px;gap:4px}#app>header .brand{grid-template-columns:auto}.brand .brand-logo{display:none}.premium-dashboard .game-tile{height:200px;min-height:200px}.premium-dashboard .tile-label{padding:8px}.premium-dashboard .tile-label h3{font-size:14px}.premium-dashboard .tile-label small{font-size:8px}.tournament-banner strong{font-size:20px}.hub-wallet game-coin{display:block;width:36px;height:36px;flex-basis:36px}.hub-wallet{gap:6px!important}.gem-pocket{padding-inline:8px}.hub-wallet strong{font-size:18px}.lounge-dialog .lounge-content{padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}.arcade-dialog[open],.arcade-dialog::backdrop{animation:none}.arcade-stage .arcade-loading{transition:none}}
+
+/* Keep hidden WebGL previews out of the intersection observer during a chase. */
+body[data-catch-focus] :is(game-coin,pack-preview){display:none!important}
+body[data-catch-focus] #app{content-visibility:hidden}
+body[data-catch-focus] .arcade-portrait .arcade-stage :is(iframe,.arcade-loading){width:min(100%,46.16cqh)}
+@media(max-aspect-ratio:3/4){
+ body[data-catch-focus] .arcade-portrait .arcade-stage :is(iframe,.arcade-loading){width:100%}
+}
+[data-arcade="catch-run"] .arcade-cover{object-position:center 60%}
