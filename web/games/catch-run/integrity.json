@@ -87,9 +87,13 @@
     "bytes": 31508,
     "hash": "8ef08b1527a3722162b0a4d46d35507b03180dadc02f51b0379f50cfd773115c"
   },
-  "catch.85ab37332cb740b5.js": {
-    "bytes": 955770,
-    "hash": "85ab37332cb740b5895ad895b7f98a990f579553d50e4407de12230268db1241"
+  "modules/teal-door-facade.68e90e1f6dd09576.glb": {
+    "bytes": 222224,
+    "hash": "68e90e1f6dd095765571ae912b1e1c6e976cda088f7dde3e0a926dba7ca96d06"
+  },
+  "catch.f03240e5756141b7.js": {
+    "bytes": 956589,
+    "hash": "f03240e5756141b74832bcedbd712e2f9a9c3c237940cab4375d0c6e7103a674"
   },
   "game.css": {
     "bytes": 2039,
@@ -124,27 +128,31 @@
     "hash": "77b5e607cd6a6c64e9305cd08995a0dc66006075c5b55bf56ec6320283519ad3"
   },
   "assets/building_facade.webp": {
-    "bytes": 26270,
-    "hash": "cfe057adeef959a323f9eb895f7a2e858755d8de8f7deb3e44eb6b89c7fea061"
+    "bytes": 66160,
+    "hash": "9ddc079367522b4056596fa326862275fff837209b84ec7d12453857f8090e60"
   },
   "assets/hassan_tower.webp": {
-    "bytes": 26294,
-    "hash": "862d24d0e3507c54ec6bf9fe10bdeb2e9a64fa3f6379bdd99c245fdd39aa8164"
-  },
-  "assets/turquoise_door.webp": {
-    "bytes": 30400,
-    "hash": "888b31b7e48e6cdbf518bf3c6fa9c8bdfe6cccd628ac43efd58361566870bf73"
+    "bytes": 46668,
+    "hash": "0084a76a5414a3b67e3eedf708d6a751013716dda330c05e9ef551d4f7b31211"
   },
   "assets/date_palm.webp": {
     "bytes": 29122,
     "hash": "8591cdb12638bc1e5e8d56c9c4ef45eb8f7fca6d739936ff5f84b58a2426abb2"
   },
+  "assets/shield.webp": {
+    "bytes": 6306,
+    "hash": "e74873c9c80db691671482de1b1c779ced7be78fe07d67aed379bb7db828e10e"
+  },
+  "assets/boost.webp": {
+    "bytes": 5620,
+    "hash": "93d199ffe39ef25febda40ffe03b69dd2112d96b81c349193d8a1529b23a6163"
+  },
   "daylight.json": {
-    "bytes": 10871,
-    "hash": "7079d385e20a02ab622d9035b788fb0a3576d775acb33551771e5fca4326ccb4"
+    "bytes": 11631,
+    "hash": "3e0ae746a8dcc59df9a767acc195f6e0fd8542583a0d482689899760852d6cfe"
   },
   "index.html": {
     "bytes": 3391,
-    "hash": "da4ce7c726fadee26252c6d5a081fa28f9cfc1cb2bef6a61959430cba5b345a4"
+    "hash": "2a161bf02b3f02c4905abc713baec5fa2a0ad0e748324845517b70635351ef7d"
   }
 }

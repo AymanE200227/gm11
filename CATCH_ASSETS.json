@@ -519,6 +519,33 @@
     },
     "license": "pending release review"
   },
+  "teal-door-facade": {
+    "path": "modules/teal-door-facade.68e90e1f6dd09576.glb",
+    "node": "Teal Door Facade",
+    "hash": "68e90e1f6dd095765571ae912b1e1c6e976cda088f7dde3e0a926dba7ca96d06",
+    "reference": "01_HYPER3D_UPLOADS/ENV_01_teal_door_facade.png",
+    "referenceHash": "0d985f5856f0351c8273d94a5084e9a34b0ec9eadc36e7a770015b515ab9a791",
+    "referenceSource": "recorded",
+    "generation": "c5088923-017a-4eaf-b85a-24c9c4ac70ef",
+    "dimensions": [
+      4.784738077481984,
+      7.298273558553774,
+      0.8499469557616262
+    ],
+    "pivot": [
+      0.0077124834060668945,
+      0.0007238436373881996,
+      -0.42500001192092896
+    ],
+    "triangles": 5319,
+    "lod": "base",
+    "collider": "outside playable corridor",
+    "validation": {
+      "preCompressionErrors": 0,
+      "warnings": 0
+    },
+    "license": "pending release review"
+  },
   "emerald": {
     "path": "assets/emerald.cb160cc886908100.glb",
     "node": "emerald",
@@ -673,30 +700,13 @@
   "building_facade-plane": {
     "path": "assets/building_facade.webp",
     "node": "front",
-    "hash": "cfe057adeef959a323f9eb895f7a2e858755d8de8f7deb3e44eb6b89c7fea061",
-    "reference": "environment/building_facade.png",
-    "referenceHash": "2afb37a18e0d710d43021364a222af5b152b02f312df2b9bf04932c064b91fdd",
+    "hash": "9ddc079367522b4056596fa326862275fff837209b84ec7d12453857f8090e60",
+    "reference": "ENV_01_teal_door_facade.png",
+    "referenceHash": "0d985f5856f0351c8273d94a5084e9a34b0ec9eadc36e7a770015b515ab9a791",
     "generation": null,
     "dimensions": [
-      7.25,
+      4.8,
       7.3,
-      0
-    ],
-    "triangles": 2,
-    "collider": null,
-    "lod": "flat relief",
-    "license": "supplied reference, release review pending"
-  },
-  "turquoise_door-plane": {
-    "path": "assets/turquoise_door.webp",
-    "node": "doorway",
-    "hash": "888b31b7e48e6cdbf518bf3c6fa9c8bdfe6cccd628ac43efd58361566870bf73",
-    "reference": "environment/turquoise_door.png",
-    "referenceHash": "6e8cb5db48545064033d0e677941dbc073329d10c2b0264ac599f3d75f02a8b6",
-    "generation": null,
-    "dimensions": [
-      2.2,
-      3.05,
       0
     ],
     "triangles": 2,
@@ -707,13 +717,13 @@
   "hassan_tower-plane": {
     "path": "assets/hassan_tower.webp",
     "node": "Hassan Tower • distant relief",
-    "hash": "862d24d0e3507c54ec6bf9fe10bdeb2e9a64fa3f6379bdd99c245fdd39aa8164",
-    "reference": "environment/hassan_tower.png",
-    "referenceHash": "e0b8f5871883fc32d5761d9eb00b734746dd341f2191bd64f761f556dc43dd9c",
+    "hash": "0084a76a5414a3b67e3eedf708d6a751013716dda330c05e9ef551d4f7b31211",
+    "reference": "ENV_06_hassan_tower.png",
+    "referenceHash": "8138e9acdcad0fb9011aec9f3840b75c0e77e3416d9f7a4963fb4b88e1107e49",
     "generation": null,
     "dimensions": [
-      7.7,
-      12.1,
+      7,
+      18.5,
       0
     ],
     "triangles": 2,
@@ -736,6 +746,32 @@
     "triangles": 2,
     "collider": null,
     "lod": "flat relief",
+    "license": "supplied reference, release review pending"
+  },
+  "shield": {
+    "path": "assets/shield.webp",
+    "node": "shield button",
+    "hash": "e74873c9c80db691671482de1b1c779ced7be78fe07d67aed379bb7db828e10e",
+    "reference": "HUD_01_shield.png",
+    "referenceHash": "729a7d693442af8c85f578c42b3fd3abf6d82df30620502205dbd46e8ad4074c",
+    "generation": null,
+    "dimensions": null,
+    "triangles": 0,
+    "collider": null,
+    "lod": null,
+    "license": "supplied reference, release review pending"
+  },
+  "boost": {
+    "path": "assets/boost.webp",
+    "node": "boost button",
+    "hash": "93d199ffe39ef25febda40ffe03b69dd2112d96b81c349193d8a1529b23a6163",
+    "reference": "HUD_02_boost.png",
+    "referenceHash": "4437e416162a516dd8af09c915ff120c6283587c82a7926f761f9a993aae762c",
+    "generation": null,
+    "dimensions": null,
+    "triangles": 0,
+    "collider": null,
+    "lod": null,
     "license": "supplied reference, release review pending"
   },
   "coin": {

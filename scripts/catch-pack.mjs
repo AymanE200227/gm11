@@ -25,7 +25,9 @@ export function pack(bundle,layout,people){
   paths[key]=writeAsset('assets/'+key+'.glb',data);
  }
  const assets={};
- for(const key of ['sidewalk','tram','tram-lod','date-palm','flag','limewash-wall','arched-door','medina-shopfront-lod','shutter-window','iron-balcony','striped-awning','souk-cart','zellige_pot','bougainvillea-lod','rug','carpet_barrier','carpet_barrier-lod','lantern']){
+ const assetIds=['sidewalk','tram','tram-lod','date-palm','flag','limewash-wall','arched-door','medina-shopfront-lod','shutter-window','iron-balcony','striped-awning','souk-cart','zellige_pot','bougainvillea-lod','rug','carpet_barrier','carpet_barrier-lod','lantern'];
+ if(layout.assets['teal-door-facade'])assetIds.push('teal-door-facade');
+ for(const key of assetIds){
   const meta=layout.assets[key],path='output/riad/'+key+'-web.glb';
   const bytes=readFileSync(existsSync(path)?path:target+'/'+previous.assets[key].path);
   if(digest(bytes)!==meta.hash)throw Error('Stale scenery '+key);
@@ -36,7 +38,7 @@ export function pack(bundle,layout,people){
   .replace('MEDINA NIGHTS','CATCH & RUN').replace('مطاردة المدينة','شدّ وهرب')
   .replace('assets/loading-cover.png','assets/cover.webp').replace('src="game.js"','src="'+script+'"');
  for(const file of ['game.css','chase.css','medina.css','assets/vehicle-materials-v1.webp','assets/coin-pickup.mp3','assets/night-market.mp3'])put(file,readFileSync(source+'/'+file));
- for(const name of ['cover.webp','coin-ten.glb','building_facade.webp','hassan_tower.webp','turquoise_door.webp','date_palm.webp'])put('assets/'+name,art(name));
+ for(const name of ['cover.webp','coin-ten.glb','building_facade.webp','hassan_tower.webp','date_palm.webp','shield.webp','boost.webp'])put('assets/'+name,art(name));
  put('daylight.json',JSON.stringify({bundle:digest(bundle),master:layout.master,people:layout.people,emerald:layout.emerald,paths,assets}));
  put('index.html',html);
  for(const [file,rec] of Object.entries(records))if(digest(readFileSync(join(stage,file)))!==rec.hash)throw Error(file);

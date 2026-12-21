@@ -2,13 +2,13 @@ import * as T from 'three';
 import {sky} from './riad-road.js';
 import {HAZARDS} from '../web/chase-simulation.js';
 
-// Build in street coordinates. Each segment is exactly four 7.25m facade bays.
+// The reference puts the first full facade at 2.5 m and repeats 5 m bays.
 export function assemble(scene,models,layout,d,low){
  sky(scene);
  const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshStandardMaterial({color:0xb1917a}));
  ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;scene.add(ground);
  const batches=new Map(),matrix=new T.Matrix4(),cursor=new T.Object3D();
- const pi=Math.PI,TILE=29,span=TILE*3;
+ const pi=Math.PI,bay=5,bayCount=18,span=bayCount*bay;
  d.placements=[];
  // One shared radial texture for soft ground contact even without a dynamic shadow map.
  const tex=document.createElement('canvas');tex.width=tex.height=64;
@@ -20,10 +20,10 @@ export function assemble(scene,models,layout,d,low){
  }));
  const footprint={id:'ground-contact',n:shadow,items:[]};
  batches.set(shadow.uuid,footprint);
- function add(id,x,y,z,angle,height,tint=0xffffff,stretch=1){
+ function add(id,x,y,z,angle,height,tint=0xffffff,stretch=1,length=1){
   const model=models[id],meta=layout.assets[id];
   const scale=height/meta.dimensions[1];
-  cursor.position.set(x,y,z);cursor.scale.set(scale*stretch,scale,scale);
+  cursor.position.set(x,y,z);cursor.scale.set(scale*stretch,scale,scale*length);
   cursor.rotation.set(0,angle,0);cursor.updateMatrix();
   const pivot=id==='date-palm'?[0,meta.pivot[1],0]:meta.pivot;
   const basis=cursor.matrix.clone().multiply(matrix.makeTranslation(-pivot[0],-pivot[1],-pivot[2]));
@@ -58,34 +58,41 @@ export function assemble(scene,models,layout,d,low){
   if(['zellige_pot','date-palm','souk-cart'].includes(id)){
    const width=id==='zellige_pot'?1.25:1.7;
    const local=new T.Matrix4().makeScale(width,1,width*.84).setPosition(x+shift,.158,z);
-   footprint.items.push({local,tint:0xffffff,z});
+   footprint.items.push({local,tint:0xffffff,z,near:.9,far:-.9});
   }
   d.placements.push({id,solid:[solid.min.toArray(),solid.max.toArray()],min:bounds.min.toArray(),max:bounds.max.toArray()});
   for(const [n,local] of parts){
    const key=n.uuid;
    if(!batches.has(key))batches.set(key,{id,n,items:[]});
    local.elements[12]+=shift;local.elements[13]+=translation.y;
-   batches.get(key).items.push({local,tint,z:local.elements[14]});
+   // Keep each architectural module together when it scrolls. A shopfront
+   // may have one mesh origin for the entire building and many visible parts.
+   batches.get(key).items.push({local,tint,z,anchorOffset:local.elements[14]-z,near:bounds.max.z-z,far:bounds.min.z-z});
   }
  }
  const paints=[0xffdbc5,0xfffaf1,0xe99677,0xfffaf5,0xffe5da,0xfebb8c];
  for(let side of [-1,1]){
   const yaw=-side*pi/2;
-  for(let i=0;i<12;i++){
-   const z=-7.25*i,style=(i+(side>0?2:0))%6;
-   const tint=paints[style],h=[7.9,6.75,8.1,7.35,6.65,8.5][style];
+  for(let i=0;i<bayCount;i++){
+   const z=-bay*(i+.5),style=(i+(side>0?2:0))%6;
+   const tint=paints[style],h=[7.3,6.8,7.5,7.4,5.5,7.4][style];
    const front=side*5.65;
-   add('sidewalk',side*4.56,0,z,side<0?pi:0,layout.assets.sidewalk.dimensions[1]);
-   if(style===1||style===4)add('limewash-wall',side*7.24,0,z,yaw,h+.12,tint,6.88/(h+.12));
-   if(style!==1&&style!==4)add('limewash-wall',front,0,z,yaw,h,tint,6.86/h);
+   const [curbWidth,curbHeight,curbLength]=layout.assets.sidewalk.dimensions;
+   add('sidewalk',side*4.275,0,z,side<0?pi:0,.16,0xffffff,
+    1.35/curbWidth*curbHeight/.16,bay/curbLength*curbHeight/.16);
+   const wall=layout.assets['limewash-wall'].dimensions;
+   const shop=style===1||style===4;
+   const hasRelief=style===0&&models['teal-door-facade'];
+   add('limewash-wall',shop?side*6.9:hasRelief?side*5.93:front,0,z,yaw,h,tint,(bay+.012)/wall[0]*wall[1]/h);
 
-   if(style===1||style===4){
-    add('medina-shopfront',side*6.15,0,z,yaw,7.48,tint,.998);
+   if(shop){
+    const shopSize=layout.assets['medina-shopfront'].dimensions;
+    add('medina-shopfront',side*6.1,0,z,yaw,h,0xfff4e5,5/shopSize[0]*shopSize[1]/h);
+   }else if(hasRelief){
+    add('teal-door-facade',side*5.48,.16,z,yaw,7.3);
    }else if(models.front&&(style===0||style===3)){
-    add('front',side*5.48,.01,z,yaw,h,tint,7.3/h);
-    add('doorway',side*5.42,.01,z,yaw,3.01);
-    add('iron-balcony',side*5.08,3.75,z,yaw,1.08);
-    add('rug',side*5.39,.4,z+2.25,yaw,2.12);
+    add('front',side*5.48,.16,z,yaw,h,0xffffff,7.3/h);
+    if(style===3)add('rug',side*5.36,.53,z-1.7,yaw,1.83);
    }else{
     add('arched-door',side*5.43,0,z+.65,yaw,3.02,style%2?0xffbc86:0x8df8eb);
     for(const dz of [-1.7,1.65])add('shutter-window',side*5.33,3.38,z+dz,yaw,1.97,tint);
@@ -93,13 +100,13 @@ export function assemble(scene,models,layout,d,low){
     if(style===2||style===5)add('striped-awning',side*4.97,2.62,z+.3,yaw,1);
     if(style!==0)add('rug',side*5.42,.53,z-1.68,yaw,2.08,style===2?0xff9c7b:0xffffff);
    }
-   add('lantern',side*5.03,2.57,z+2.4,yaw,.73);
+   add('lantern',side*5.03,2.68,z+1.72,yaw,.75);
    if(i%3===0)add('flag',side*5.29,h-.28,z+.8,yaw,2.1);
    const pz=z-2.8;
    add('zellige_pot',side*4.37,.151,pz,0,.80);
    add('bougainvillea',side*4.37,.76,pz,i*1.1,1.16,style%2?0xffbdce:0xffffff);
    if(style!==1&&style!==4)add('bougainvillea',side*5.22,2.54,z-1.65,i,2.54);
-   if(style===1||style===5||style===3&&side>0)add('date-palm',side*4.36,.15,z+1.72,side*1.49+i*.013,7.55+style*.38);
+   if(style===1||style===5||style===3&&side>0)add('date-palm',side*5.23,.16,z+1.72,side*1.49+i*.013,7.55+style*.38);
    if(side<0&&style===5)add('souk-cart',-4.45,.15,z+.35,yaw,1.73);
   }
  }
@@ -124,14 +131,16 @@ export function assemble(scene,models,layout,d,low){
   groups.push({id,batch,items});
  }
  const visible=low?40:52;
- function update(distance){
+ function update(distance,cameraZ=5){
   for(const {batch,items,id} of groups){
    let count=0;
    const limit=id==='sidewalk'?54:id==='limewash-wall'?61:id==='bougainvillea'?(low?19:28):['zellige_pot','lantern','rug','souk-cart','iron-balcony','shutter-window'].includes(id)?(low?15:26):visible;
    for(const item of items){
-    let z=item.z+distance;z-=span*Math.ceil((z-11)/span);
-    if(z< -limit||z>(id==='sidewalk'||id==='limewash-wall'||id==='front'?5:3.5))continue;
-    item.local.elements[14]=z;
+    let z=item.z+distance;z-=span*Math.ceil((z-15)/span);
+    // Center-based culling hid the nearest walls and curb while their forward
+    // ends were still inside the camera view. Cull only beyond the whole bounds.
+    if(z+item.near< -limit||z+item.far>cameraZ+.25)continue;
+    item.local.elements[14]=z+(item.anchorOffset||0);
     batch.setMatrixAt(count,item.local);batch.setColorAt(count++,item.color);
    }
    batch.count=count;batch.instanceMatrix.needsUpdate=true;

@@ -80,6 +80,7 @@ async function round(role,seed,quality){
   assert.ok(['guard','blue','yellow','emerald'].every(id=>world.loaded['assets/'+id+'.glb']));
   assert.ok(Object.keys(world.loaded).some(p=>p.startsWith('modules/tram')));
   assert.equal(world.loaded['assets/emerald.glb'],world.people.emerald);
+  if(quality==='high')assert.ok(Object.keys(world.loaded).some(path=>path.startsWith('modules/teal-door-facade.')));
   assert.ok(world.profile.dt.length>0&&world.profile.cpu.length>0&&world.profile.draws.some(n=>n>0));
   assert.deepEqual(world.missing,[]);
   assert.ok(world.placements.every(({solid:[min,max]})=>min[1]>=4||max[0]<=-3.55||min[0]>=3.55));

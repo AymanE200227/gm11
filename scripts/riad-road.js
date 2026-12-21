@@ -1,6 +1,6 @@
 import * as T from 'three';
 
-// Eight metres per tile. The right lane carries the two inset grooved rails.
+// The 7.2 m road has a 1.48 m rail gauge centered at x = 2.45 m.
 export function paving(){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
  const c=canvas.getContext('2d');
@@ -13,7 +13,7 @@ export function paving(){
   c.beginPath();c.roundRect(x+.45,y+.45,w-.9,h-.9,1.6);c.fill();
   c.fillStyle='#ffe1b745';c.fillRect(x+2,y,w-4,1.4);
  }
- for(let j=0;j<32;j++)for(let i=-1;i<16;i++)stone(64*i+32*(j%2),32*j,64,32,46);
+ for(let j=0;j<32;j++)for(let i=-1;i<16;i++)stone(64*i+32*(j%2),32*j,64,32,38);
  for(const x of [56,368,656,968])for(let j=0;j<16;j++)stone(x-10,j*64,20,64,67);
  const pixels=c.getImageData(0,0,1024,1024);
  for(let i=0;i<pixels.data.length;i+=4){
@@ -21,7 +21,7 @@ export function paving(){
   for(let k=0;k<3;k++)pixels.data[i+k]+=n;
  }
  c.putImageData(pixels,0,0);
- for(const x of [739,861]){
+ for(const x of [755,966]){
   for(const [offset,width,color] of [[-10,20,'#76584a'],[-7,14,'#443632'],[-6,5,'#c4b4a2'],[2,3,'#e3cdb2']]){
    c.fillStyle=color;c.fillRect(x+offset,0,width,1024);
   }
@@ -37,7 +37,7 @@ export function paving(){
 export function sky(scene){
  const c=document.createElement('canvas');c.width=4;c.height=512;
  const ctx=c.getContext('2d'),g=ctx.createLinearGradient(0,0,0,512);
- g.addColorStop(0,'#3295f6');g.addColorStop(.22,'#94d4ff');g.addColorStop(.35,'#ffe5c5');
+ g.addColorStop(0,'#25a8ea');g.addColorStop(.23,'#76c8f0');g.addColorStop(.41,'#ffe5c5');
  ctx.fillStyle=g;ctx.fillRect(0,0,4,512);
  scene.background=new T.CanvasTexture(c);scene.background.colorSpace=T.SRGBColorSpace;
  scene.fog=new T.Fog(0xffe4dd,28,100);

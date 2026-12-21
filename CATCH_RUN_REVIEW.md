@@ -1,5 +1,7 @@
 # Catch & Run mobile test • bundle 85ab37332cb740b5
 
+This file records the first benchmark and comparison. The portrait calibration pass uses the later pack measurements recorded in LAMA_PROGRESS.md. The initial overlay and timings below refer to the older bundle.
+
 ## Review frame and method
 
 The source is the supplied 709 × 1536 portrait. Edge captured seed 23, high, at 405 × 878 in output/playwright/riad-1797877256114. The opening HUD screenshot runner-0.png shows 1:27. The mark was requested at launch, then input and screenshot readback took time. See runner-run.json for simulation times. The reference is a different moment in a chase. The game keeps its actual timer, role, lane positions, shield and opponents. The loading image and tile use the supplied artwork. They are excluded from gameplay evidence.

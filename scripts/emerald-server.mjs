@@ -35,6 +35,17 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  b.onLoad({filter:/kasbah-view[.]js$/},({path})=>({
    contents:"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
     .replace('const t=paving()', 'const t=riadPaving()')
+    .replace('PlaneGeometry(8,128)', 'PlaneGeometry(7.2,128)')
+    .replace('  @media(max-height:520px)', `  @media (max-aspect-ratio:3/4) and (min-height:521px){
+    #kasbah header{margin:max(1.24dvh,env(safe-area-inset-top)) 2% 0}
+    #kasbah footer{right:3.4%;bottom:max(3.6dvh,env(safe-area-inset-bottom));gap:1.1dvh}
+    #kasbah button{width:17.35vw;max-width:92px}
+    body:has(#kasbah footer:not([hidden])) .controls{left:2%;transform:none;width:72%}
+  }
+  #kasbah button:has(svg){background:center/cover no-repeat url("assets/shield.webp")}
+  #kasbah button+button:has(svg){background-image:url("assets/boost.webp")}
+  #kasbah button:has(svg) svg{opacity:0}
+  @media(max-height:520px)`)
      .replace("label.textContent=role?'◆ الهارب':'◆ المطارد';", "label.textContent=role?'الهارب':'المطارد';")
     .replace('field.visible=false;', 'shield(field);field.visible=false;')
     .replace('%4/4','%8/8'),loader:'js'
@@ -50,17 +61,18 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  .replace("render();schedule();\n}","render();if(kasbah)environment.profiler?.end();schedule();\n}")
  .replace("const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';",packaging?"const kasbah=true;":"const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';")
  .replace('const seed=crypto.getRandomValues','const seed=kasbah&&params.has("seed")?Number(params.get("seed"))>>>0:crypto.getRandomValues')
- .replace('portrait?64:58','portrait?54:58')
+ .replace('portrait?64:58','portrait?48:58')
  .replace('id<=own.lastCoin||z< -100','id<=own.lastCoin||z< (kasbah?-52:-100)')
  .replace("resize();resizeObserver=", "resize();if(kasbah)await renderer.compileAsync(scene,camera);resizeObserver=")
- .replace('cameraX=kasbah?own.x*.7+own.lane*.34','cameraX=kasbah?own.x*.7+own.lane*.34-(portrait&&seat===1?.285:0)')
- .replace('cameraY=kasbah?2.74','cameraY=kasbah?3.17')
- .replace('portrait?6.45:6.6','portrait?(seat===1?4.72:5.48):6.6')
- .replace('kasbah?2.18+followY','kasbah?(portrait&&seat===1?.46:1.03)+followY')
+ .replace('cameraX=kasbah?own.x*.7+own.lane*.34','cameraX=kasbah?own.x*.7+own.lane*.34-(portrait&&seat===1?.255:0)')
+ .replace('cameraY=kasbah?2.74','cameraY=kasbah?3')
+ .replace('portrait?6.45:6.6','portrait?5.4:6.6')
+ .replace('kasbah?2.18+followY','kasbah?(portrait?.23:1.03)+followY')
+ .replace('environment.update(ownDistance);','if(kasbah)scene.userData.catchCameraZ=camera.position.z;environment.update(ownDistance);')
  .replace('model.visible=!(adventure(simulation)', 'model.visible=(!kasbah||z>=-57)&&!(adventure(simulation)')
  .replace('if(!a.root.visible)return;', 'if(!a.root.visible&&!(kasbah&&i===0))return;')
  .replace('renderer?.render(scene,camera);','renderer?.render(scene,camera);if(kasbah&&state==="playing")window.riadCapture?.(renderer.domElement,simulation.elapsed);')
- .replace('simulation.startedAt=performance.now();simulation.ready=', 'if(kasbah){const lead=simulation.members[humanSeat].gap||0;actors.forEach((actor,i)=>{const p=simulation.members[i];actor.root.position.set(p.x,p.y+actor.floor,lead-(p.gap||0));actor.root.rotation.z=0;});camera.position.set(simulation.members[humanSeat].x*.7+simulation.members[humanSeat].lane*.34-(camera.aspect<.8&&humanSeat===1?.285:0),3.17,camera.aspect<.8&&humanSeat===1?4.72:5.48);camera.lookAt(camera.position.x,camera.aspect<.8&&humanSeat===1?.46:1.03,-7);camera.fov=camera.aspect<.8?54:58;camera.updateProjectionMatrix();}simulation.startedAt=performance.now();simulation.ready=')
+ .replace('simulation.startedAt=performance.now();simulation.ready=', 'if(kasbah){const lead=simulation.members[humanSeat].gap||0,portrait=camera.aspect<.8;actors.forEach((actor,i)=>{const p=simulation.members[i];actor.root.position.set(p.x,p.y+actor.floor,lead-(p.gap||0));actor.root.rotation.z=0;});camera.position.set(simulation.members[humanSeat].x*.7+simulation.members[humanSeat].lane*.34-(portrait&&humanSeat===1?.255:0),3,portrait?5.4:6.6);camera.lookAt(camera.position.x,portrait?.23:1.03,-7);camera.fov=portrait?48:58;camera.updateProjectionMatrix();scene.userData.catchCameraZ=camera.position.z;environment.update(simulation.distance+lead);}simulation.startedAt=performance.now();simulation.ready=')
  .replace('dawn?createDawn(', 'kasbah?daylightStreet(scene,quality,renderer):dawn?createDawn(')
  .replace('propsFactory=createChaseProps(environment.propsMaterials);','propsFactory=createChaseProps(environment.propsMaterials);if(kasbah)propsFactory=environment.props(propsFactory);')
  .replace("console.warn('Kasbah model unavailable',e);return createCourier(id)","throw e")

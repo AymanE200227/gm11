@@ -43,7 +43,10 @@ try{
   const state=await f.evaluate(()=>({g:window.game11RunnerState(),w:window.daylightReport}));
   console.log(state.g.role,state.g.state,state.g.character,state.w.triangles,state.w.missing);
   assert.equal(state.g.seat,i?0:1);
-  assert.equal(Object.keys(state.w.loaded).length,20);
+  assert.ok(Object.keys(state.w.loaded).length>=20);
+  if(state.w.quality!=='low'){
+   assert.ok(Object.keys(state.w.loaded).some(path=>path.startsWith('modules/teal-door-facade.')));
+  }
   await shot(i?'catcher':'runner');
   await f.tap('#pause');await f.waitForFunction(()=>window.game11RunnerState().state==='paused');
   await f.tap('#start');await f.waitForFunction(()=>window.game11RunnerState().state==='playing');

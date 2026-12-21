@@ -17,6 +17,14 @@ for(const id of process.argv.slice(2)){
  const lod=id.endsWith('-lod'),base=lod?id.slice(0,-4):id;
  const src=lod?manifest[base].src:existsSync(dir+id+'-clean.glb')?dir+id+'-clean.glb':'output/street/modules/'+id+'.glb';
  const doc=await io.read(src);
+ if(id==='teal-door-facade'){
+  const nodes=doc.getRoot().listNodes(),facade=nodes.find(node=>node.getName()==='Teal Door Facade');
+  if(!facade?.getMesh())throw Error('Missing the approved Blender facade export node');
+  for(const node of nodes)if(node!==facade)node.dispose();
+  for(const scene of doc.getRoot().listScenes())if(!scene.listChildren().length)scene.dispose();
+  refs[id]={reference:'01_HYPER3D_UPLOADS/ENV_01_teal_door_facade.png',
+   generation:'c5088923-017a-4eaf-b85a-24c9c4ac70ef',referenceHash:'0d985f5856f0351c8273d94a5084e9a34b0ec9eadc36e7a770015b515ab9a791'};
+ }
  const high=['tram','medina-shopfront','carpet_barrier','hassan-tower'].includes(id);
  await doc.transform(dedup(),prune(),weld(),simplify({simplifier:MeshoptSimplifier,ratio:lod?.105:high?.65:.38,error:lod?.03:.003}),
  textureCompress({encoder:sharp,targetFormat:'webp',resize:lod?[256,256]:high?[1024,1024]:[512,512],quality:85}));
@@ -27,7 +35,7 @@ for(const id of process.argv.slice(2)){
  const decoded=await io.readBinary(bytes),root=decoded.getRoot();
  const {min,max}=getBounds(root.listScenes()[0]);
  const triangles=root.listMeshes().flatMap(m=>m.listPrimitives()).reduce((a,p)=>a+p.getIndices().getCount()/3,0);
- manifest[id]={...refs[base],src,id,node:base,lod:lod?1:0,triangles,bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),
+ manifest[id]={...refs[base],src,id,node:id==='teal-door-facade'?'Teal Door Facade':base,lod:lod?1:0,triangles,bytes:bytes.length,hash:createHash('sha256').update(bytes).digest('hex'),
  dimensions:max.map((v,i)=>v-min[i]),pivot:min.map((v,i)=>i===1?v:(v+max[i])/2),materials:root.listMaterials().map(m=>m.getName()),
  validation:{preCompressionErrors:check.issues.numErrors,warnings:check.issues.numWarnings},status:'review',license:'pending release review'};
  writeFileSync(dir+id+'-web.glb',bytes);

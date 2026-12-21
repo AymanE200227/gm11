@@ -12,6 +12,7 @@ export async function daylightStreet(scene,quality,renderer){
  d.people=layout.people;d.paths=layout.paths;
  const lighting=layout.paths?loadFronts(scene,models,layout):null;
  const ids=['tram','sidewalk',...layout.paths?[]:['hassan-tower'],'date-palm','flag','limewash-wall','arched-door','medina-shopfront','shutter-window','iron-balcony','striped-awning','souk-cart','zellige_pot','bougainvillea','rug','carpet_barrier','lantern'];
+ if(!low&&layout.assets['teal-door-facade'])ids.push('teal-door-facade');
  async function load(id){
    const asset=['medina-shopfront','hassan-tower','bougainvillea'].includes(id)||low&&['tram','carpet_barrier'].includes(id)?id+'-lod':id;
    const path=layout.assets[asset].path||'modules/'+asset+'.glb';
@@ -51,7 +52,7 @@ export async function daylightStreet(scene,quality,renderer){
    for(const obj of Object.values(models))obj.traverse(n=>{if(n.material)for(const v of Object.values(n.material))if(v?.isTexture)v.dispose()});
    for(const tex of Object.values(propsMaterials))tex?.dispose();
   }},update(distance){
-   street.update(distance);
+   street.update(distance,Math.max(5,scene.userData.catchCameraZ||5));
    const now=performance.now();
    if(last)d.frames[index++%600]=now-last;
    last=now;
