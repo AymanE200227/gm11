@@ -10,11 +10,11 @@ export async function daylightStreet(scene,quality,renderer){
  Object.assign(d,{commit:layout.commit,bundle:layout.bundle,scene:layout.master,emerald:layout.emerald});
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),models={},low=quality==='low';
  d.people=layout.people;d.paths=layout.paths;
- const lighting=layout.paths?loadFronts(scene,models,layout):null;
+ const lighting=layout.paths?loadFronts(scene,models,layout,quality==='adaptive'):null;
  const ids=['tram','sidewalk',...layout.paths?[]:['hassan-tower'],'date-palm','flag','limewash-wall','arched-door','medina-shopfront','shutter-window','iron-balcony','striped-awning','souk-cart','zellige_pot','bougainvillea','rug','carpet_barrier','lantern'];
  if(!low&&layout.assets['teal-door-facade'])ids.push('teal-door-facade');
  async function load(id){
-   const asset=['medina-shopfront','hassan-tower','bougainvillea'].includes(id)||low&&['tram','carpet_barrier'].includes(id)?id+'-lod':id;
+   const asset=['medina-shopfront','hassan-tower','bougainvillea'].includes(id)||(low||quality==='adaptive')&&['tram','carpet_barrier'].includes(id)?id+'-lod':id;
    const path=layout.assets[asset].path||'modules/'+asset+'.glb';
    try{
     const bytes=await (await fetch(path)).arrayBuffer();
@@ -24,6 +24,9 @@ export async function daylightStreet(scene,quality,renderer){
     model.traverse(n=>{
       if(!n.isMesh)return;
       if(n.material.map)d.textures.push([id,n.material.map.uuid]);
+      if(quality==='adaptive'&&n.material.map){
+       n.material.map.anisotropy=['teal-door-facade','medina-shopfront','arched-door','sidewalk','rug'].includes(id)?4:2;
+      }
       if(low){if(n.material.metalnessMap)n.material.metalness=.09;n.material.roughness=.78;n.material.normalMap=null;n.material.metalnessMap=null;n.material.roughnessMap=null}
     });
     models[id]=model;layout.assets[id]=layout.assets[asset];d.loaded[path]=hash;
@@ -51,8 +54,8 @@ export async function daylightStreet(scene,quality,renderer){
    scene.background?.dispose?.();
    for(const obj of Object.values(models))obj.traverse(n=>{if(n.material)for(const v of Object.values(n.material))if(v?.isTexture)v.dispose()});
    for(const tex of Object.values(propsMaterials))tex?.dispose();
-  }},update(distance){
-   street.update(distance,Math.max(5,scene.userData.catchCameraZ||5));
+  }},update(distance,camera){
+   street.update(distance,Math.max(5,scene.userData.catchCameraZ||5),camera);
    const now=performance.now();
    if(last)d.frames[index++%600]=now-last;
    last=now;

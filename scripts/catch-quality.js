@@ -1,5 +1,5 @@
 const preferenceKey='lama.catch.graphics';
-const valid=value=>value==='high'||value==='standard';
+const valid=value=>value==='high'||value==='standard'||value==='adaptive';
 
 export function catchQuality(requested){
   if(valid(requested))return requested;

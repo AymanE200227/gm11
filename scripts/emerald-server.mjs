@@ -38,7 +38,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
    contents:(packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
     .replace('let prev=-1;',packaging?'let prev=-1;const abilityEffects=createCatchAbilityEffects(scene);':'let prev=-1;')
     .replace('ui.hidden=pause.hidden=!active;',packaging?'ui.hidden=pause.hidden=!active;if(g?.members[role]&&actors[role])abilityEffects(g,g.members[role],actors[role].root,active);':'ui.hidden=pause.hidden=!active;')
-    .replace('const t=paving()', 'const t=riadPaving()')
+    .replace('const t=paving()', 'const t=riadPaving(scene.userData.adaptiveStreet)')
     .replace('PlaneGeometry(8,128)', 'PlaneGeometry(7.2,128)')
     .replace('  @media(max-height:520px)', `  @media (max-aspect-ratio:3/4) and (min-height:521px){
     #kasbah header{margin:max(1.24dvh,env(safe-area-inset-top)) 2% 0}
@@ -56,7 +56,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  }));
  b.onLoad({filter:/runner-source[.]js$/},({path})=>{
  const code=readFileSync(path,'utf8').replaceAll('\r\n','\n'), anchor='a.update(dt,{throwWeight:';
- for(const marker of ['else update(dt);','render();schedule();\n}'])
+ for(const marker of ['renderer?.render(scene,camera);','renderer.setPixelRatio(pixelRatio);','renderer?.dispose();','renderer.outputColorSpace=THREE.SRGBColorSpace;','else update(dt);','render();schedule();\n}'])
   if(code.split(marker).length!==2)throw Error('Runner frame adapter needs review: '+marker);
  if(code.split(anchor).length!==2)throw Error('Review adapter needs updated actor call');
  const packaged=packaging?code
@@ -65,9 +65,15 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
   .replace(/const quality=\['low','high'\][^\n]+/, 'const quality=catchQuality(requestedQuality);')
   .replace("if(state==='playing'&&quality!=='high'&&slowFrames>60){","if(false){")
   .replace(/pixelRatio=Math\.min\(devicePixelRatio\|\|1,[^\n]+/, 'pixelRatio=Math.min(devicePixelRatio||1,quality===\'high\'?2:1.35);')
+  // The low flag in emerald-actor controls only dynamic shadow casting.
+  .replace("athlete(id,quality==='low')","athlete(id,quality==='low'||(quality==='adaptive'&&i!==humanSeat))")
+  .replace("state='paused';","display?.reset();state='paused';")
+  .replace('renderer.outputColorSpace=THREE.SRGBColorSpace;', "renderer.outputColorSpace=THREE.SRGBColorSpace;if(quality==='adaptive')display=createDisplay(renderer,params.get('frames')==='1');")
+  .replace('renderer.setPixelRatio(pixelRatio);', "if(display){display.reset();pixelRatio=outputRatio(rect.width,rect.height,devicePixelRatio)}renderer.setPixelRatio(pixelRatio);")
+  .replace('renderer?.dispose();','display?.dispose();renderer?.dispose();')
   .replace('sun.shadow.mapSize.set(1024,1024);','sun.shadow.mapSize.setScalar(quality===\'high\'?1024:512);')
   .replace("state=online?'waiting':'ready';","state=online?'waiting':'ready';mountCatchQuality(quality);"):code;
- return {contents:(packaging?"import {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
+ return {contents:(packaging?"import {createDisplay} from '../scripts/catch-display.js';import {outputRatio} from '../scripts/catch-scale.js';let display;\nimport {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
  .replace("const online=params.get('online')==='1'",packaging?"const online=false":"const online=params.get('online')==='1'")
  .replace("else update(dt);","else {if(kasbah)environment.profiler?.begin();update(dt);}")
  .replace("render();schedule();\n}","render();if(kasbah)environment.profiler?.end();schedule();\n}")
@@ -80,10 +86,10 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  .replace('cameraY=kasbah?2.74','cameraY=kasbah?3')
  .replace('portrait?6.45:6.6','portrait?5.4:6.6')
  .replace('kasbah?2.18+followY','kasbah?(portrait?.23:1.03)+followY')
- .replace('environment.update(ownDistance);','if(kasbah)scene.userData.catchCameraZ=camera.position.z;environment.update(ownDistance);')
+ .replace('environment.update(ownDistance);','if(kasbah)scene.userData.catchCameraZ=camera.position.z;environment.update(ownDistance, camera);')
  .replace('model.visible=!(adventure(simulation)', 'model.visible=(!kasbah||z>=-57)&&!(adventure(simulation)')
  .replace('if(!a.root.visible)return;', 'if(!a.root.visible&&!(kasbah&&i===0))return;')
- .replace('renderer?.render(scene,camera);','renderer?.render(scene,camera);if(kasbah&&state==="playing")window.riadCapture?.(renderer.domElement,simulation.elapsed);')
+ .replace('renderer?.render(scene,camera);',(packaging?'if(display)display.draw(scene,camera,state,simulation,actors,humanSeat);else ':'')+'renderer?.render(scene,camera);if(kasbah&&state==="playing")window.riadCapture?.(renderer.domElement,simulation.elapsed);')
  .replace('simulation.startedAt=performance.now();simulation.ready=', 'if(kasbah){const lead=simulation.members[humanSeat].gap||0,portrait=camera.aspect<.8;actors.forEach((actor,i)=>{const p=simulation.members[i];actor.root.position.set(p.x,p.y+actor.floor,lead-(p.gap||0));actor.root.rotation.z=0;});camera.position.set(simulation.members[humanSeat].x*.7+simulation.members[humanSeat].lane*.34-(portrait&&humanSeat===1?.255:0),3,portrait?5.4:6.6);camera.lookAt(camera.position.x,portrait?.23:1.03,-7);camera.fov=portrait?48:58;camera.updateProjectionMatrix();scene.userData.catchCameraZ=camera.position.z;environment.update(simulation.distance+lead);}simulation.startedAt=performance.now();simulation.ready=')
  .replace('dawn?createDawn(', 'kasbah?daylightStreet(scene,quality,renderer):dawn?createDawn(')
  .replace('propsFactory=createChaseProps(environment.propsMaterials);','propsFactory=createChaseProps(environment.propsMaterials);if(kasbah)propsFactory=environment.props(propsFactory);')

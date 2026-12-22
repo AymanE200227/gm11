@@ -1,10 +1,13 @@
 import * as T from 'three';
+import {kasbahHorizon} from './catch-horizon.js';
 import {sky} from './riad-road.js';
 import {createStreetLighting} from './catch-lighting.js';
 import {HAZARDS} from '../web/chase-simulation.js';
 
 // The reference puts the first full facade at 2.5 m and repeats 5 m bays.
 export function assemble(scene,models,layout,d,low,quality){
+ const adaptive=quality==='adaptive';
+ scene.userData.adaptiveStreet=adaptive;
  sky(scene);
  const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshStandardMaterial({color:0xb1917a}));
  ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;scene.add(ground);
@@ -70,7 +73,7 @@ export function assemble(scene,models,layout,d,low,quality){
    local.elements[12]+=shift;local.elements[13]+=translation.y;
    // Keep each architectural module together when it scrolls. A shopfront
    // may have one mesh origin for the entire building and many visible parts.
-   batches.get(key).items.push({local,tint,z,anchorOffset:local.elements[14]-z,near:bounds.max.z-z,far:bounds.min.z-z});
+   batches.get(key).items.push({bounds,local,tint,z,anchorOffset:local.elements[14]-z,near:bounds.max.z-z,far:bounds.min.z-z});
   }
  }
  const paints=[0xffdbc5,0xfffaf1,0xe99677,0xfffaf5,0xffe5da,0xfebb8c];
@@ -109,9 +112,11 @@ export function assemble(scene,models,layout,d,low,quality){
    add('lantern',side*5.03,2.68,z+1.72,yaw,.75);
    lanterns.push({x:side*5.03,z:z+1.72,color:new T.Color([0xffc477,0xf8ad71,0xffd58c][i%3])});
    if(i%3===0)add('flag',side*5.29,h-.28,z+.8,yaw,2.1);
-   const pz=z-2.8;
-   add('zellige_pot',side*4.37,.151,pz,0,.80);
-   add('bougainvillea',side*4.37,.76,pz,i*1.1,1.16,style%2?0xffbdce:0xffffff);
+   if(!adaptive||style===0||style===2||style===4&&i%4===0){
+    const pz=z-(adaptive&&style===2?1.9:2.8);
+    add('zellige_pot',side*4.37,.151,pz,0,.80);
+    add('bougainvillea',side*4.37,.76,pz,i*1.1,adaptive&&style===2?.93:1.16,style%2?0xffbdce:0xffffff);
+   }
    if(style!==1&&style!==4)add('bougainvillea',side*5.22,2.54,z-1.65,i,2.54);
    if(style===1||style===5||style===3&&side>0)add('date-palm',side*5.23,.16,z+1.72,side*1.49+i*.013,7.55+style*.38);
    if(side<0&&style===5)add('souk-cart',-4.45,.15,z+.35,yaw,1.73);
@@ -123,7 +128,8 @@ export function assemble(scene,models,layout,d,low,quality){
  tower.position.set(3.85,0,-50);tower.rotation.y=-.18;scene.add(tower);
  }
  // Layer projecting rooflines beyond the playable view, behind the haze.
- for(let i=-1;i<=1;i++){
+ if(adaptive)kasbahHorizon(scene);
+ else for(let i=-1;i<=1;i++){
   const facade=(models.front||models['medina-shopfront']).clone();
   facade.scale.setScalar(.77);facade.position.set(i*5.58,-1.6-Math.abs(i%3)*.4,-59);
   scene.add(facade);
@@ -132,22 +138,34 @@ export function assemble(scene,models,layout,d,low,quality){
  for(const {id,n,items} of batches.values()){
   const batch=new T.InstancedMesh(n.geometry,n.material,items.length);
   batch.name=id;batch.frustumCulled=false;batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  batch.castShadow=!low&&['date-palm','striped-awning','bougainvillea','iron-balcony'].includes(id);
+  batch.castShadow=!low&&!(adaptive&&id==='bougainvillea')&&['date-palm','striped-awning','bougainvillea','iron-balcony'].includes(id);
   batch.receiveShadow=!low;scene.add(batch);
   for(const item of items)item.color=new T.Color(item.tint);
   groups.push({id,batch,items});
  }
  const visible=low?40:52;
  const updateLights=createStreetLighting(scene,lanterns,wrap,quality==='high');
- function update(distance,cameraZ=5){
+ // Cull entire architectural modules, never individual trim pieces. Keep
+ // offscreen casters in the directional shadow pass.
+ const view=new T.Frustum(),clip=new T.Matrix4(),moved=new T.Box3();
+ function update(distance,cameraZ=5,camera){
+  if(adaptive&&camera){
+   camera.updateMatrixWorld();
+   view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+  }
   for(const {batch,items,id} of groups){
    let count=0;
-   const limit=id==='sidewalk'?54:id==='limewash-wall'?61:id==='bougainvillea'?(low?19:28):['zellige_pot','lantern','rug','souk-cart','iron-balcony','shutter-window'].includes(id)?(low?15:26):visible;
+   const limit=id==='sidewalk'?54:id==='limewash-wall'?61:id==='bougainvillea'?(low?19:adaptive?22:28):['zellige_pot','lantern','rug','souk-cart','iron-balcony','shutter-window'].includes(id)?(low?15:adaptive?22:26):visible;
    for(const item of items){
     const z=wrap(item.z+distance);
     // Center-based culling hid the nearest walls and curb while their forward
     // ends were still inside the camera view. Cull only beyond the whole bounds.
     if(z+item.near< -limit||z+item.far>cameraZ+.25)continue;
+    if(adaptive&&camera&&!batch.castShadow&&item.bounds){
+     moved.copy(item.bounds);
+     moved.min.z+=z-item.z;moved.max.z+=z-item.z;
+     if(!view.intersectsBox(moved))continue;
+    }
     item.local.elements[14]=z+(item.anchorOffset||0);
     batch.setMatrixAt(count,item.local);batch.setColorAt(count++,item.color);
    }
