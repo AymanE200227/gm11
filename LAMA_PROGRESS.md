@@ -136,3 +136,29 @@ Blender fixed-camera review output/fixed.mp4 combines six ground-final clips and
 - PASS against the final public URL. 49 SHA-256 matches, authenticated home endpoint returned 401 signed out, and Runner High and Catcher Balanced played, paused and resumed. Evidence in output/catch/lama-live-integrity.log, lama-live-browser.log and lama-live-runner.png.
 - The isolated art pass adds masonry returns at every bay junction, per-lantern baked pools and two shadowless lights in High. Nine supplied sound samples use the existing game mixer, shield activation gets a fading ripple and boost gets a short gold trail. Playwright checked both powers and 72 wall placements in the catalog route.
 - The larger reference-art backlog and sustained Android performance remain open.
+
+### Catch & Run mobile reconstruction experiment
+
+1. Preserve existing High and Balanced settings, simulation and actors. The package pins device pixel ratio and bypasses the base runner's slow-frame loop, so expose a third, opt-in setting in the Catch menu.
+2. Improve spatial reconstruction with a small trained luma model and check synthetic held-out error, sizing, reload, pause and both roles. Keep the HTML controls at screen resolution.
+3. Reduce pavement grain, repeated plants and submitted triangles in the new mode. Compare identical seeds at portrait size. Leave collision geometry, character GLBs and fixed presets alone.
+4. Test optional between-frame camera reprojection separately and count these presentations separately from actual renders. Watch for smearing and missed inputs. Physical phone frame pacing, thermal and visual acceptance require device evidence before promotion.
+
+#### Implementation and review
+
+- Packed Catch uses the same WebGL2 context for an MSAA viewport, a resolved framebuffer copy and a five-sample reconstruction pass. The DOM HUD stays independent. The Adaptive option is saved in the existing quality picker. High remains the initial default. Select High or Balanced to bypass the entire experiment.
+- The network predicts a bounded luminance correction from four neighbor features using eight ReLU units. The runtime averages the two axis orders and reduces gain near hard silhouettes. Reproduce with `python scripts/train-catch-luma.py` using NumPy, SciPy and Pillow. The script overwrites the model JSON. The held-out tower test sampled 90,000 synthetically degraded pixels. Luma RMSE was 0.05185 bilinear and 0.03709 reconstructed, on a 0–1 scale. This only measures the synthetic texture test.
+- Adaptive starts at 84% per axis, bounded to 72–96%. It lowers resolution after at least ten missed 20 ms intervals in 60 samples and waits for three stable windows before increasing it. The presentation surface is capped at 2.5 DPR and 2.1 million pixels. A framebuffer copy and extra full-screen draw can cost more than they save on tile GPUs.
+- Adaptive uses existing lighter tram and barrier meshes with the original collider sizes. Rivals keep their contact shadows and original skinning. The local character casts a real-time shadow. Whole-module visibility tests keep offscreen shadow casters. Fewer pots, gentler paving noise, improved map filtering and a distant stepped wall address repetition and the half-buried doorway. The distant tower remains a flat relief. No rig or network-rule changes.
+- Camera reprojection remains experimental and URL-only. Add `&frames=1` to the Adaptive URL. It estimates travel over the road and side walls from a single rendered view, masks actors, limits displacement to three source pixels and skips stale frames and rapid actions. Moving limbs and newly exposed surfaces cannot be recovered. No optical flow or neural frame interpolation runs. Check `daylightReport.resolution.rendered` and `.projected` separately. These are cumulative presentation counters during play.
+
+#### Reproduction
+
+1. Run `npm run build:catch-run -- --stage-only` before installing with `npm run build:catch-run`. Use a clean checkout with the versioned packed assets. Check all SHA-256 entries in `web/games/catch-run/integrity.json`.
+2. Run `node --test server/catch-scale.test.js server/kasbah.test.js server/hunt.test.js server/hunt-roster.test.js server/hunt-duel.test.js server/hunt-gauntlet.test.js`.
+3. Serve `web/` on localhost and run `node scripts/qa-catch-display.mjs` with CATCH_HOST set to the origin and Playwright available via PLAYWRIGHT_PATH or local installation. It records screenshots and metrics under output/playwright. CATCH_SOFTWARE=1 selects SwiftShader for functional checks only.
+4. On a physical phone compare `/games/catch-run/index.html?route=kasbah&training=runner&seed=23&profile=1&quality=adaptive` with quality=high and quality=standard. Repeat with training=catcher, test both sides, jumping, boost, grabs and lane switches. Record device, browser, battery mode, warm-up and at least five minutes per preset. Compare p50/p95 frame intervals, late frames, input latency and temperature. Inspect the tower, iron bars, palms and runner outline in motion. Keep projection off in the comparison. Only test it separately.
+
+#### Evidence and limits
+
+The build produced catch.a40f6bd402c2641a.js and 49 verified integrity entries. The 31 targeted Node checks passed. In the deterministic Chromium software-rendered opening at seed 23, 360 × 728 CSS pixels and DPR 2, the first 12 catcher samples averaged 516,120 triangles on High and 304,807 on Adaptive, including the reconstruction triangle and excluding shadow draws as reported by Three.js. The initial 605 × 1223 scene resolved to a 720 × 1456 surface. The isolated projection test produced six full draws and six camera projections over twelve scripted updates. The controlled clock does not measure FPS. Physical Android performance, sustained 60 FPS, authenticated catalog integration, art parity and production promotion remain unverified.

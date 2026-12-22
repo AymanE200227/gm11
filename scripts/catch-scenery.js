@@ -2,7 +2,7 @@ import * as T from 'three';
 
 // The chase camera always faces north. Keep the tower in the distant layer,
 // and the near doors and balconies in true 3D for lateral motion.
-export async function loadFronts(scene,models,layout){
+export async function loadFronts(scene,models,layout,adaptive=false){
  const loader=new T.TextureLoader();
  const [face,landmark,fronds]=await Promise.all(['building_facade','hassan_tower','date_palm'].map(async id=>{
   const tex=await loader.loadAsync('assets/'+id+'.webp');tex.colorSpace=T.SRGBColorSpace;
@@ -15,10 +15,12 @@ export async function loadFronts(scene,models,layout){
  models.front=plane(4.8,7.3,face);
  layout.assets.front={pivot:[0,0,0],dimensions:[4.8,7.3,0]};
  const tower=plane(7,18.5,landmark,true);
+ if(adaptive)tower.scale.setScalar(1.18);
  tower.material.fog=false;
  tower.name='Hassan Tower • distant relief';
  tower.position.set(9,0,-150);scene.add(tower);
  const tree=plane(6,7.8,fronds,true);
+ if(adaptive)tree.material.alphaToCoverage=true;
  const skyline=new T.InstancedMesh(tree.geometry,tree.material,6);
  for(let i=0;i<6;i++){
   const scale=.53+.09*(i%3);
