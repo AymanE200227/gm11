@@ -1,5 +1,5 @@
 const preferenceKey='lama.catch.graphics';
-const valid=value=>value==='high'||value==='standard'||value==='adaptive';
+const valid=value=>value==='high'||value==='standard'||value==='adaptive'||value==='smooth';
 
 export function catchQuality(requested){
   if(valid(requested))return requested;
@@ -7,7 +7,7 @@ export function catchQuality(requested){
     const saved=localStorage.getItem(preferenceKey);
     if(valid(saved))return saved;
   }catch{}
-  return 'high';
+  return globalThis.matchMedia?.('(pointer: coarse)').matches?'smooth':'high';
 }
 
 export function mountCatchQuality(quality){

@@ -52,3 +52,30 @@ export function sky(scene){
   }
  }
 }
+
+// A single linear texture carries crevice AO (R) and surface roughness (G).
+// Both maps share the road's scrolling transform. No per-frame texture upload.
+export function stoneMaterial(map,enhanced){
+ const material=new T.MeshStandardMaterial({map,roughness:.94});
+ if(!enhanced)return material;
+ const size=512,canvas=document.createElement('canvas');
+ canvas.width=canvas.height=size;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='rgb(125,252,0)';ctx.fillRect(0,0,size,size);
+ function tile(x,y,w,h,r){
+  ctx.fillStyle='rgb(207,245,0)';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='rgb(250,'+r+',0)';ctx.fillRect(x+1,y+1,w-2,h-2);
+ }
+ for(let row=0;row<32;row++)for(let col=-1;col<16;col++)
+  tile(32*col+16*(row%2),16*row,32,16,193+((row*37+col*13+43)%38));
+ for(const x of [28,184,328,484])for(let j=0;j<16;j++)tile(x-5,j*32,10,32,206);
+ for(const x of [377,483]){
+  ctx.fillStyle='rgb(153,202,0)';ctx.fillRect(x-5,0,10,size);
+  ctx.fillStyle='rgb(245,91,0)';ctx.fillRect(x-3,0,3,size);
+ }
+ const mask=new T.CanvasTexture(canvas);
+ mask.wrapS=mask.wrapT=T.RepeatWrapping;
+ mask.anisotropy=2;mask.matrixAutoUpdate=false;mask.matrix=map.matrix;
+ material.roughness=1;material.aoMap=mask;material.roughnessMap=mask;
+ return material;
+}

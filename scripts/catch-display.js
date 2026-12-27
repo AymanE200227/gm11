@@ -132,5 +132,5 @@ export function createDisplay(renderer,project){
    dispose();renderer.render(scene,camera);
   }finally{renderer.info.autoReset=auto;renderer.autoClear=clear;renderer.debug.onShaderError=shaderError}
  }
- return {draw,dispose,reset};
+ return {draw,dispose,reset,prime:()=>renderer.compileAsync(tri,screen)};
 }

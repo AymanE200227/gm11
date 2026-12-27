@@ -11,7 +11,9 @@ async function load(key){
  window.daylightReport.loaded['assets/'+key+'.glb']=hash;
  return new GLTFLoader().parseAsync(data,'');
 }
-export async function athlete(id,low){
+import {rivalDetail} from './catch-detail.js';
+export async function athlete(id,low,read){
+ let lod;
  const key=actors[id];
  if(!sources.has(id))sources.set(id,load(key).catch(e=>{sources.delete(id);window.daylightReport.missing.push(key);throw e}));
  const glb=await sources.get(id);
@@ -20,6 +22,7 @@ export async function athlete(id,low){
  const ownedMaterials=new Set(), mixer=new AnimationMixer(model),actions={};
  model.traverse(n=>{
  if(!n.isSkinnedMesh)return;
+ if(low&&read)lod=rivalDetail(n,key,read);
  n.castShadow=!low;n.frustumCulled=false;
  n.material=n.material.clone();ownedMaterials.add(n.material);
  if(key==='emerald'){
@@ -64,6 +67,7 @@ export async function athlete(id,low){
  }
  let last='',current,recovery=0;
  function update(dt,s){
+ lod?.select(root.position.z);
  if(last==='Stumble'&&!s.stumbling)recovery=.29;
  recovery-=dt;
  const key=!s.running?'Idle':s.sliding?'Slide':s.y>.04?'Jump':s.stumbling&&actions.Stumble?'Stumble':s.throwWeight>0?'Throw':recovery>0?'Recovery':s.boosted?'Sprint':'Run';
@@ -80,5 +84,5 @@ export async function athlete(id,low){
  }
  update(0,{running:false});
  return {id,root,hips,floor:0,ownedMaterials,update,diagnostics:()=>({id,model:key,clip:last,rig:'Emerald review',bones:model.getObjectByName('model').skeleton.bones.length,root:[hips.position.x,hips.position.z]}),
- dispose(){mixer.stopAllAction();mixer.uncacheRoot(model);model.traverse(n=>n.skeleton?.dispose());for(const mat of ownedMaterials)mat.dispose()}};
+ dispose(){lod?.dispose();mixer.stopAllAction();mixer.uncacheRoot(model);model.traverse(n=>n.skeleton?.dispose());for(const mat of ownedMaterials)mat.dispose()}};
 }

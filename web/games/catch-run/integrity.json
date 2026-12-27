@@ -91,9 +91,13 @@
     "bytes": 222224,
     "hash": "68e90e1f6dd095765571ae912b1e1c6e976cda088f7dde3e0a926dba7ca96d06"
   },
-  "catch.a40f6bd402c2641a.js": {
-    "bytes": 967173,
-    "hash": "a40f6bd402c2641a2f13c4d7f87a74303fbbc60021ad2743b1b7f5f8f4ad89f4"
+  "assets/detail.9f2a3afca0905da4.bin": {
+    "bytes": 604181,
+    "hash": "9f2a3afca0905da498cc3745d72f1962cbf081c1e0fb9e985a4fb89ec6e5dcc5"
+  },
+  "catch.ab58cd137cafc59c.js": {
+    "bytes": 974898,
+    "hash": "ab58cd137cafc59cfe558b2ab3c26ad1a4609d95f9f8eff0f18f960d4bb44ae3"
   },
   "game.css": {
     "bytes": 2039,
@@ -188,11 +192,11 @@
     "hash": "93d199ffe39ef25febda40ffe03b69dd2112d96b81c349193d8a1529b23a6163"
   },
   "daylight.json": {
-    "bytes": 11631,
-    "hash": "5622502c9d246e6be6a4f99450a083a93b926ddcbc6f29be0becbe301d67fbb2"
+    "bytes": 11760,
+    "hash": "c85c0278ccd0982b5db08dfd8b552efa3c07f2ef9e51434eaa4d4844c3bf0983"
   },
   "index.html": {
-    "bytes": 3764,
-    "hash": "b42732bbea3cfb35e8a1bf0b6a01ae60d89ee3d9f94f125befb0d9336134958f"
+    "bytes": 4320,
+    "hash": "af468d7909d7905d6cc7649cb4b52e4b305cedb0ba5160b635e281b2e5c604f0"
   }
 }

@@ -1,14 +1,17 @@
 import * as T from 'three';
+import {bakeFronts} from './catch-facades.js';
 import {kasbahHorizon} from './catch-horizon.js';
 import {sky} from './riad-road.js';
 import {createStreetLighting} from './catch-lighting.js';
 import {HAZARDS} from '../web/chase-simulation.js';
 
 // The reference puts the first full facade at 2.5 m and repeats 5 m bays.
-export function assemble(scene,models,layout,d,low,quality){
- const adaptive=quality==='adaptive';
+export function assemble(scene,models,layout,d,low,quality,renderer){
+ const adaptive=quality==='adaptive'||quality==='smooth';
  scene.userData.adaptiveStreet=adaptive;
  sky(scene);
+ for(const light of [...scene.children])if(light.isPointLight&&!light.intensity)scene.remove(light);
+ scene.fog.far=72;
  const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshStandardMaterial({color:0xb1917a}));
  ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;scene.add(ground);
  const batches=new Map(),matrix=new T.Matrix4(),cursor=new T.Object3D();
@@ -26,6 +29,8 @@ export function assemble(scene,models,layout,d,low,quality){
  }));
  const footprint={id:'ground-contact',n:shadow,items:[]};
  batches.set(shadow.uuid,footprint);
+ let current;
+ const retained=new Set(['sidewalk','limewash-wall','date-palm']);
  function add(id,x,y,z,angle,height,tint=0xffffff,stretch=1,length=1){
   const model=models[id],meta=layout.assets[id];
   const scale=height/meta.dimensions[1];
@@ -73,7 +78,7 @@ export function assemble(scene,models,layout,d,low,quality){
    local.elements[12]+=shift;local.elements[13]+=translation.y;
    // Keep each architectural module together when it scrolls. A shopfront
    // may have one mesh origin for the entire building and many visible parts.
-   batches.get(key).items.push({bounds,local,tint,z,anchorOffset:local.elements[14]-z,near:bounds.max.z-z,far:bounds.min.z-z});
+   batches.get(key).items.push({bay:!retained.has(id)?current:null,bounds,local,tint,z,anchorOffset:local.elements[14]-z,near:bounds.max.z-z,far:bounds.min.z-z});
   }
  }
  const paints=[0xffdbc5,0xfffaf1,0xe99677,0xfffaf5,0xffe5da,0xfebb8c];
@@ -82,6 +87,7 @@ export function assemble(scene,models,layout,d,low,quality){
   for(let i=0;i<bayCount;i++){
    const z=-bay*(i+.5),style=(i+(side>0?2:0))%6;
    const tint=paints[style],h=[7.3,6.8,7.5,7.4,5.5,7.4][style];
+   current={i,z,side};
    const front=side*5.65;
    const [curbWidth,curbHeight,curbLength]=layout.assets.sidewalk.dimensions;
    add('sidewalk',side*4.275,0,z,side<0?pi:0,.16,0xffffff,
@@ -134,6 +140,7 @@ export function assemble(scene,models,layout,d,low,quality){
   facade.scale.setScalar(.77);facade.position.set(i*5.58,-1.6-Math.abs(i%3)*.4,-59);
   scene.add(facade);
  }
+ const fronts=bakeFronts(renderer,scene,batches);
  const groups=[];
  for(const {id,n,items} of batches.values()){
   const batch=new T.InstancedMesh(n.geometry,n.material,items.length);
@@ -141,41 +148,60 @@ export function assemble(scene,models,layout,d,low,quality){
   batch.castShadow=!low&&!(adaptive&&id==='bougainvillea')&&['date-palm','striped-awning','bougainvillea','iron-balcony'].includes(id);
   batch.receiveShadow=!low;scene.add(batch);
   for(const item of items)item.color=new T.Color(item.tint);
-  groups.push({id,batch,items});
+  let distant;
+  if(!items[0].bay&&n.farGeometry){
+   distant=new T.InstancedMesh(n.farGeometry,n.material,items.length);
+   distant.name=id+'-far';distant.frustumCulled=false;
+   distant.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   scene.add(distant);
+  }
+  groups.push({id,batch,items,distant});
  }
- const visible=low?40:52;
+ const visible=low?40:56;
+ function finish(batch,count){
+  batch.visible=count>0;batch.count=count;
+  if(!count)return;
+  batch.instanceMatrix.needsUpdate=true;
+  batch.instanceColor.needsUpdate=true;
+ }
  const updateLights=createStreetLighting(scene,lanterns,wrap,quality==='high');
  // Cull entire architectural modules, never individual trim pieces. Keep
  // offscreen casters in the directional shadow pass.
  const view=new T.Frustum(),clip=new T.Matrix4(),moved=new T.Box3();
  function update(distance,cameraZ=5,camera){
-  if(adaptive&&camera){
+  if(camera){
    camera.updateMatrixWorld();
    view.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   }
-  for(const {batch,items,id} of groups){
-   let count=0;
-   const limit=id==='sidewalk'?54:id==='limewash-wall'?61:id==='bougainvillea'?(low?19:adaptive?22:28):['zellige_pot','lantern','rug','souk-cart','iron-balcony','shutter-window'].includes(id)?(low?15:adaptive?22:26):visible;
+  fronts?.update(distance,wrap);
+  for(const {batch,items,id,distant} of groups){
+   let count=0,farCount=0;
+   const limit=id==='sidewalk'?56:id==='limewash-wall'?61:visible;
    for(const item of items){
+    if(item.bay&&wrap(item.bay.z+distance)< -22)continue;
     const z=wrap(item.z+distance);
     // Center-based culling hid the nearest walls and curb while their forward
     // ends were still inside the camera view. Cull only beyond the whole bounds.
     if(z+item.near< -limit||z+item.far>cameraZ+.25)continue;
-    if(adaptive&&camera&&!batch.castShadow&&item.bounds){
+    if(camera&&(!batch.castShadow||z< -22)&&item.bounds){
      moved.copy(item.bounds);
      moved.min.z+=z-item.z;moved.max.z+=z-item.z;
      if(!view.intersectsBox(moved))continue;
     }
     item.local.elements[14]=z+(item.anchorOffset||0);
-    batch.setMatrixAt(count,item.local);batch.setColorAt(count++,item.color);
+    if(distant&&z< -22){
+     distant.setMatrixAt(farCount,item.local);distant.setColorAt(farCount++,item.color);
+    }else{
+     batch.setMatrixAt(count,item.local);batch.setColorAt(count++,item.color);
+    }
    }
-   batch.count=count;batch.instanceMatrix.needsUpdate=true;
-   if(batch.instanceColor)batch.instanceColor.needsUpdate=true;
+   finish(batch,count);
+   if(distant)finish(distant,farCount);
   }
   updateLights(distance,cameraZ);
  }
  update(0);
- return {update,props(base){
+ return {update,dispose(){fronts?.dispose()},props(base){
   return {create(kind){
    const key={bus:'tram',train:'tram',crate:'carpet_barrier'}[kind];
    if(!key)return base.create(kind);

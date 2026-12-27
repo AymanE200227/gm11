@@ -162,3 +162,29 @@ Blender fixed-camera review output/fixed.mp4 combines six ground-final clips and
 #### Evidence and limits
 
 The build produced catch.a40f6bd402c2641a.js and 49 verified integrity entries. The 31 targeted Node checks passed. In the deterministic Chromium software-rendered opening at seed 23, 360 × 728 CSS pixels and DPR 2, the first 12 catcher samples averaged 516,120 triangles on High and 304,807 on Adaptive, including the reconstruction triangle and excluding shadow draws as reported by Three.js. The initial 605 × 1223 scene resolved to a 720 × 1456 surface. The isolated projection test produced six full draws and six camera projections over twelve scripted updates. The controlled clock does not measure FPS. Physical Android performance, sustained 60 FPS, authenticated catalog integration, art parity and production promotion remain unverified.
+
+### Catch & Run street visibility and frame pacing
+
+1. Reproduce Adaptive on the packed route and compare the same seed and portrait dimensions. The previous 22 m cutoff brings whole decorated facades into clear view while fog begins at 28 m.
+2. Precompute lighter index buffers and static ambient occlusion for the street, merge compatible materials, keep the original character rig and local hero, and avoid generating meshes mid-run. No collision, course or input changes.
+3. Give paving a roughness and AO map, retain close detail and full presentation size, and measure both scene complexity and frame pacing without counting synthesized frames.
+4. Verify package hashes, role controls, pause/resize, horizon and obstacle continuity before release. Keep the old hashed files. Physical target-device validation is separate from headless Chromium.
+
+#### Mobile update, 27 December 2026
+
+- The packed game now preloads the four athletes and coin, prepares each of the five obstacle types, and warms the scene before enabling Start. Distance checks run after the camera moves. The 12 repeating shop bays render once into a 1152 × 832 atlas during load. One draw covers the distant shops from 22 to 62 m. Full-depth architecture returns at 22 m. Walls, palms, road, obstacles and competitors remain geometry.
+- Smooth is the default for coarse pointers with no saved preference. It draws directly to the output canvas. The output cap remains 2.5 DPR and 2.1 million pixels. Adaptive uses the same new street and actor optimizations with its existing reconstruction pass. High and Standard remain selectable. On Smooth and Adaptive, the new detail stream supplies vertex occlusion and simplified triangle lists. The stone surface shares a roughness and occlusion mask. The player retains the original model and rig.
+- Check the reported rate on real devices with `?route=kasbah&training=runner&quality=smooth&stats=1` and the equivalent catcher route. The meter excludes optional camera projections from FPS and reports the p95 interval between submitted frames, including projections. Use the same phone and settings for sustained runs. Watch for thermal slowdown, first-use stalls and transitions around 22 m. Allow for one extra atlas render during loading and about 591 KiB of detail data. Physical Android frame rates and thermal stability remain unmeasured.
+
+#### Repeatable comparison
+
+The packed script is catch.ab58cd137cafc59c.js. A second stage-only build matched all 50 entries. The test set in server/{catch-detail,catch-scale,kasbah,hunt,hunt-roster,hunt-duel,hunt-gauntlet}.test.js passed 37 checks, including index bounds, asset digests, pool priming, frame accounting, transition coverage and course wrapping. The Worker dry run retained the existing GAME11 binding.
+
+Compare a40f6bd402c2641a and ab58cd137cafc59c with seed 23, profile=1, Adaptive, no camera projections, 360 × 728 CSS pixels at DPR 2. Start each role with the controlled clock from scripts/qa-catch-display.mjs. Advance four times by 17 ms, then sample after each further advance of 17, 1300, 1850, 1950, 1650, 1500 and 1500 ms. Both builds presented at 720 × 1456 with the same initial 605 × 1223 internal view.
+
+| Role | Mean triangles before | After | Mean draws before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Catcher | 308,788 | 178,148 | 68.1 | 44.6 |
+| Runner | 282,036 | 170,160 | 72.1 | 49.0 |
+
+These are Three.js scene submission counters in software Chromium. They exclude shadow passes and do not measure GPU time or device FPS. No changes to player movement, roster, abilities, collision rules, server state or Android release metadata.

@@ -17,7 +17,7 @@ async function round(quality,role,frames=false){
  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  p.on('response',r=>{if(r.status()>=400)errors.push(r.url())});
  try{
-  await p.goto(host+'/games/catch-run/index.html?route=kasbah&profile=1&seed=23&training='+role+'&quality='+quality+'&frames='+Number(frames));
+  await p.goto(host+'/games/catch-run/index.html?route=kasbah&profile=1&seed=23&stats=1&training='+role+'&quality='+quality+'&frames='+Number(frames));
   await p.waitForFunction(()=>window.game11RunnerState?.().state==='ready',null,{timeout:90000});
   assert.equal(await p.locator('#catch-quality').inputValue(),quality);
   await p.evaluate(()=>{
@@ -38,13 +38,17 @@ async function round(quality,role,frames=false){
    for(let i=0;i<12;i++)advance(17);
    const d=daylightReport;
    return {t:game11RunnerState().elapsed,triangles:d.profile.triangles,draws:d.profile.draws,
-    resolution:d.resolution,missing:d.missing,bundle:d.bundle,actors:Object.keys(d.people).filter(k=>d.loaded['assets/'+k+'.glb']===d.people[k]),
+    mobile:d.mobile,size:[document.querySelector('canvas').width,document.querySelector('canvas').height],resolution:d.resolution,missing:d.missing,bundle:d.bundle,actors:Object.keys(d.people).filter(k=>d.loaded['assets/'+k+'.glb']===d.people[k]),
     clear:d.placements.every(({solid:[a,b]})=>a[1]>=4||b[0]<=-3.55||a[0]>=3.55)};
   });
   assert.equal(data.t,200);
   assert.equal(data.actors.length,4);
   assert.ok(data.clear);
   assert.deepEqual(data.missing,[]);
+  if(quality==='smooth'||quality==='adaptive'){
+   assert.deepEqual(data.size,[720,1456]);
+   assert.ok(data.mobile.merged>0&&data.mobile.distanceMeshes>0);
+  }
   if(quality==='adaptive'){
    const r=data.resolution;
    assert.ok(!r.fallback&&!r.shaderError);
@@ -87,5 +91,6 @@ try{
  const adaptive=await round('adaptive','catcher');
  assert.ok(adaptive<high);
  await round('adaptive','runner');
+ await round('smooth','runner');
  await round('standard','catcher');
 }finally{await browser.close()}

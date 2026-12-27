@@ -35,9 +35,10 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
     .replace('marker.visible=actor.root.visible;', 'marker.visible=actor.root.visible&&i!==1;marker.material.transparent=true;marker.material.opacity=.32;'),loader:'js'
  }));
  b.onLoad({filter:/kasbah-view[.]js$/},({path})=>({
-   contents:(packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
+   contents:(packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving,stoneMaterial} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
     .replace('let prev=-1;',packaging?'let prev=-1;const abilityEffects=createCatchAbilityEffects(scene);':'let prev=-1;')
     .replace('ui.hidden=pause.hidden=!active;',packaging?'ui.hidden=pause.hidden=!active;if(g?.members[role]&&actors[role])abilityEffects(g,g.members[role],actors[role].root,active);':'ui.hidden=pause.hidden=!active;')
+    .replace('new T.MeshStandardMaterial({map:t,roughness:.94})','stoneMaterial(t,scene.userData.adaptiveStreet)')
     .replace('const t=paving()', 'const t=riadPaving(scene.userData.adaptiveStreet)')
     .replace('PlaneGeometry(8,128)', 'PlaneGeometry(7.2,128)')
     .replace('  @media(max-height:520px)', `  @media (max-aspect-ratio:3/4) and (min-height:521px){
@@ -56,7 +57,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  }));
  b.onLoad({filter:/runner-source[.]js$/},({path})=>{
  const code=readFileSync(path,'utf8').replaceAll('\r\n','\n'), anchor='a.update(dt,{throwWeight:';
- for(const marker of ['renderer?.render(scene,camera);','renderer.setPixelRatio(pixelRatio);','renderer?.dispose();','renderer.outputColorSpace=THREE.SRGBColorSpace;','else update(dt);','render();schedule();\n}'])
+ for(const marker of ['renderer?.render(scene,camera);','renderer.setPixelRatio(pixelRatio);','renderer?.dispose();','renderer.outputColorSpace=THREE.SRGBColorSpace;','else update(dt);','resize();resizeObserver=','environment.update(ownDistance);','const step=Math.floor(simulation.distance/2.8);',"athlete(id,quality==='low')",'render();schedule();\n}'])
   if(code.split(marker).length!==2)throw Error('Runner frame adapter needs review: '+marker);
  if(code.split(anchor).length!==2)throw Error('Review adapter needs updated actor call');
  const packaged=packaging?code
@@ -65,18 +66,28 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
   .replace(/const quality=\['low','high'\][^\n]+/, 'const quality=catchQuality(requestedQuality);')
   .replace("if(state==='playing'&&quality!=='high'&&slowFrames>60){","if(false){")
   .replace(/pixelRatio=Math\.min\(devicePixelRatio\|\|1,[^\n]+/, 'pixelRatio=Math.min(devicePixelRatio||1,quality===\'high\'?2:1.35);')
-  // The low flag in emerald-actor controls only dynamic shadow casting.
-  .replace("athlete(id,quality==='low')","athlete(id,quality==='low'||(quality==='adaptive'&&i!==humanSeat))")
+  // Preserve the active player’s full geometry, rig and shadows.
+  .replace("athlete(id,quality==='low')","athlete(id,quality==='low'||((quality==='adaptive'||quality==='smooth')&&i!==humanSeat),scene.userData.readDetail)")
   .replace("state='paused';","display?.reset();state='paused';")
   .replace('renderer.outputColorSpace=THREE.SRGBColorSpace;', "renderer.outputColorSpace=THREE.SRGBColorSpace;if(quality==='adaptive')display=createDisplay(renderer,params.get('frames')==='1');")
-  .replace('renderer.setPixelRatio(pixelRatio);', "if(display){display.reset();pixelRatio=outputRatio(rect.width,rect.height,devicePixelRatio)}renderer.setPixelRatio(pixelRatio);")
+  .replace('renderer.setPixelRatio(pixelRatio);', "if(display||quality==='smooth'){display?.reset();pixelRatio=outputRatio(rect.width,rect.height,devicePixelRatio)}renderer.setPixelRatio(pixelRatio);")
   .replace('renderer?.dispose();','display?.dispose();renderer?.dispose();')
   .replace('sun.shadow.mapSize.set(1024,1024);','sun.shadow.mapSize.setScalar(quality===\'high\'?1024:512);')
+  .replace("$('#load-progress').value=100;$('#loading').hidden=true;\n    }\n    resize();","$('#load-progress').value=96;\n    }\n    resize();")
+  .replace("resize();resizeObserver=",`resize();
+    const finishWarm=warmObstacles(scene,propsFactory,pool,actors,camera);
+    await Promise.all([renderer.compileAsync(scene,camera),display?.prime()]);
+    renderer.render(scene,camera);
+    finishWarm();
+    if(params.get('stats')==='1')scene.userData.sample=frameStats(renderer);
+    $('#load-progress').value=100;$('#loading').hidden=true;resizeObserver=`)
+  .replace("environment.update(ownDistance);","")
+  .replace("const step=Math.floor(simulation.distance/2.8);","scene.userData.catchCameraZ=camera.position.z;environment.update(ownDistance,camera);const step=Math.floor(simulation.distance/2.8);")
   .replace("state=online?'waiting':'ready';","state=online?'waiting':'ready';mountCatchQuality(quality);"):code;
- return {contents:(packaging?"import {createDisplay} from '../scripts/catch-display.js';import {outputRatio} from '../scripts/catch-scale.js';let display;\nimport {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
+ return {contents:(packaging?"import {warmObstacles,frameStats} from '../scripts/catch-detail.js';import {createDisplay} from '../scripts/catch-display.js';import {outputRatio} from '../scripts/catch-scale.js';let display;\nimport {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
  .replace("const online=params.get('online')==='1'",packaging?"const online=false":"const online=params.get('online')==='1'")
  .replace("else update(dt);","else {if(kasbah)environment.profiler?.begin();update(dt);}")
- .replace("render();schedule();\n}","render();if(kasbah)environment.profiler?.end();schedule();\n}")
+ .replace("render();schedule();\n}","render();if(kasbah){environment.profiler?.end();scene.userData.sample?.(state)}schedule();\n}")
  .replace("const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';",packaging?"const kasbah=true;":"const kasbah=!online&&params.get('route')==='kasbah'&&params.get('bots')!=='0';")
  .replace('const seed=crypto.getRandomValues','const seed=kasbah&&params.has("seed")?Number(params.get("seed"))>>>0:crypto.getRandomValues')
  .replace('portrait?64:58','portrait?48:58')
@@ -98,7 +109,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  });
  b.onResolve({filter:/kasbah-athlete\.js$/},args=>args.importer.endsWith('runner-source.js')?{path:resolve('scripts/emerald-actor.js')}:null);
  }}]});
-if(packaging){pack(result.outputFiles[0].contents,layout,people,{install:!process.argv.includes('--stage-only')});process.exitCode=0;}
+if(packaging){await pack(result.outputFiles[0].contents,layout,people,{install:!process.argv.includes('--stage-only')});process.exitCode=0;}
 else {
 layout.bundle=hash(result.outputFiles[0].contents);
 createServer(async(req,res)=>{

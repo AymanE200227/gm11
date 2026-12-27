@@ -29,6 +29,7 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "lucide": "^1.57.0",
+    "meshoptimizer": "0.24.0",
     "wrangler": "^4.151.0"
   },
   "dependencies": {
