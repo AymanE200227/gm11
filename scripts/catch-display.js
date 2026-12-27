@@ -124,7 +124,7 @@ export function createDisplay(renderer,project){
    renderer.debug.onShaderError=(gl,program)=>{stats.shaderError=gl.getProgramInfoLog(program)||'link failure'};
    renderer.render(tri,screen);
    if(stats.shaderError)throw Error(stats.shaderError);
-   Object.assign(stats,{width,height,w,h,scale});
+   stats.width=width;stats.height=height;stats.w=w;stats.h=h;stats.scale=scale;
   }catch(error){
    disabled=true;stats.fallback=String(error);
    renderer.setViewport(0,0,width/ratio,height/ratio);

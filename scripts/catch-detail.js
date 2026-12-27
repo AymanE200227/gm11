@@ -55,7 +55,7 @@ export function rivalDetail(node,key,read){
 
 // Combine the paint-only submeshes of each module. Keep UV-mapped pieces
 // separate, so door tiles and textiles retain the original texture resolution.
-export function prepareModule(model,id,streamKey,read,report){
+export function prepareModule(model,id,streamKey,read,report,mobile=true){
  const solid=[],nodes=[];
  model.traverse(n=>{if(n.isMesh)nodes.push(n)});
  for(const [i,n] of nodes.entries()){
@@ -73,15 +73,15 @@ export function prepareModule(model,id,streamKey,read,report){
   g.setAttribute('color',new T.BufferAttribute(colors,3,true));
   const plain=!m.map&&!m.transparent&&!m.emissiveMap&&!m.emissive?.getHex();
   const prop=id==='tram'||id==='carpet_barrier';
-  if(prop){
+  if(prop||!mobile&&!plain){
    n.material=m.clone();n.material.color.setHex(0xffffff);n.material.vertexColors=true;
    continue;
   }
   n.material=new T.MeshLambertMaterial({vertexColors:true,map:m.map,side:m.side,alphaTest:m.alphaTest,
    emissive:m.emissive,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity});
-  if(near&&!['zellige_pot','rug'].includes(id))g.setIndex(near);
+  if(mobile&&near)g.setIndex(near);
   // Long-range trees stay three-dimensional above the distant shop layer.
-  if(far&&id==='date-palm'){
+  if(mobile&&far&&id==='date-palm'){
    n.farGeometry=withIndex(g,far);
    report.distanceMeshes++;
   }
@@ -107,47 +107,30 @@ export function prepareModule(model,id,streamKey,read,report){
  report.merged+=solid.length-1;
 }
 
-export function warmObstacles(scene,factory,pool,actors,camera){
- const prior=actors.map(a=>a.root.visible);
- for(const actor of actors)actor.root.visible=true;
- camera.position.set(0,2.5,5);camera.lookAt(0,1,-8);
- const primed=[];
- for(const [i,kind] of ['bus','train','car','crate','bar'].entries()){
-  const model=factory.create(kind);
-  model.userData.kind=kind;
-  model.position.set(0,0,-6-i*4);
-  scene.add(model);
-  primed.push(model);
-  pool.set(kind,[model]);
- }
- return ()=>{
-  for(const model of primed)model.visible=false;
-  actors.forEach((a,i)=>a.root.visible=prior[i]);
- };
-}
-
 // Count submitted frames separately from optional camera projections.
 export function frameStats(renderer){
  const label=document.createElement('output');
  label.style.cssText='position:fixed;top:22%;left:4px;background:#071b24df;color:white;border-radius:6px;padding:4px 6px;z-index:10;font:11px monospace;pointer-events:none;direction:ltr';
  label.hidden=true;document.body.append(label);
- const samples=[],report=window.daylightReport;
+ const samples=new Float32Array(512),report=window.daylightReport;
+ const timing={fps:0,p95:0,width:0,height:0};
+ let count=0;
  let last=0,start=0,base=0;
  return state=>{
   if(state!=='playing'||document.hidden){
-   start=last=0;samples.length=0;label.hidden=true;return;
+   start=last=0;count=0;label.hidden=true;return;
   }
   const now=performance.now(),projected=report.resolution?.projected||0;
   if(!last){start=last=now;base=projected;return}
-  samples.push(now-last);last=now;
+  samples[count++]=now-last;last=now;
   const elapsed=now-start;
-  if(elapsed<1500)return;
-  samples.sort((a,b)=>a-b);
-  const fps=Math.round((samples.length-(projected-base))*1000/elapsed);
-  const p95=Math.round(samples[Math.ceil(samples.length*.95)-1]);
+  if(elapsed<1500&&count<samples.length)return;
+  samples.fill(Infinity,count);samples.sort();
+  const fps=Math.round((count-(projected-base))*1000/elapsed);
+  const p95=Math.round(samples[Math.ceil(count*.95)-1]);
   const {width,height}=renderer.domElement;
-  report.timing={fps,p95,width,height};
+  timing.fps=fps;timing.p95=p95;timing.width=width;timing.height=height;report.timing=timing;
   label.hidden=false;label.textContent=fps+' FPS · p95 '+p95+' ms · '+width+'×'+height;
-  start=now;base=projected;samples.length=0;
+  start=now;base=projected;count=0;
  };
 }

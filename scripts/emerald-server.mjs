@@ -1,3 +1,4 @@
+import {specialize,presentation,streetHud,streetLoop} from './catch-adapter.mjs';
 import {build} from 'esbuild';
 import {pack,target} from './catch-pack.mjs';
 import {existsSync,mkdirSync} from 'node:fs';
@@ -20,22 +21,25 @@ layout.people=Object.fromEntries(Object.entries(people).map(([k,p])=>[k,hash(rea
 const dir='/games/subway-runner/';
 const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write:false,minify:packaging,treeShaking:true,format:'iife',
  plugins:[{name:'review',setup(b){
+ if(packaging)b.onLoad({filter:/(kasbah-round|hunt-simulation|game-effects-source|game-audio-source)[.]js$/},({path})=>({
+  contents:specialize(path.split(/[\\/]/).pop().slice(0,-3),readFileSync(path,'utf8').replaceAll('\r\n','\n')),loader:'js'
+ }));
  b.onLoad({filter:/runner-coins-source[.]js$/},({path})=>({
    contents:readFileSync(path,'utf8').replace('const mesh=new THREE.InstancedMesh', 'n.material.metalness=.23;n.material.emissive.setHex(0x9b5105);const mesh=new THREE.InstancedMesh'),loader:'js'
  }));
  b.onLoad({filter:/hunt-presentation[.]js$/},({path})=>({
-   contents:(packaging?"import {cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {coil} from '../scripts/riad-effects.js';\n"+readFileSync(path,'utf8')
+   contents:(packaging?presentation:String)((packaging?"import {cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {coil} from '../scripts/riad-effects.js';\n"+readFileSync(path,'utf8')
     .replace("audio.tone(210,.21,'triangle',800)",packaging?"cueCatchSound(audio,'shoot',210,.21,'triangle',800)":"audio.tone(210,.21,'triangle',800)")
     .replace("audio.tone(370,.16,'triangle',110)",packaging?"cueCatchSound(audio,'escape',370,.16,'triangle',110)":"audio.tone(370,.16,'triangle',110)")
     .replace('0x0aa980,emissive:0x04523d','0x861635,emissive:0x340914')
     .replace('root.add(tip,tether);','coil(tether,tip);root.add(tip,tether);')
-    .replace("hand??=actors[0].root.getObjectByName('RightHand');","hand=actors[0].root.getObjectByName('RightHand');")
+    .replace("hand??=actors[0].root.getObjectByName('RightHand');",packaging?"hand??=actors[0].root.getObjectByName('RightHand');":"hand=actors[0].root.getObjectByName('RightHand');")
     .replace('else wrist.set(catcher.x+.3,catcher.y+1,reference);','else throw Error("Missing catcher wrist");')
     .replace('tip.position.copy(target);','tip.position.copy(target);const d=window.daylightReport;if(d){const base=up.clone().multiplyScalar(-.5*tether.scale.y).applyQuaternion(tether.quaternion).add(tether.position);d.spring={bone:hand.name,error:base.distanceTo(wrist),length:tether.scale.y,returning:!!pose?.returning};d.maxError=Math.max(d.maxError||0,d.spring.error);d.retracted||=!!pose?.returning;}')
-    .replace('marker.visible=actor.root.visible;', 'marker.visible=actor.root.visible&&i!==1;marker.material.transparent=true;marker.material.opacity=.32;'),loader:'js'
+    .replace('marker.visible=actor.root.visible;', 'marker.visible=actor.root.visible&&i!==1;marker.material.transparent=true;marker.material.opacity=.32;')),loader:'js'
  }));
  b.onLoad({filter:/kasbah-view[.]js$/},({path})=>({
-   contents:(packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving,stoneMaterial} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
+   contents:(packaging?streetHud:String)((packaging?"import {createCatchAbilityEffects} from '../scripts/catch-local-effects.js';\n":"")+"import {shield} from '../scripts/riad-effects.js';\nimport {paving as riadPaving,stoneMaterial} from '../scripts/riad-road.js';\n"+readFileSync(path,'utf8')
     .replace('let prev=-1;',packaging?'let prev=-1;const abilityEffects=createCatchAbilityEffects(scene);':'let prev=-1;')
     .replace('ui.hidden=pause.hidden=!active;',packaging?'ui.hidden=pause.hidden=!active;if(g?.members[role]&&actors[role])abilityEffects(g,g.members[role],actors[role].root,active);':'ui.hidden=pause.hidden=!active;')
     .replace('new T.MeshStandardMaterial({map:t,roughness:.94})','stoneMaterial(t,scene.userData.adaptiveStreet)')
@@ -53,7 +57,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
   @media(max-height:520px)`)
      .replace("label.textContent=role?'◆ الهارب':'◆ المطارد';", "label.textContent=role?'الهارب':'المطارد';")
     .replace('field.visible=false;', 'shield(field);field.visible=false;')
-    .replace('%4/4','%8/8'),loader:'js'
+    .replace('%4/4','%8/8')),loader:'js'
  }));
  b.onLoad({filter:/runner-source[.]js$/},({path})=>{
  const code=readFileSync(path,'utf8').replaceAll('\r\n','\n'), anchor='a.update(dt,{throwWeight:';
@@ -65,26 +69,24 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
   .replace("audio.tone(kind==='shield'?470:210,.27,'sine',1120);","cueCatchSound(audio,kind,kind==='shield'?470:210,.27,'sine',1120);")
   .replace(/const quality=\['low','high'\][^\n]+/, 'const quality=catchQuality(requestedQuality);')
   .replace("if(state==='playing'&&quality!=='high'&&slowFrames>60){","if(false){")
-  .replace(/pixelRatio=Math\.min\(devicePixelRatio\|\|1,[^\n]+/, 'pixelRatio=Math.min(devicePixelRatio||1,quality===\'high\'?2:1.35);')
-  // Preserve the active player’s full geometry, rig and shadows.
+  .replace(/pixelRatio=Math\.min\(devicePixelRatio\|\|1,[^\n]+/, 'pixelRatio=Math.min(devicePixelRatio||1,quality===\'high\'?1.5:1.35);')
+  // Preserve the active player’s full geometry and rig.
   .replace("athlete(id,quality==='low')","athlete(id,quality==='low'||((quality==='adaptive'||quality==='smooth')&&i!==humanSeat),scene.userData.readDetail)")
-  .replace("state='paused';","display?.reset();state='paused';")
+  .replace("state='paused';","display?.reset();audio.stopVoices();state='paused';")
   .replace('renderer.outputColorSpace=THREE.SRGBColorSpace;', "renderer.outputColorSpace=THREE.SRGBColorSpace;if(quality==='adaptive')display=createDisplay(renderer,params.get('frames')==='1');")
   .replace('renderer.setPixelRatio(pixelRatio);', "if(display||quality==='smooth'){display?.reset();pixelRatio=outputRatio(rect.width,rect.height,devicePixelRatio)}renderer.setPixelRatio(pixelRatio);")
   .replace('renderer?.dispose();','display?.dispose();renderer?.dispose();')
-  .replace('sun.shadow.mapSize.set(1024,1024);','sun.shadow.mapSize.setScalar(quality===\'high\'?1024:512);')
+  .replace(/    if\(quality!=='low'\)\{renderer.shadowMap.enabled=true;[^\n]+/,"    renderer.shadowMap.enabled=false;")
   .replace("$('#load-progress').value=100;$('#loading').hidden=true;\n    }\n    resize();","$('#load-progress').value=96;\n    }\n    resize();")
   .replace("resize();resizeObserver=",`resize();
-    const finishWarm=warmObstacles(scene,propsFactory,pool,actors,camera);
+    roundView=prepareRound(scene,camera,actors,coinMesh,propsFactory,environment,audio,effects,humanSeat,huntVisuals,huntHUD);
     await Promise.all([renderer.compileAsync(scene,camera),display?.prime()]);
     renderer.render(scene,camera);
-    finishWarm();
+    roundView.ready();
     if(params.get('stats')==='1')scene.userData.sample=frameStats(renderer);
     $('#load-progress').value=100;$('#loading').hidden=true;resizeObserver=`)
-  .replace("environment.update(ownDistance);","")
-  .replace("const step=Math.floor(simulation.distance/2.8);","scene.userData.catchCameraZ=camera.position.z;environment.update(ownDistance,camera);const step=Math.floor(simulation.distance/2.8);")
   .replace("state=online?'waiting':'ready';","state=online?'waiting':'ready';mountCatchQuality(quality);"):code;
- return {contents:(packaging?"import {warmObstacles,frameStats} from '../scripts/catch-detail.js';import {createDisplay} from '../scripts/catch-display.js';import {outputRatio} from '../scripts/catch-scale.js';let display;\nimport {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
+ return {contents:(packaging?streetLoop:String)((packaging?"import {prepareRound} from '../scripts/catch-loop.js';let roundView;import {frameStats} from '../scripts/catch-detail.js';import {createDisplay} from '../scripts/catch-display.js';import {outputRatio} from '../scripts/catch-scale.js';let display;\nimport {catchQuality,mountCatchQuality} from '../scripts/catch-quality.js';\nimport {prepareCatchSound,cueCatchSound} from '../scripts/catch-sound.js';\n":"")+"import {daylightStreet} from '../scripts/daylight-world.js';\n"+packaged
  .replace("const online=params.get('online')==='1'",packaging?"const online=false":"const online=params.get('online')==='1'")
  .replace("else update(dt);","else {if(kasbah)environment.profiler?.begin();update(dt);}")
  .replace("render();schedule();\n}","render();if(kasbah){environment.profiler?.end();scene.userData.sample?.(state)}schedule();\n}")
@@ -105,7 +107,7 @@ const result=await build({entryPoints:['web/runner-source.js'],bundle:true,write
  .replace('dawn?createDawn(', 'kasbah?daylightStreet(scene,quality,renderer):dawn?createDawn(')
  .replace('propsFactory=createChaseProps(environment.propsMaterials);','propsFactory=createChaseProps(environment.propsMaterials);if(kasbah)propsFactory=environment.props(propsFactory);')
  .replace("console.warn('Kasbah model unavailable',e);return createCourier(id)","throw e")
- .replace(anchor,'a.update(dt,{boosted:p.boost>simulation.elapsed,stumbling:p.stumbleUntil>simulation.elapsed,throwWeight:'),loader:'js'};
+ .replace(anchor,'a.update(dt,{boosted:p.boost>simulation.elapsed,stumbling:p.stumbleUntil>simulation.elapsed,throwWeight:')),loader:'js'};
  });
  b.onResolve({filter:/kasbah-athlete\.js$/},args=>args.importer.endsWith('runner-source.js')?{path:resolve('scripts/emerald-actor.js')}:null);
  }}]});

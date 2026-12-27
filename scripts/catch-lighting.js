@@ -32,9 +32,11 @@ export function createStreetLighting(scene, fixtures, wrap, high){
     return light;
   }):[];
   const matrix=new Three.Matrix4();
+  const nearest=[];
+  function compare(a,b){return a.rank-b.rank}
   return function update(distance,cameraZ){
     let count=0;
-    const nearest=[];
+    nearest.length=0;
     for(const fixture of fixtures){
       const z=wrap(fixture.z+distance);
       if(z< -35||z>cameraZ+2)continue;
@@ -42,19 +44,21 @@ export function createStreetLighting(scene, fixtures, wrap, high){
       ground.setMatrixAt(count,matrix);
       ground.setColorAt(count++,fixture.color);
       if(emitters.length&&z>-12){
-        nearest.push({fixture,z,rank:Math.abs(z-1.7)});
+        fixture.rank=Math.abs(z-1.7);fixture.depth=z;nearest.push(fixture);
       }
     }
     ground.count=count;
     ground.instanceMatrix.needsUpdate=true;
     if(ground.instanceColor)ground.instanceColor.needsUpdate=true;
-    nearest.sort((a,b)=>a.rank-b.rank);
-    emitters.forEach((light,i)=>{
+    if(!emitters.length)return;
+    nearest.sort(compare);
+    for(let i=0;i<emitters.length;i++){
+      const light=emitters[i];
       const candidate=nearest[i];
       light.intensity=candidate?3.2:0;
-      if(!candidate)return;
-      light.position.set(candidate.fixture.x,2.8,candidate.z);
-      light.color.copy(candidate.fixture.color);
-    });
+      if(!candidate)continue;
+      light.position.set(candidate.x,2.8,candidate.depth);
+      light.color.copy(candidate.color);
+    }
   };
 }

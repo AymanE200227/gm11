@@ -188,3 +188,13 @@ Compare a40f6bd402c2641a and ab58cd137cafc59c with seed 23, profile=1, Adaptive,
 | Runner | 282,036 | 170,160 | 72.1 | 49.0 |
 
 These are Three.js scene submission counters in software Chromium. They exclude shadow passes and do not measure GPU time or device FPS. No changes to player movement, roster, abilities, collision rules, server state or Android release metadata.
+
+### Catch & Run gameplay performance pass, 27 December 2026
+
+The affected path is the packed Kasbah game. It uses Three.js and an imperative HUD. No React state, shared online simulation files, assets, player rigs, back-end logic or release metadata were changed. The new build is catch.d5302932c0b708ab.js with the same 50-entry integrity manifest on a second build.
+
+- The previous presenter could create a new object for a second obstacle of a given kind during play. It allocated row maps, control arrays, particle buffers and pose objects on the hot path. The package also updated two HUDs and played hits for other seats.
+- The packed presenter uses a fixed instanced pool for the five hazards, instanced contacts and coins, wrapped architecture, and shared pose and particle data. All variants are primed before the loading screen closes. The mobile presets retain original hero geometry. The new 1.5 DPR cap gives 540 × 1092 on a 360 × 728 viewport. Smooth avoids the reconstruction pass. Adaptive remains explicit. Event records, audio nodes, browser internals, DOM strings and optional diagnostics may still allocate.
+- The original fixed-step physics and the compiled four-seat version agreed through six complete seeded simulations. A 3 km pool sweep covered every half metre. Impact checks cover stale events, repeated callbacks, concurrent events, new rounds and bot collisions. The 39 targeted Node tests passed. The opening render check enforces fewer than 50 scene calls on all tested presets. This is a scene sample, not a universal frame budget guarantee.
+- scripts/qa-catch-display.mjs uses a deterministic simulation clock. scripts/qa-catch-pacing.mjs uses real callbacks without projections or screenshots. Compare the same role and seed on the same device. Software Chromium is not an Android performance result. To measure the phone, use the Smooth route with stats=1 and watch both FPS and p95 frame intervals. Verify sustained gameplay, not just the loading screen or a single frame.
+- Deployment uses the existing main Worker and Wrangler's per-user OAuth cache. Reuse that cache where available. Do not put credentials in the project or logs. A fresh host without that credential still requires provider authorization.

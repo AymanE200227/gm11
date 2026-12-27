@@ -1,6 +1,6 @@
 // Control only the 3D viewport. Keep the output canvas and HTML HUD stable.
 export function outputRatio(width,height,dpr){
- return Math.min(dpr||1,2.5,Math.sqrt(2_100_000/Math.max(1,width*height)));
+ return Math.min(Math.max(1,dpr||1),1.5,Math.sqrt(2_100_000/Math.max(1,width*height)));
 }
 
 export function createScale(){

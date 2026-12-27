@@ -44,15 +44,16 @@ async function round(quality,role,frames=false){
   assert.equal(data.t,200);
   assert.equal(data.actors.length,4);
   assert.ok(data.clear);
+  assert.ok(Math.max(...data.draws)<50,'opening draw budget for '+label);
   assert.deepEqual(data.missing,[]);
   if(quality==='smooth'||quality==='adaptive'){
-   assert.deepEqual(data.size,[720,1456]);
+   assert.deepEqual(data.size,[540,1092]);
    assert.ok(data.mobile.merged>0&&data.mobile.distanceMeshes>0);
   }
   if(quality==='adaptive'){
    const r=data.resolution;
    assert.ok(!r.fallback&&!r.shaderError);
-   assert.deepEqual([r.width,r.height,r.w,r.h],[720,1456,605,1223]);
+   assert.deepEqual([r.width,r.height,r.w,r.h],[540,1092,454,917]);
    assert.equal(r.rendered+r.projected,12);
    assert.equal(r.projected,frames?6:0);
   }else assert.equal(data.resolution,undefined);
@@ -74,13 +75,13 @@ async function round(quality,role,frames=false){
   if(frames)assert.equal(resumed[1].projected,7);
   await p.setViewportSize({width:390,height:765});
   if(quality==='adaptive'){
-   await p.waitForFunction(()=>daylightReport.resolution.width===780&&daylightReport.resolution.height===1530,null,{polling:100});
+   await p.waitForFunction(()=>daylightReport.resolution.width===585&&daylightReport.resolution.height===1147,null,{polling:100});
    assert.ok(await p.evaluate(()=>!daylightReport.resolution.fallback));
   }
   await p.goto('about:blank');
   assert.deepEqual(errors,[]);
   const mean=data.triangles.reduce((a,b)=>a+b)/data.triangles.length;
-  console.log(label,data.bundle.slice(0,16),mean,data.resolution);
+  console.log(label,data.bundle.slice(0,16),mean,Math.max(...data.draws),data.resolution);
   return mean;
  }finally{await p.close()}
 }

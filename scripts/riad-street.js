@@ -12,8 +12,8 @@ export function assemble(scene,models,layout,d,low,quality,renderer){
  sky(scene);
  for(const light of [...scene.children])if(light.isPointLight&&!light.intensity)scene.remove(light);
  scene.fog.far=72;
- const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshStandardMaterial({color:0xb1917a}));
- ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.receiveShadow=true;scene.add(ground);
+ const ground=new T.Mesh(new T.PlaneGeometry(90,180),new T.MeshBasicMaterial({color:0xb1917a}));
+ ground.rotation.x=-Math.PI/2;ground.position.z=-70;ground.renderOrder=5;scene.add(ground);
  const batches=new Map(),matrix=new T.Matrix4(),cursor=new T.Object3D();
  const pi=Math.PI,bay=5,bayCount=18,span=bayCount*bay;
  const wrap=z=>z-span*Math.ceil((z-15)/span);
@@ -145,8 +145,8 @@ export function assemble(scene,models,layout,d,low,quality,renderer){
  for(const {id,n,items} of batches.values()){
   const batch=new T.InstancedMesh(n.geometry,n.material,items.length);
   batch.name=id;batch.frustumCulled=false;batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
-  batch.castShadow=!low&&!(adaptive&&id==='bougainvillea')&&['date-palm','striped-awning','bougainvillea','iron-balcony'].includes(id);
-  batch.receiveShadow=!low;scene.add(batch);
+  batch.castShadow=false;
+  batch.receiveShadow=false;scene.add(batch);
   for(const item of items)item.color=new T.Color(item.tint);
   let distant;
   if(!items[0].bay&&n.farGeometry){
@@ -165,8 +165,7 @@ export function assemble(scene,models,layout,d,low,quality,renderer){
   batch.instanceColor.needsUpdate=true;
  }
  const updateLights=createStreetLighting(scene,lanterns,wrap,quality==='high');
- // Cull entire architectural modules, never individual trim pieces. Keep
- // offscreen casters in the directional shadow pass.
+ // Cull entire architectural modules, never individual trim pieces.
  const view=new T.Frustum(),clip=new T.Matrix4(),moved=new T.Box3();
  function update(distance,cameraZ=5,camera){
   if(camera){
@@ -183,7 +182,7 @@ export function assemble(scene,models,layout,d,low,quality,renderer){
     // Center-based culling hid the nearest walls and curb while their forward
     // ends were still inside the camera view. Cull only beyond the whole bounds.
     if(z+item.near< -limit||z+item.far>cameraZ+.25)continue;
-    if(camera&&(!batch.castShadow||z< -22)&&item.bounds){
+    if(camera&&item.bounds){
      moved.copy(item.bounds);
      moved.min.z+=z-item.z;moved.max.z+=z-item.z;
      if(!view.intersectsBox(moved))continue;
@@ -209,7 +208,6 @@ export function assemble(scene,models,layout,d,low,quality,renderer){
    model.position.fromArray(pivot).multiplyScalar(-1);
    group.add(model);
    group.scale.set(h.width/dimensions[0],h.height/dimensions[1],h.depth/dimensions[2]);
-   group.traverse(n=>{if(n.isMesh)n.castShadow=!low});
    const contact=shadow.clone();
    contact.position.y=.054/group.scale.y;contact.scale.set(dimensions[0]*1.65,1,dimensions[2]*1.42);
    group.name=key;

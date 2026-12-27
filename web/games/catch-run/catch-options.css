@@ -18,3 +18,10 @@
 }
 .catch-quality select:focus-visible { outline: 2px solid #9df3ee; outline-offset: 3px; }
 #overlay[data-paused="true"] .catch-quality { display: none; }
+/* Keep compositing costs independent of the scrolling 3D background. */
+.ks :is(#kasbah, .controls, #pause, #audio-toggle, #collision-feedback),
+.ks :is(#kasbah, .controls) * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}

@@ -2,10 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {readDetail,rivalDetail,warmObstacles,frameStats} from '../scripts/catch-detail.js';
+import {readDetail,rivalDetail,frameStats} from '../scripts/catch-detail.js';
 import {catchQuality} from '../scripts/catch-quality.js';
-import {Scene,Group,PerspectiveCamera,BufferGeometry,BufferAttribute} from 'three';
-import {HAZARDS} from '../web/chase-simulation.js';
+import {Scene,BufferGeometry,BufferAttribute} from 'three';
 
 const file=path=>readFileSync(new URL('../web/games/catch-run/'+path,import.meta.url));
 const layout=JSON.parse(file('daylight.json'));
@@ -66,19 +65,6 @@ test('Rival switching keeps the original attributes and uses hysteresis',async()
  lod.select(-4);assert.equal(node.geometry,near);
  assert.equal(geometry.index,null);
  lod.dispose();
-});
-
-test('Loading primes each hazard and restores preview visibility',()=>{
- const actors=[true,false,false,false].map(visible=>({root:{visible}}));
- const scene=new Scene(),pool=new Map();
- const finish=warmObstacles(scene,{create:()=>new Group()},pool,actors,new PerspectiveCamera());
- assert.ok(actors.every(a=>a.root.visible));
- finish();
- assert.deepEqual(actors.map(a=>a.root.visible),[true,false,false,false]);
- for(const key of Object.keys(HAZARDS)){
-  const [model]=pool.get(key);assert.equal(model.userData.kind,key);
-  assert.equal(model.visible,false);
- }
 });
 
 test('Touch default and FPS meter respect explicit choices, pause and projection',t=>{

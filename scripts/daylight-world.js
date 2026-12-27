@@ -10,9 +10,9 @@ export async function daylightStreet(scene,quality,renderer){
  const layout=await (await fetch('daylight.json')).json();
  Object.assign(d,{commit:layout.commit,bundle:layout.bundle,scene:layout.master,emerald:layout.emerald});
  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),models={},low=quality==='low';
- d.people=layout.people;d.paths=layout.paths;
+ d.memory={geometries:0,textures:0};d.people=layout.people;d.paths=layout.paths;
  const mobile=quality==='adaptive'||quality==='smooth';
- const detail=mobile&&layout.detail?readDetail(layout.detail):null;
+ const detail=layout.detail?readDetail(layout.detail):null;
  if(detail)d.mobile={merged:0,distanceMeshes:0};
  const lighting=layout.paths?loadFronts(scene,models,layout,mobile):null;
  const ids=['tram','sidewalk',...layout.paths?[]:['hassan-tower'],'date-palm','flag','limewash-wall','arched-door','medina-shopfront','shutter-window','iron-balcony','striped-awning','souk-cart','zellige_pot','bougainvillea','rug','carpet_barrier','lantern'];
@@ -33,7 +33,10 @@ export async function daylightStreet(scene,quality,renderer){
       }
       if(low){if(n.material.metalnessMap)n.material.metalness=.09;n.material.roughness=.78;n.material.normalMap=null;n.material.metalnessMap=null;n.material.roughnessMap=null}
     });
-    if(detail)prepareModule(model,id,asset,await detail,d.mobile);
+    // High and Standard keep full meshes and mapped PBR materials, but
+    // paint-only trim can share draws on every preset.
+    if(detail&&asset!=='tram'&&asset!=='carpet_barrier'&&asset!=='hassan-tower-lod')
+     prepareModule(model,id,asset,await detail,d.mobile,mobile);
     models[id]=model;layout.assets[id]=layout.assets[asset];d.loaded[path]=hash;
    }catch(e){
     d.missing.push(id);
@@ -65,6 +68,6 @@ export async function daylightStreet(scene,quality,renderer){
    const now=performance.now();
    if(last)d.frames[index++%600]=now-last;
    last=now;
-   d.memory={...renderer.info.memory};d.calls=renderer.info.render.calls;d.triangles=renderer.info.render.triangles;
+   d.memory.geometries=renderer.info.memory.geometries;d.memory.textures=renderer.info.memory.textures;d.calls=renderer.info.render.calls;d.triangles=renderer.info.render.triangles;
  }};
 }

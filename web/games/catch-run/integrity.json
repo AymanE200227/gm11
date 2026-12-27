@@ -95,9 +95,9 @@
     "bytes": 604181,
     "hash": "9f2a3afca0905da498cc3745d72f1962cbf081c1e0fb9e985a4fb89ec6e5dcc5"
   },
-  "catch.ab58cd137cafc59c.js": {
-    "bytes": 974898,
-    "hash": "ab58cd137cafc59cfe558b2ab3c26ad1a4609d95f9f8eff0f18f960d4bb44ae3"
+  "catch.d5302932c0b708ab.js": {
+    "bytes": 963155,
+    "hash": "d5302932c0b708ab00909f187893e362ee85e7d05f7f726888825adcf00a54c2"
   },
   "game.css": {
     "bytes": 2039,
@@ -124,8 +124,8 @@
     "hash": "15a9b23ffd187d56e9af1522adb49cd26279c38b8f593ce8cd6bc8ac41a18805"
   },
   "catch-options.css": {
-    "bytes": 492,
-    "hash": "cc2a82cf1b6e045b76fa8c9d088b03fa9823fde641945502365bc1f0edc7962c"
+    "bytes": 783,
+    "hash": "c71accd2a764b3d80ba23602e54430aba410fe9f28f7c1d1092bcae707454785"
   },
   "assets/sfx/step.wav": {
     "bytes": 15404,
@@ -193,10 +193,10 @@
   },
   "daylight.json": {
     "bytes": 11760,
-    "hash": "c85c0278ccd0982b5db08dfd8b552efa3c07f2ef9e51434eaa4d4844c3bf0983"
+    "hash": "29f06d58963721f062b27129731bf1e2e498311f21013c5217647d536244b140"
   },
   "index.html": {
-    "bytes": 4320,
-    "hash": "af468d7909d7905d6cc7649cb4b52e4b305cedb0ba5160b635e281b2e5c604f0"
+    "bytes": 4324,
+    "hash": "c8cef65ecb5bfd6766e0ca1ec962a1babaf7a2f028c68c078be3580532c798c9"
   }
 }

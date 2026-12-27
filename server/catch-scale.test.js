@@ -9,8 +9,8 @@ test('Adaptive is explicit and leaves legacy presets available',()=>{
  assert.equal(catchQuality('unknown'),'high');
 });
 test('DPR honors the screen and output pixel limits',()=>{
- assert.equal(outputRatio(360,728,2),2);
- assert.equal(outputRatio(360,728,4),2.5);
+ assert.equal(outputRatio(360,728,2),1.5);
+ assert.equal(outputRatio(360,728,4),1.5);
  assert.ok(outputRatio(2048,1536,3)**2*2048*1536<=2100000.01);
 });
 test('Scale reacts to sustained misses, waits for recovery and stays bounded',()=>{
