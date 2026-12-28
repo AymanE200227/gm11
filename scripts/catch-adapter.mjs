@@ -99,7 +99,8 @@ export function streetLoop(code){
   if(!simulation)return;
   advanceChase(simulation,now());
   if(simulation.winner!==null||simulation.draw){finish();return}
-  roundView.update(simulation,dt);
+  const alpha=Math.max(0,Math.min(1,(now()-simulation.startedAt-simulation.elapsed)/CHASE.step));
+  roundView.update(simulation,dt,alpha);
 }
 `);
  return code

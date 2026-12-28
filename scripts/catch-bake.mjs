@@ -93,7 +93,10 @@ export async function bakeCatchMeshes(inputs){
    const prop=key==='tram-lod'||key==='carpet_barrier-lod';
    const near=prop||key==='zellige_pot'||key==='rug'?null:reduce(part,actor?.53:.56,.004);
    const far=actor||key==='date-palm'?reduce(part,actor?.23:.19,actor?.009:.022):null;
-   return {vertices:part.geo.attributes.position.count,ao:part.ao?add(part.ao,part.ao.length):null,
+   // Stable mobile action detail. No per-distance topology switching for street modules.
+   const street=!actor&&!prop&&['date-palm','teal-door-facade','bougainvillea-lod','medina-shopfront-lod','zellige_pot','lantern','shutter-window'].includes(key)
+    ?reduce(part,key==='teal-door-facade'?.30:key==='date-palm'?.22:.42,key==='teal-door-facade'?.018:.025):null;
+   return {vertices:part.geo.attributes.position.count,street:street?add(street.bytes,street.count):null,ao:part.ao?add(part.ao,part.ao.length):null,
     near:near?add(near.bytes,near.count):null,far:far?add(far.bytes,far.count):null};
   });
  }

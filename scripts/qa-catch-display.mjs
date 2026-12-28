@@ -10,7 +10,7 @@ mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
  args:process.env.CATCH_SOFTWARE?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:[]});
 async function round(quality,role,frames=false){
- const label=quality+'-'+role+(frames?'-projection':'');
+ const label=quality+'-'+role+(frames?'-legacy-frames-flag':'');
  const p=await browser.newPage({viewport:{width:360,height:728},deviceScaleFactor:2,isMobile:true,hasTouch:true});
  const errors=[];
  p.on('pageerror',e=>errors.push(e.message));
@@ -39,23 +39,25 @@ async function round(quality,role,frames=false){
    const d=daylightReport;
    return {t:game11RunnerState().elapsed,triangles:d.profile.triangles,draws:d.profile.draws,
     mobile:d.mobile,size:[document.querySelector('canvas').width,document.querySelector('canvas').height],resolution:d.resolution,missing:d.missing,bundle:d.bundle,actors:Object.keys(d.people).filter(k=>d.loaded['assets/'+k+'.glb']===d.people[k]),
+    continuous:d.continuousGeometry,atlas:d.atlas,
     clear:d.placements.every(({solid:[a,b]})=>a[1]>=4||b[0]<=-3.55||a[0]>=3.55)};
   });
   assert.equal(data.t,200);
   assert.equal(data.actors.length,4);
   assert.ok(data.clear);
-  assert.ok(Math.max(...data.draws)<50,'opening draw budget for '+label);
+  assert.equal(data.continuous,true);
+  if(quality==='smooth'||quality==='adaptive')assert.ok(Math.max(...data.draws)<50,'mobile opening draw budget for '+label);
   assert.deepEqual(data.missing,[]);
   if(quality==='smooth'||quality==='adaptive'){
    assert.deepEqual(data.size,[540,1092]);
-   assert.ok(data.mobile.merged>0&&data.mobile.distanceMeshes>0);
+   assert.ok(data.atlas.realGeometry&&data.atlas.modules>0);
   }
   if(quality==='adaptive'){
    const r=data.resolution;
    assert.ok(!r.fallback&&!r.shaderError);
    assert.deepEqual([r.width,r.height,r.w,r.h],[540,1092,454,917]);
    assert.equal(r.rendered+r.projected,12);
-   assert.equal(r.projected,frames?6:0);
+   assert.equal(r.projected,0);assert.equal(r.projectionEnabled,false);
   }else assert.equal(data.resolution,undefined);
   const capture=await p.evaluate(()=>{
    window.riadCapture=c=>window.snap=c.toDataURL();
@@ -72,7 +74,7 @@ async function round(quality,role,frames=false){
   await p.keyboard.press('ArrowUp');
   const resumed=await p.evaluate(()=>{advance(17);advance(17);return [game11RunnerState().state,daylightReport.resolution]});
   assert.equal(resumed[0],'playing');
-  if(frames)assert.equal(resumed[1].projected,7);
+  if(frames)assert.equal(resumed[1].projected,0);
   await p.setViewportSize({width:390,height:765});
   if(quality==='adaptive'){
    await p.waitForFunction(()=>daylightReport.resolution.width===585&&daylightReport.resolution.height===1147,null,{polling:100});

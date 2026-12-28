@@ -51,6 +51,14 @@ export async function athlete(id,low,read){
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.58,.11),cloth*trim);`);
   };
  }
+  const original=n.material.onBeforeCompile;
+  n.material.customProgramCacheKey=()=>key==='emerald'?'catch-embroidered-rim':'catch-rim';
+  n.material.onBeforeCompile=shader=>{
+   original?.call(n.material,shader);
+   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`float edgeGlow=pow(1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),3.);
+    outgoingLight += edgeGlow*vec3(.12,.19,.24);
+    #include <opaque_fragment>`);
+  };
  });
  for(const originalClip of glb.animations){
  const clip=originalClip.clone();

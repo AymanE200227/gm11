@@ -1,3 +1,4 @@
+import {atlasStreet} from './catch-street-atlas.js';
 import {prepareModule,readDetail} from './catch-detail.js';
 import {loadFronts} from './catch-scenery.js';
 import {profile} from './catch-profile.js';
@@ -36,7 +37,7 @@ export async function daylightStreet(scene,quality,renderer){
     // High and Standard keep full meshes and mapped PBR materials, but
     // paint-only trim can share draws on every preset.
     if(detail&&asset!=='tram'&&asset!=='carpet_barrier'&&asset!=='hassan-tower-lod')
-     prepareModule(model,id,asset,await detail,d.mobile,mobile);
+     prepareModule(model,id,asset,await detail,d.mobile,mobile,scene.userData.actionStreet);
     models[id]=model;layout.assets[id]=layout.assets[asset];d.loaded[path]=hash;
    }catch(e){
     d.missing.push(id);
@@ -57,10 +58,11 @@ export async function daylightStreet(scene,quality,renderer){
   const texture=propsMaterials[key]=new CanvasTexture(tile);
   texture.colorSpace=SRGBColorSpace;texture.anisotropy=low?1:4;
  }
+ const streetAtlas=scene.userData.actionStreet&&mobile?atlasStreet(models,d):null;
  const street=assemble(scene,models,layout,d,low,quality,renderer);
  let last=0,index=0;
  return {propsMaterials,props:street.props,profiler:new URLSearchParams(location.search).has("profile")?profile(renderer,d):null,details:{update(){},dispose(){
-   street.dispose();scene.background?.dispose?.();
+   street.dispose();streetAtlas?.dispose();scene.background?.dispose?.();
    for(const obj of Object.values(models))obj.traverse(n=>{if(n.material)for(const v of Object.values(n.material))if(v?.isTexture)v.dispose()});
    for(const tex of Object.values(propsMaterials))tex?.dispose();
   }},update(distance,camera){

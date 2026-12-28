@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {actionIndex} from './catch-action.js';
 import {HAZARDS,courseIndex,CHASE} from '../web/chase-simulation.js';
 
 // Four simultaneous rows fit between the far plane (-57) and the camera,
@@ -66,21 +67,22 @@ export function createStreetPool(scene,factory,actors,coins,camera){
  coins.set(0,matrix.makeTranslation(0,1,-4));coins.commit(1);
  return {
   hide(){clear();commit();coins.commit(0)},
-  update(g,own,seat,distance){
+  update(g,own,seat,distance,alpha=1){
    clear();
-   const first=courseIndex(distance),back=camera.position.z+.25;
+   const first=g.action?actionIndex(distance):courseIndex(distance),back=camera.position.z+.25;
    let count=0;
    for(let i=Math.max(0,first-1);i<=first+4;i++){
     const row=g.track[i],z=distance-row.distance;
-    if(z< -57)break;
+    if(z<(g.action?-78:-57))break;
     for(let j=0;j<row.obstacles.length;j++){
      const hazard=row.obstacles[j];
-     if(z-HAZARDS[hazard.kind].depth*.5<=back)place(hazard.kind,hazard.lane*CHASE.lane,z);
+     const depth=g.action?distance-T.MathUtils.lerp(hazard.previousDistance,hazard.distance,alpha):z;
+     if((!g.action||depth>=-64)&&depth-HAZARDS[hazard.kind].depth*.5<=back)place(hazard.kind,hazard.lane*CHASE.lane,depth);
     }
     if(seat===0||own.caught||i<first)continue;
     for(let j=0;j<5;j++){
      const depth=z-7-j*1.4;
-     if(i*5+j<=own.lastCoin||depth< -52||depth>back)continue;
+     if(i*5+j<=own.lastCoin||depth<(g.action?-64:-52)||depth>back)continue;
      matrix.makeRotationY(g.elapsed*.003).setPosition(row.safeLane*CHASE.lane,1.05,depth);
      coins.set(count++,matrix);
     }
@@ -89,7 +91,7 @@ export function createStreetPool(scene,factory,actors,coins,camera){
     const actor=actors[i],p=g.members[i];
     if(!actor.root.visible)continue;
     const size=Math.max(.48,1-(p.y-(p.support||0))*.23);
-    blob(actor.root.position.x,(p.support||0)+.062,actor.root.position.z,size,size);
+    blob(actor.root.position.x+(g.action?.16:0),(p.support||0)+.062,actor.root.position.z+(g.action?.32:0),size*(g.action?1.35:1),size*(g.action?1.8:1));
    }
    coins.commit(count);commit();
   }

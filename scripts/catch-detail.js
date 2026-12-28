@@ -20,7 +20,7 @@ export async function readDetail(meta){
    MeshoptDecoder.decodeIndexBuffer(new Uint8Array(array.buffer),array.length,array.BYTES_PER_ELEMENT,bytes(info));
    return new T.BufferAttribute(array,1);
   }
-  return {ao:data.ao&&bytes(data.ao),near:indices(data.near),far:indices(data.far)};
+  return {ao:data.ao&&bytes(data.ao),near:indices(data.near),far:indices(data.far),street:indices(data.street)};
  };
 }
 
@@ -55,12 +55,12 @@ export function rivalDetail(node,key,read){
 
 // Combine the paint-only submeshes of each module. Keep UV-mapped pieces
 // separate, so door tiles and textiles retain the original texture resolution.
-export function prepareModule(model,id,streamKey,read,report,mobile=true){
+export function prepareModule(model,id,streamKey,read,report,mobile=true,action=false){
  const solid=[],nodes=[];
  model.traverse(n=>{if(n.isMesh)nodes.push(n)});
  for(const [i,n] of nodes.entries()){
   const g=n.geometry,m=n.material,p=g.attributes.position;
-  const {ao,near,far}=read(streamKey,i,p.count);
+  const {ao,near,far,street}=read(streamKey,i,p.count);
   const colors=new Uint8Array(p.count*3),tint=new T.Color();
   for(let j=0;j<p.count;j++){
    if(g.attributes.color)tint.fromBufferAttribute(g.attributes.color,j);
@@ -79,7 +79,8 @@ export function prepareModule(model,id,streamKey,read,report,mobile=true){
   }
   n.material=new T.MeshLambertMaterial({vertexColors:true,map:m.map,side:m.side,alphaTest:m.alphaTest,
    emissive:m.emissive,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity});
-  if(mobile&&near)g.setIndex(near);
+  const index=action&&id!=='date-palm'?street||near:near;
+  if(mobile&&index)g.setIndex(index);
   // Long-range trees stay three-dimensional above the distant shop layer.
   if(mobile&&far&&id==='date-palm'){
    n.farGeometry=withIndex(g,far);
