@@ -1,23 +1,23 @@
 import * as T from 'three';
 
 // The 7.2 m road has a 1.48 m rail gauge centered at x = 2.45 m.
-export function paving(){
+export function paving(adaptive=false,action=false){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;
  const c=canvas.getContext('2d');
  let seed=713;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- c.fillStyle='#665049';c.fillRect(0,0,1024,1024);
+ c.fillStyle=action?'#795b4c':'#665049';c.fillRect(0,0,1024,1024);
  function stone(x,y,w,h,light){
-  const v=light+random()*10;
+  const v=light+random()*(adaptive?6:10);
   c.fillStyle='hsl('+(13+random()*13)+' 22% '+v+'%)';
   c.beginPath();c.roundRect(x+.45,y+.45,w-.9,h-.9,1.6);c.fill();
   c.fillStyle='#ffe1b745';c.fillRect(x+2,y,w-4,1.4);
  }
- for(let j=0;j<32;j++)for(let i=-1;i<16;i++)stone(64*i+32*(j%2),32*j,64,32,38);
- for(const x of [56,368,656,968])for(let j=0;j<16;j++)stone(x-10,j*64,20,64,67);
+ for(let j=0;j<32;j++)for(let i=-1;i<16;i++)stone(64*i+32*(j%2),32*j,64,32,action?48:adaptive?41:38);
+ for(const x of [56,368,656,968])for(let j=0;j<16;j++)stone(x-10,j*64,20,64,action?64:adaptive?60:67);
  const pixels=c.getImageData(0,0,1024,1024);
  for(let i=0;i<pixels.data.length;i+=4){
-  const n=(random()+random()-1)*26;
+  const n=(random()+random()-1)*(action?3:adaptive?5:26);
   for(let k=0;k<3;k++)pixels.data[i+k]+=n;
  }
  c.putImageData(pixels,0,0);
@@ -51,4 +51,31 @@ export function sky(scene){
    if(main){l.position.set(-7,12,-7);l.shadow.normalBias=.024;l.shadow.bias=-.0005}
   }
  }
+}
+
+// A single linear texture carries crevice AO (R) and surface roughness (G).
+// Both maps share the road's scrolling transform. No per-frame texture upload.
+export function stoneMaterial(map,enhanced){
+ const material=new T.MeshStandardMaterial({map,roughness:.94});
+ if(!enhanced)return material;
+ const size=512,canvas=document.createElement('canvas');
+ canvas.width=canvas.height=size;
+ const ctx=canvas.getContext('2d');
+ ctx.fillStyle='rgb(125,252,0)';ctx.fillRect(0,0,size,size);
+ function tile(x,y,w,h,r){
+  ctx.fillStyle='rgb(207,245,0)';ctx.fillRect(x,y,w,h);
+  ctx.fillStyle='rgb(250,'+r+',0)';ctx.fillRect(x+1,y+1,w-2,h-2);
+ }
+ for(let row=0;row<32;row++)for(let col=-1;col<16;col++)
+  tile(32*col+16*(row%2),16*row,32,16,193+((row*37+col*13+43)%38));
+ for(const x of [28,184,328,484])for(let j=0;j<16;j++)tile(x-5,j*32,10,32,206);
+ for(const x of [377,483]){
+  ctx.fillStyle='rgb(153,202,0)';ctx.fillRect(x-5,0,10,size);
+  ctx.fillStyle='rgb(245,91,0)';ctx.fillRect(x-3,0,3,size);
+ }
+ const mask=new T.CanvasTexture(canvas);
+ mask.wrapS=mask.wrapT=T.RepeatWrapping;
+ mask.anisotropy=2;mask.matrixAutoUpdate=false;mask.matrix=map.matrix;
+ material.roughness=1;material.aoMap=mask;material.roughnessMap=mask;
+ return material;
 }

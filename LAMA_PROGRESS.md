@@ -136,3 +136,69 @@ Blender fixed-camera review output/fixed.mp4 combines six ground-final clips and
 - PASS against the final public URL. 49 SHA-256 matches, authenticated home endpoint returned 401 signed out, and Runner High and Catcher Balanced played, paused and resumed. Evidence in output/catch/lama-live-integrity.log, lama-live-browser.log and lama-live-runner.png.
 - The isolated art pass adds masonry returns at every bay junction, per-lantern baked pools and two shadowless lights in High. Nine supplied sound samples use the existing game mixer, shield activation gets a fading ripple and boost gets a short gold trail. Playwright checked both powers and 72 wall placements in the catalog route.
 - The larger reference-art backlog and sustained Android performance remain open.
+
+### Catch & Run mobile reconstruction experiment
+
+1. Preserve existing High and Balanced settings, simulation and actors. The package pins device pixel ratio and bypasses the base runner's slow-frame loop, so expose a third, opt-in setting in the Catch menu.
+2. Improve spatial reconstruction with a small trained luma model and check synthetic held-out error, sizing, reload, pause and both roles. Keep the HTML controls at screen resolution.
+3. Reduce pavement grain, repeated plants and submitted triangles in the new mode. Compare identical seeds at portrait size. Leave collision geometry, character GLBs and fixed presets alone.
+4. Test optional between-frame camera reprojection separately and count these presentations separately from actual renders. Watch for smearing and missed inputs. Physical phone frame pacing, thermal and visual acceptance require device evidence before promotion.
+
+#### Implementation and review
+
+- Packed Catch uses the same WebGL2 context for an MSAA viewport, a resolved framebuffer copy and a five-sample reconstruction pass. The DOM HUD stays independent. The Adaptive option is saved in the existing quality picker. High remains the initial default. Select High or Balanced to bypass the entire experiment.
+- The network predicts a bounded luminance correction from four neighbor features using eight ReLU units. The runtime averages the two axis orders and reduces gain near hard silhouettes. Reproduce with `python scripts/train-catch-luma.py` using NumPy, SciPy and Pillow. The script overwrites the model JSON. The held-out tower test sampled 90,000 synthetically degraded pixels. Luma RMSE was 0.05185 bilinear and 0.03709 reconstructed, on a 0–1 scale. This only measures the synthetic texture test.
+- Adaptive starts at 84% per axis, bounded to 72–96%. It lowers resolution after at least ten missed 20 ms intervals in 60 samples and waits for three stable windows before increasing it. The presentation surface is capped at 2.5 DPR and 2.1 million pixels. A framebuffer copy and extra full-screen draw can cost more than they save on tile GPUs.
+- Adaptive uses existing lighter tram and barrier meshes with the original collider sizes. Rivals keep their contact shadows and original skinning. The local character casts a real-time shadow. Whole-module visibility tests keep offscreen shadow casters. Fewer pots, gentler paving noise, improved map filtering and a distant stepped wall address repetition and the half-buried doorway. The distant tower remains a flat relief. No rig or network-rule changes.
+- Camera reprojection remains experimental and URL-only. Add `&frames=1` to the Adaptive URL. It estimates travel over the road and side walls from a single rendered view, masks actors, limits displacement to three source pixels and skips stale frames and rapid actions. Moving limbs and newly exposed surfaces cannot be recovered. No optical flow or neural frame interpolation runs. Check `daylightReport.resolution.rendered` and `.projected` separately. These are cumulative presentation counters during play.
+
+#### Reproduction
+
+1. Run `npm run build:catch-run -- --stage-only` before installing with `npm run build:catch-run`. Use a clean checkout with the versioned packed assets. Check all SHA-256 entries in `web/games/catch-run/integrity.json`.
+2. Run `node --test server/catch-scale.test.js server/kasbah.test.js server/hunt.test.js server/hunt-roster.test.js server/hunt-duel.test.js server/hunt-gauntlet.test.js`.
+3. Serve `web/` on localhost and run `node scripts/qa-catch-display.mjs` with CATCH_HOST set to the origin and Playwright available via PLAYWRIGHT_PATH or local installation. It records screenshots and metrics under output/playwright. CATCH_SOFTWARE=1 selects SwiftShader for functional checks only.
+4. On a physical phone compare `/games/catch-run/index.html?route=kasbah&training=runner&seed=23&profile=1&quality=adaptive` with quality=high and quality=standard. Repeat with training=catcher, test both sides, jumping, boost, grabs and lane switches. Record device, browser, battery mode, warm-up and at least five minutes per preset. Compare p50/p95 frame intervals, late frames, input latency and temperature. Inspect the tower, iron bars, palms and runner outline in motion. Keep projection off in the comparison. Only test it separately.
+
+#### Evidence and limits
+
+The build produced catch.a40f6bd402c2641a.js and 49 verified integrity entries. The 31 targeted Node checks passed. In the deterministic Chromium software-rendered opening at seed 23, 360 × 728 CSS pixels and DPR 2, the first 12 catcher samples averaged 516,120 triangles on High and 304,807 on Adaptive, including the reconstruction triangle and excluding shadow draws as reported by Three.js. The initial 605 × 1223 scene resolved to a 720 × 1456 surface. The isolated projection test produced six full draws and six camera projections over twelve scripted updates. The controlled clock does not measure FPS. Physical Android performance, sustained 60 FPS, authenticated catalog integration, art parity and production promotion remain unverified.
+
+### Catch & Run street visibility and frame pacing
+
+1. Reproduce Adaptive on the packed route and compare the same seed and portrait dimensions. The previous 22 m cutoff brings whole decorated facades into clear view while fog begins at 28 m.
+2. Precompute lighter index buffers and static ambient occlusion for the street, merge compatible materials, keep the original character rig and local hero, and avoid generating meshes mid-run. No collision, course or input changes.
+3. Give paving a roughness and AO map, retain close detail and full presentation size, and measure both scene complexity and frame pacing without counting synthesized frames.
+4. Verify package hashes, role controls, pause/resize, horizon and obstacle continuity before release. Keep the old hashed files. Physical target-device validation is separate from headless Chromium.
+
+#### Mobile update, 27 December 2026
+
+- The packed game now preloads the four athletes and coin, prepares each of the five obstacle types, and warms the scene before enabling Start. Distance checks run after the camera moves. The 12 repeating shop bays render once into a 1152 × 832 atlas during load. One draw covers the distant shops from 22 to 62 m. Full-depth architecture returns at 22 m. Walls, palms, road, obstacles and competitors remain geometry.
+- Smooth is the default for coarse pointers with no saved preference. It draws directly to the output canvas. The output cap remains 2.5 DPR and 2.1 million pixels. Adaptive uses the same new street and actor optimizations with its existing reconstruction pass. High and Standard remain selectable. On Smooth and Adaptive, the new detail stream supplies vertex occlusion and simplified triangle lists. The stone surface shares a roughness and occlusion mask. The player retains the original model and rig.
+- Check the reported rate on real devices with `?route=kasbah&training=runner&quality=smooth&stats=1` and the equivalent catcher route. The meter excludes optional camera projections from FPS and reports the p95 interval between submitted frames, including projections. Use the same phone and settings for sustained runs. Watch for thermal slowdown, first-use stalls and transitions around 22 m. Allow for one extra atlas render during loading and about 591 KiB of detail data. Physical Android frame rates and thermal stability remain unmeasured.
+
+#### Repeatable comparison
+
+The packed script is catch.ab58cd137cafc59c.js. A second stage-only build matched all 50 entries. The test set in server/{catch-detail,catch-scale,kasbah,hunt,hunt-roster,hunt-duel,hunt-gauntlet}.test.js passed 37 checks, including index bounds, asset digests, pool priming, frame accounting, transition coverage and course wrapping. The Worker dry run retained the existing GAME11 binding.
+
+Compare a40f6bd402c2641a and ab58cd137cafc59c with seed 23, profile=1, Adaptive, no camera projections, 360 × 728 CSS pixels at DPR 2. Start each role with the controlled clock from scripts/qa-catch-display.mjs. Advance four times by 17 ms, then sample after each further advance of 17, 1300, 1850, 1950, 1650, 1500 and 1500 ms. Both builds presented at 720 × 1456 with the same initial 605 × 1223 internal view.
+
+| Role | Mean triangles before | After | Mean draws before | After |
+| --- | ---: | ---: | ---: | ---: |
+| Catcher | 308,788 | 178,148 | 68.1 | 44.6 |
+| Runner | 282,036 | 170,160 | 72.1 | 49.0 |
+
+These are Three.js scene submission counters in software Chromium. They exclude shadow passes and do not measure GPU time or device FPS. No changes to player movement, roster, abilities, collision rules, server state or Android release metadata.
+
+### Catch & Run gameplay performance pass, 27 December 2026
+
+The affected path is the packed Kasbah game. It uses Three.js and an imperative HUD. No React state, shared online simulation files, assets, player rigs, back-end logic or release metadata were changed. The new build is catch.d5302932c0b708ab.js with the same 50-entry integrity manifest on a second build.
+
+- The previous presenter could create a new object for a second obstacle of a given kind during play. It allocated row maps, control arrays, particle buffers and pose objects on the hot path. The package also updated two HUDs and played hits for other seats.
+- The packed presenter uses a fixed instanced pool for the five hazards, instanced contacts and coins, wrapped architecture, and shared pose and particle data. All variants are primed before the loading screen closes. The mobile presets retain original hero geometry. The new 1.5 DPR cap gives 540 × 1092 on a 360 × 728 viewport. Smooth avoids the reconstruction pass. Adaptive remains explicit. Event records, audio nodes, browser internals, DOM strings and optional diagnostics may still allocate.
+- The original fixed-step physics and the compiled four-seat version agreed through six complete seeded simulations. A 3 km pool sweep covered every half metre. Impact checks cover stale events, repeated callbacks, concurrent events, new rounds and bot collisions. The 39 targeted Node tests passed. The opening render check enforces fewer than 50 scene calls on all tested presets. This is a scene sample, not a universal frame budget guarantee.
+- scripts/qa-catch-display.mjs uses a deterministic simulation clock. scripts/qa-catch-pacing.mjs uses real callbacks without projections or screenshots. Compare the same role and seed on the same device. Software Chromium is not an Android performance result. To measure the phone, use the Smooth route with stats=1 and watch both FPS and p95 frame intervals. Verify sustained gameplay, not just the loading screen or a single frame.
+- Deployment uses the existing main Worker and Wrangler's per-user OAuth cache. Reuse that cache where available. Do not put credentials in the project or logs. A fresh host without that credential still requires provider authorization.
+
+### Catch & Run action / continuous street milestone — 28 December 2026
+
+The package-only street presenter previously used a fixed-angle facade image at z=-22 and experimental frame projection; both could create visible discontinuities. The new action package uses authored real geometry throughout the view and interpolates consecutive fixed-step positions (never screen-space frame warping). To preserve the shared hunt and Claude work, the new 1v3 rules enter through a package-only module resolver, while existing movement/contact helpers, assets, rigs, accounts and paid rules remain unchanged. The accepted gameplay/UI and renderer checks, balance run, performance caveats and remaining technology milestones are recorded in CATCH_ACTION_MILESTONE.md. Current package: catch.0d752ee7abc73a97.js.

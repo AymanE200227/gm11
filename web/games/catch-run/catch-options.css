@@ -18,3 +18,19 @@
 }
 .catch-quality select:focus-visible { outline: 2px solid #9df3ee; outline-offset: 3px; }
 #overlay[data-paused="true"] .catch-quality { display: none; }
+/* Keep compositing costs independent of the scrolling 3D background. */
+.ks :is(#kasbah, .controls, #pause, #audio-toggle, #collision-feedback),
+.ks :is(#kasbah, .controls) * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+#catch-action-hud{position:fixed;inset:0;z-index:7;pointer-events:none;direction:ltr;font-weight:800}
+#catch-action-hud[hidden],#catch-action-hud [hidden]{display:none}
+.catch-energy{position:absolute;top:max(113px,13.4dvh);left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto minmax(46px,86px) auto;align-items:center;gap:7px;padding:5px 9px;border:1px solid #96e4dc77;border-radius:7px;background:#073044ed;color:#efffff;white-space:nowrap;font-size:11px}
+.catch-energy i{height:5px;background:#ffffff29;border-radius:3px;overflow:hidden}
+.catch-energy b{display:block;height:100%;background:linear-gradient(to right,#2cc9e8,#d6ffc5);transform-origin:0 50%}
+.catch-alert{position:absolute;top:35%;left:50%;transform:translateX(-50%);background:#152a39eb;border:1px solid #ffbc5a;border-left:5px solid #ff9233;border-radius:8px;color:#fff0d5;padding:7px 12px;white-space:nowrap;font-size:clamp(11px,3.4vw,16px);direction:rtl}
+@media(max-height:520px){.catch-energy{top:80px}.catch-alert{top:28%}}
+.catch-energy{top:max(98px,12.1dvh);grid-template-columns:auto minmax(42px,64px) auto;padding:3px 7px;gap:5px;font-size:10px}
+@media(max-height:520px){.catch-energy{top:80px}}
